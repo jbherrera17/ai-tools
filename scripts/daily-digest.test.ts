@@ -160,3 +160,41 @@ test('public route enforces method, valid dates, and authorization for jobs and 
     else process.env.DAILY_DIGEST_ADMIN_TOKEN = originalDigestAdmin;
   }
 });
+
+test('admin sign-in distinguishes digest-only access from full admin without reading the database', async () => {
+  const keys = ['ADMIN_API_TOKEN', 'DAILY_DIGEST_ADMIN_TOKEN', 'CRON_SECRET'] as const;
+  const old = keys.map(key => process.env[key]);
+  process.env.ADMIN_API_TOKEN = 'full-test-token';
+  process.env.DAILY_DIGEST_ADMIN_TOKEN = 'digest-test-token';
+  process.env.CRON_SECRET = 'cron-test-token';
+
+  try {
+    for (const [token, expectedStatus, expectedBody] of [
+      ['', 401, { error: 'Unauthorized' }],
+      ['not-a-token', 401, { error: 'Unauthorized' }],
+      ['cron-test-token', 401, { error: 'Unauthorized' }],
+      ['digest-test-token', 200, { access: 'digest' }],
+      ['full-test-token', 200, { access: 'full' }],
+    ] as const) {
+      let status = 0;
+      let body: unknown;
+      const res = {
+        setHeader() { return this; },
+        status(n: number) { status = n; return this; },
+        json(value: unknown) { body = value; return this; },
+      };
+      await handler({
+        method: 'GET',
+        query: { action: 'admin-session' },
+        headers: token ? { authorization: 'Bearer ' + token } : {},
+      } as unknown as VercelRequest, res as unknown as VercelResponse);
+      assert.equal(status, expectedStatus);
+      assert.deepEqual(body, expectedBody);
+    }
+  } finally {
+    keys.forEach((key, i) => {
+      if (old[i] === undefined) delete process.env[key];
+      else process.env[key] = old[i];
+    });
+  }
+});
