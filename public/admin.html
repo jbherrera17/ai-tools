@@ -15,6 +15,7 @@
 
     <link rel="stylesheet" href="/styles/base.css"/>
 
+    <link rel="stylesheet" href="/styles/daily-digest.css"/>
     <style>
         /* Page-specific layout for /admin */
 
@@ -434,6 +435,8 @@
             Feeds
         </div>
 
+        <button type="button" class="nav-item" data-section="dailyDigest">Daily Digest</button>
+
         <div class="nav-item" data-section="discover">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
@@ -580,6 +583,16 @@
         </section>
 
         <!-- ICPs Section -->
+        <section id="sectionDailyDigest" class="section digest-edition">
+            <div class="page-header"><h2>Daily Digest</h2></div>
+            <p id="dailyDigestAdminStatus" role="status"></p>
+            <div id="dailyDigestAudit"></div>
+            <details style="margin-top: var(--space-5)">
+                <summary>Latest saved edition</summary>
+                <div id="dailyDigestDraft" class="digest-edition-content"></div>
+            </details>
+        </section>
+
         <section id="sectionIcps" class="section">
             <div class="page-header">
                 <h2>ICP Profiles</h2>
@@ -877,6 +890,29 @@ Example: I work with small business coaches who struggle with content marketing 
         if (section === 'icps') loadICPs();
         if (section === 'categories') loadCategories();
         if (section === 'discover') loadDiscovery();
+        if (section === 'dailyDigest') loadDailyDigest();
+    }
+
+    async function loadDailyDigest() {
+        const status = document.getElementById('dailyDigestAdminStatus');
+        const auditRoot = document.getElementById('dailyDigestAudit');
+        const draftRoot = document.getElementById('dailyDigestDraft');
+        status.textContent = 'Loading daily digest…';
+        auditRoot.replaceChildren();
+        draftRoot.replaceChildren();
+        try {
+            const [resp, view] = await Promise.all([
+                fetch('/api/daily-digest?action=admin', { headers: { Authorization: 'Bearer ' + authToken } }),
+                import('/scripts/daily-digest.mjs'),
+            ]);
+            if (!resp.ok) throw new Error('Unable to load the digest. Check the admin token or digest configuration.');
+            const { edition, published, audit } = await resp.json();
+            status.textContent = edition ? edition.date + (published ? ' · Published' : ' · Unpublished draft') : 'No saved edition.';
+            view.renderAudit(auditRoot, audit);
+            view.renderEdition(draftRoot, edition);
+        } catch (error) {
+            status.textContent = error.message;
+        }
     }
 
     // Dashboard

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI News Digest Generator | AI.JBHerrera</title>
+    <title>AI Digest | AI.JBHerrera</title>
 
     <script>
       (function(){
@@ -14,6 +14,7 @@
     </script>
 
     <link rel="stylesheet" href="/styles/base.css"/>
+    <link rel="stylesheet" href="/styles/daily-digest.css"/>
 
     <style>
         /* Page-specific layout for /digest */
@@ -430,10 +431,26 @@
 </nav>
 
 <div class="topbar">
-    <h1>AI News Digest Generator</h1>
-    <p>50+ AI sources — news, newsletters, and company blogs</p>
+    <h1>AI Digest</h1>
+    <p>Frontier releases, independent evaluations, and news worth your time</p>
 </div>
 
+<main>
+    <section id="dailyEdition" class="digest-edition-shell" aria-labelledby="dailyDate">
+        <div class="digest-edition-toolbar">
+            <h2 id="dailyDate" class="text-h1">Daily edition</h2>
+            <div class="digest-edition-controls">
+                <select id="dailyArchive" aria-label="Edition archive" hidden></select>
+                <a id="dailyDownload" class="digest-archive-link" hidden>Download Markdown</a>
+            </div>
+        </div>
+        <div class="digest-edition-content" aria-live="polite">
+            <p class="digest-empty">Loading the latest published edition…</p>
+        </div>
+    </section>
+
+<details class="digest-explorer" id="digestExplorer">
+    <summary>Explore sources and build your own digest</summary>
 <div class="layout">
     <!-- Sidebar -->
     <div class="sidebar">
@@ -520,6 +537,9 @@
         </div>
     </div>
 </div>
+
+</details>
+</main>
 
 <!-- Summary Modal -->
 <div id="summaryModal" class="modal">
@@ -1156,8 +1176,17 @@
         return html;
     }
 
-    document.addEventListener('DOMContentLoaded', loadFeeds);
+    const explorer = document.getElementById('digestExplorer');
+    let explorerLoaded = false;
+    explorer.addEventListener('toggle', () => {
+        if (explorer.open && !explorerLoaded) {
+            explorerLoaded = true;
+            void loadFeeds();
+        }
+    });
 </script>
+
+<script type="module" src="/scripts/daily-digest.mjs"></script>
 
 <!-- Insight 360 chatbot widget (site-wide; keep on every page) -->
 <script>

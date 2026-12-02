@@ -1,5 +1,13 @@
 {
+  "crons": [
+    { "path": "/api/daily-digest?action=daily", "schedule": "0 15 * * *" },
+    { "path": "/api/daily-digest?action=audit", "schedule": "0 17 * * 1" },
+    { "path": "/api/daily-digest?action=health", "schedule": "0 19 * * *" }
+  ],
   "functions": {
+    "api/daily-digest.ts": {
+      "maxDuration": 180
+    },
     "api/summarize.py": {
       "maxDuration": 60
     },
