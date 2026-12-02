@@ -72,3 +72,7 @@ Per the project engineering checklist:
 1. Wait for the Vercel deployment to finish.
 2. Test the live URL (not just local).
 3. Walk one full user flow end-to-end (e.g. index → digest → article → back).
+
+## Scheduled AI Digest
+
+See [Daily AI Digest](daily-digest.md) for the schema, draft rollout, cron schedules, and source audit.
