@@ -29,6 +29,7 @@
     { "source": "/ca-bill-tracker", "destination": "/ca-bill-tracker.html" },
     { "source": "/ai-readiness", "destination": "/ai-readiness.html" },
     { "source": "/ai-search-visibility", "destination": "/ai-search-visibility.html" },
+    { "source": "/growth-pattern-lab", "destination": "/growth-pattern-lab.html" },
     { "source": "/", "destination": "/index.html" }
   ]
 }

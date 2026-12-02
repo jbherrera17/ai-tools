@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Growth Pattern Lab — AI.JBHerrera</title>
+    <meta name="description" content="Turn public product, distribution, and content signals into a 14-day experiment."/>
+
+    <!-- Theme: set before paint to avoid light-flash for dark users -->
+    <script>
+      (function(){
+        var s = localStorage.getItem('theme');
+        var d = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', s || d);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="/styles/base.css"/>
+
+    <link rel="stylesheet" href="/styles/growth-pattern-lab.css"/>
+</head>
+<body class="page-growth-lab">
+
+<!-- Nav (keep links in sync across every page; mark current with class="active") -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 16v-4"></path>
+      <path d="M12 8h.01"></path>
+    </svg>
+    AI.JBHerrera
+  </a>
+  <div class="navbar-links">
+    <a href="/digest"          class="navbar-link">AI Digest</a>
+    <a href="/ai-stack"        class="navbar-link">AI Stack</a>
+    <a href="/skills"          class="navbar-link">Skills</a>
+    <a href="https://higgins.jbherrera.com"        class="navbar-link">Higgins 2.0</a>
+    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
+    <a href="/ai-readiness"    class="navbar-link">AI Readiness</a>
+    <a href="/ai-search-visibility" class="navbar-link">Search Visibility</a>
+    <a href="/growth-pattern-lab" class="navbar-link active" aria-current="page">Growth Lab</a>
+    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+    <div class="hero-tag">PRODUCT &amp; DISTRIBUTION RESEARCH</div>
+    <h1 class="text-display">Growth Pattern Lab</h1>
+    <p>Study the move, not the finished product. Test what might work for your audience.</p>
+</header>
+
+<!-- Main content -->
+<main class="container section">
+    <div class="lab-start">
+        <p><strong>Start with one comparable business.</strong> Enter public evidence you have reviewed. The lab does not fetch links, run models, or publish anything. This browser session holds your work; download the brief to keep it.</p>
+        <div class="lab-actions">
+            <button class="btn btn-secondary" id="load-example" type="button">Load fictional Synergi AI example</button>
+            <button class="btn btn-outline" id="reset-lab" type="button">Clear worksheet</button>
+        </div>
+        <p id="lab-status" role="status"></p>
+    </div>
+    <form id="growth-study">
+        <fieldset class="card lab-panel">
+            <legend>Study context</legend>
+            <div class="lab-grid">
+                <label>Business or product to study<input name="subject" maxlength="120" placeholder="Name a public product or company"></label>
+                <label>Your offer and audience<input name="audience" maxlength="240" placeholder="Insight 360 for small professional services firms"></label>
+                <label>Traffic or demand shift date, if known<input name="shiftDate" type="date"></label>
+                <label>Source for that shift, if known<input name="shiftSource" type="url" maxlength="500" placeholder="https://…"></label>
+            </div>
+            <label>What shifted, and what does the source actually measure?<textarea name="shiftNote" maxlength="500" placeholder="Example: Estimated organic Google visits rose over two months. Signups and other channels were not measured."></textarea></label>
+        </fieldset>
+        <fieldset class="card lab-panel">
+            <legend>1. Product: record what you saw</legend>
+            <p>Describe the public workflow or offer, not private internals. Keep observations separate from guesses about why it works.</p>
+            <div id="product-rows" class="lab-rows"></div>
+            <button class="btn btn-outline add-row" data-add="product" type="button">Add product evidence</button>
+        </fieldset>
+        <fieldset class="card lab-panel">
+            <legend>2. Distribution: map dated moves</legend>
+            <p>Log public launches, partnerships, ads, or search pages. The timeline compares dates; it does not infer revenue, attribution, or ad performance.</p>
+            <div id="distribution-rows" class="lab-rows"></div>
+            <button class="btn btn-outline add-row" data-add="distribution" type="button">Add distribution move</button>
+        </fieldset>
+        <fieldset class="card lab-panel">
+            <legend>3. Content: compare like with like</legend>
+            <p>Compare a candidate video with at least three other recent videos from the same channel. Match format and age since publication; exclude the candidate from the baseline.</p>
+            <div id="content-rows" class="lab-rows"></div>
+            <button class="btn btn-outline add-row" data-add="content" type="button">Add content comparison</button>
+        </fieldset>
+        <fieldset class="card lab-panel">
+            <legend>4. Design one 14-day test</legend>
+            <div class="lab-grid">
+                <label>Channel<input name="channel" maxlength="120" placeholder="One place to run the test"></label>
+                <label>Start date<input name="start" type="date"></label>
+                <label class="lab-wide">Hypothesis and original angle<textarea name="hypothesis" maxlength="800" placeholder="If we try this original approach for this audience, then this outcome will improve because…"></textarea></label>
+                <label>Primary metric<input name="metric" maxlength="160" placeholder="Qualified diagnostic bookings"></label>
+                <label>Direction<select name="direction"><option value="higher">Higher is better</option><option value="lower">Lower is better</option></select></label>
+                <label>Comparable baseline<input name="baseline" type="number" step="any" min="0"></label>
+                <label>Success threshold<input name="target" type="number" step="any" min="0"></label>
+                <label>Result after 14 days (optional)<input name="actual" type="number" step="any" min="0"></label>
+                <label>Guardrail and measurement window<textarea name="guardrail" maxlength="500" placeholder="Same 14-day window and audience; track qualified bookings, not clicks."></textarea></label>
+            </div>
+        </fieldset>
+    </form>
+    <section class="card lab-panel lab-output" aria-labelledby="lab-brief-title">
+        <h2 id="lab-brief-title">Experiment brief</h2>
+        <p id="lab-summary" aria-live="polite"></p>
+        <details open><summary>Preview the Markdown</summary><pre id="lab-preview" tabindex="0"></pre></details>
+        <div class="lab-actions">
+            <button class="btn btn-primary" id="download-brief" type="button">Download Markdown</button>
+            <button class="btn btn-outline" id="copy-brief" type="button">Copy brief</button>
+        </div>
+        <p id="export-status" role="status"></p>
+    </section>
+    <details class="lab-sources">
+        <summary>What I took from Simon Scrapes’s video</summary>
+        <ul>
+            <li><a href="https://www.youtube.com/watch?v=xTTSg5qeJ6w&amp;t=38s" target="_blank" rel="noopener noreferrer">0:38 · Product</a>: Work from what you can see and separate it from how you think it was built. Apply useful patterns without copying private implementation.</li>
+            <li><a href="https://www.youtube.com/watch?v=xTTSg5qeJ6w&amp;t=140s" target="_blank" rel="noopener noreferrer">2:20 · Distribution</a>: Align public moves with a sustained traffic shift. In the Zernio example, estimated Google traffic did not capture all channels or conversions.</li>
+            <li><a href="https://www.youtube.com/watch?v=xTTSg5qeJ6w&amp;t=430s" target="_blank" rel="noopener noreferrer">7:10 · Content</a>: Compare a video with that channel’s own recent median. The video uses 2× as a shortlist threshold, not a forecast.</li>
+            <li><a href="https://www.youtube.com/watch?v=xTTSg5qeJ6w&amp;t=653s" target="_blank" rel="noopener noreferrer">10:53 · Limits</a>: Historical signals generate hypotheses. Test one original application for 14 days against a metric you can observe directly.</li>
+        </ul>
+    </details>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">JBHerrera.com</a> &nbsp;·&nbsp; AI tools for the independent professional
+</footer>
+
+<script>
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+</script>
+
+<!-- Insight 360 chatbot widget (site-wide; keep on every page) -->
+<script>
+  window.Insight360Chatbot = {
+    publicKey: "pk_3bedc79b642ce7bcc7b814ad48eefded",
+    apiBase: "https://www.test.i360system.app"
+  };
+</script>
+<script async src="https://www.test.i360system.app/chatbot-widget/v1.js"></script>
+
+<script type="module" src="/scripts/growth-pattern-lab.mjs"></script>
+</body>
+</html>
