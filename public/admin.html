@@ -368,6 +368,8 @@
             .admin-sidebar { display: none; }
             .main { margin-left: 0; padding: 1.25rem; }
         }
+        #mainApp[data-admin-access="digest"] .nav-item[data-section]:not([data-section="dailyDigest"]) { display: none; }
+        #adminLoginError { color: var(--color-danger); margin-top: var(--space-3); }
     </style>
 </head>
 <body>
@@ -401,17 +403,16 @@
 
 <!-- Auth Screen -->
 <div id="authScreen" class="auth-screen">
-    <div class="auth-card">
+    <form id="adminLoginForm" class="auth-card">
         <h1>AIDigest Admin</h1>
-        <p>Enter your admin token to continue</p>
+        <p>Enter your Daily Digest or full admin token.</p>
         <div class="form-group">
             <label for="adminToken">Admin Token</label>
-            <input type="password" id="adminToken" placeholder="Enter token or leave blank for dev mode">
+            <input type="password" id="adminToken" placeholder="Paste your token" required>
         </div>
-        <button class="btn btn-primary" style="width: 100%" onclick="authenticate()">
-            Sign In
-        </button>
-    </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%">Sign In</button>
+        <p id="adminLoginError" role="alert" hidden></p>
+    </form>
 </div>
 
 <!-- Main App -->
@@ -465,6 +466,7 @@
                 </svg>
                 View Digest
             </div>
+            <button type="button" class="btn btn-outline btn-sm" id="adminSignOut">Sign Out</button>
         </div>
     </aside>
 
@@ -586,10 +588,13 @@
         <section id="sectionDailyDigest" class="section digest-edition">
             <div class="page-header"><h2>Daily Digest</h2></div>
             <p id="dailyDigestAdminStatus" role="status"></p>
-            <div id="dailyDigestAudit"></div>
-            <details style="margin-top: var(--space-5)">
+            <details open style="margin-top: var(--space-5)">
                 <summary>Latest saved edition</summary>
                 <div id="dailyDigestDraft" class="digest-edition-content"></div>
+            </details>
+            <details style="margin-top: var(--space-5)">
+                <summary>Weekly source audit</summary>
+                <div id="dailyDigestAudit"></div>
             </details>
         </section>
 
@@ -825,6 +830,8 @@ Example: I work with small business coaches who struggle with content marketing 
 
     // State
     let authToken = '';
+    let adminAccess = null;
+    let authAttempt = 0;
     let feeds = [];
     let categories = [];
     let icps = [];
@@ -834,6 +841,7 @@ Example: I work with small business coaches who struggle with content marketing 
 
     // API Helper
     async function api(endpoint, options = {}) {
+        if (adminAccess !== 'full') throw new Error('This section requires a full admin token.');
         const headers = {
             'Content-Type': 'application/json',
             'Authorization': `Bearer ${authToken}`,
@@ -865,12 +873,64 @@ Example: I work with small business coaches who struggle with content marketing 
     }
 
     // Authentication
-    function authenticate() {
-        authToken = document.getElementById('adminToken').value;
-        document.getElementById('authScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'flex';
-        loadDashboard();
+    const loginForm = document.getElementById('adminLoginForm');
+    const loginInput = document.getElementById('adminToken');
+    const loginError = document.getElementById('adminLoginError');
+    const loginButton = loginForm.querySelector('button[type="submit"]');
+    const mainApp = document.getElementById('mainApp');
+    const authScreen = document.getElementById('authScreen');
+
+    async function authenticate(token) {
+        if (!token || loginButton.disabled) return;
+        const attempt = ++authAttempt;
+        loginButton.disabled = true;
+        loginError.hidden = true;
+        try {
+            const response = await fetch('/api/daily-digest?action=admin-session', {
+                headers: { Authorization: 'Bearer ' + token },
+                cache: 'no-store',
+            });
+            if (response.status === 401) throw new Error('Token not recognized. Check your token in Vercel and try again.');
+            if (!response.ok) throw new Error('Unable to sign in right now. Please try again.');
+            const { access } = await response.json();
+            if (access !== 'digest' && access !== 'full') throw new Error('Unable to verify access. Please try again.');
+            if (authAttempt !== attempt) return;
+            authToken = token;
+            loginInput.value = '';
+            adminAccess = access;
+            mainApp.dataset.adminAccess = access;
+            authScreen.style.display = 'none';
+            mainApp.style.display = 'flex';
+            const directDigest = new URLSearchParams(window.location.search).get('section') === 'daily-digest';
+            showSection(access === 'digest' || directDigest ? 'dailyDigest' : 'dashboard');
+        } catch (error) {
+            if (authAttempt !== attempt) return;
+            loginError.textContent = error.message;
+            loginError.hidden = false;
+        } finally {
+            loginButton.disabled = false;
+        }
     }
+
+    loginForm.addEventListener('submit', event => {
+        event.preventDefault();
+        void authenticate(loginInput.value.trim());
+    });
+
+    document.getElementById('adminSignOut').addEventListener('click', () => {
+        ++authAttempt;
+        authToken = '';
+        adminAccess = null;
+        localStorage.removeItem('aidigest_admin_token');
+        delete mainApp.dataset.adminAccess;
+        document.getElementById('dailyDigestDraft').replaceChildren();
+        document.getElementById('dailyDigestAudit').replaceChildren();
+        document.getElementById('dailyDigestAdminStatus').textContent = '';
+        mainApp.style.display = 'none';
+        authScreen.style.display = '';
+        loginError.hidden = true;
+        loginInput.focus();
+    });
 
     // Navigation
     document.querySelectorAll('.nav-item[data-section]').forEach(item => {
@@ -880,12 +940,14 @@ Example: I work with small business coaches who struggle with content marketing 
     });
 
     function showSection(section) {
+        if (!adminAccess || (adminAccess === 'digest' && section !== 'dailyDigest')) return;
         document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
         document.querySelector(`.nav-item[data-section="${section}"]`)?.classList.add('active');
 
         document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
         document.getElementById(`section${section.charAt(0).toUpperCase() + section.slice(1)}`).classList.add('active');
 
+        if (section === 'dashboard') loadDashboard();
         if (section === 'feeds') loadFeeds();
         if (section === 'icps') loadICPs();
         if (section === 'categories') loadCategories();
@@ -894,6 +956,7 @@ Example: I work with small business coaches who struggle with content marketing 
     }
 
     async function loadDailyDigest() {
+        const attempt = authAttempt;
         const status = document.getElementById('dailyDigestAdminStatus');
         const auditRoot = document.getElementById('dailyDigestAudit');
         const draftRoot = document.getElementById('dailyDigestDraft');
@@ -907,11 +970,12 @@ Example: I work with small business coaches who struggle with content marketing 
             ]);
             if (!resp.ok) throw new Error('Unable to load the digest. Check the admin token or digest configuration.');
             const { edition, published, audit } = await resp.json();
+            if (authAttempt !== attempt) return;
             status.textContent = edition ? edition.date + (published ? ' · Published' : ' · Unpublished draft') : 'No saved edition.';
             view.renderAudit(auditRoot, audit);
             view.renderEdition(draftRoot, edition);
         } catch (error) {
-            status.textContent = error.message;
+            if (authAttempt === attempt) status.textContent = error.message;
         }
     }
 
@@ -1578,12 +1642,11 @@ Example: I work with small business coaches who struggle with content marketing 
         }[m]));
     }
 
-    // Check for existing session
-    if (localStorage.getItem('aidigest_admin_token')) {
-        authToken = localStorage.getItem('aidigest_admin_token');
-        document.getElementById('authScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'flex';
-        loadDashboard();
+    // Accept a legacy stored token only after verifying it, then keep it in memory.
+    const previousToken = localStorage.getItem('aidigest_admin_token');
+    if (previousToken) {
+        localStorage.removeItem('aidigest_admin_token');
+        void authenticate(previousToken);
     }
 </script>
 

@@ -41,10 +41,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       })) } : null;
       return res.status(200).json({ edition: publicEdition, dates });
     }
-    if (action === 'admin') {
-      if (!isAuthorized(req, process.env.ADMIN_API_TOKEN) && !isAuthorized(req, process.env.DAILY_DIGEST_ADMIN_TOKEN)) {
-        return res.status(401).json({ error: 'Unauthorized' });
-      }
+    if (action === 'admin' || action === 'admin-session') {
+      const access = isAuthorized(req, process.env.ADMIN_API_TOKEN) ? 'full' :
+        isAuthorized(req, process.env.DAILY_DIGEST_ADMIN_TOKEN) ? 'digest' : null;
+      if (!access) return res.status(401).json({ error: 'Unauthorized' });
+      if (action === 'admin-session') return res.status(200).json({ access });
       const [row, audit] = await Promise.all([findEdition(undefined, false), latestAudit()]);
       return res.status(200).json({ edition: row?.edition ?? null, published: Boolean(row?.published_at), audit });
     }

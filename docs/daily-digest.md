@@ -1,6 +1,6 @@
 # Daily AI Digest
 
-The daily edition is the default view at `/digest`. **Explore sources** opens the existing manual feed picker. Only published editions appear in the public archive and Markdown export. **Admin → Daily Digest** shows the latest private draft and source audit.
+The daily edition is the default view at `/digest`. **Explore sources** opens the existing manual feed picker. Only published editions appear in the public archive and Markdown export. **[Admin → Daily Digest](https://ai.jbherrera.com/admin?section=daily-digest)** shows the latest private draft and source audit. A digest-only token opens this view without loading the legacy Admin panels.
 
 ## Run a live trial
 
