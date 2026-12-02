@@ -1,0 +1,4 @@
+run_id,prompt_id,platform,surface,locale,status,mentioned,cited_owned_url,recommended,material_error,model_mode,citation_urls,notes
+SYNTHETIC,sy-01,Example Search,consumer,en-US,ok,yes,yes,no,no,illustration only,https://synergiai.io/,Synthetic row; not a real answer
+SYNTHETIC,sy-04,Example Search,consumer,en-US,ok,yes,no,no,yes,illustration only,,Synthetic row; not a real error
+SYNTHETIC,cc-01,Example Search,consumer,en-US,skipped,,,,,illustration only,,No answer

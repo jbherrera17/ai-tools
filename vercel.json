@@ -3,6 +3,9 @@
     "api/summarize.py": {
       "maxDuration": 60
     },
+    "api/aeo-visibility.py": {
+      "maxDuration": 60
+    },
     "api/chat.ts": {
       "maxDuration": 300
     }
@@ -25,6 +28,7 @@
     { "source": "/ai-stack", "destination": "/ai-stack.html" },
     { "source": "/ca-bill-tracker", "destination": "/ca-bill-tracker.html" },
     { "source": "/ai-readiness", "destination": "/ai-readiness.html" },
+    { "source": "/ai-search-visibility", "destination": "/ai-search-visibility.html" },
     { "source": "/", "destination": "/index.html" }
   ]
 }

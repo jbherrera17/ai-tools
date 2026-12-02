@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Search Visibility — AI.JBHerrera</title>
+    <meta name="description" content="Audit crawler access and benchmark AI search answers about Synergi AI and Collaborative Capitalism."/>
+
+    <!-- Theme: set before paint to avoid light-flash for dark users -->
+    <script>
+      (function(){
+        var s = localStorage.getItem('theme');
+        var d = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', s || d);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="/styles/base.css"/>
+
+    <link rel="stylesheet" href="/styles/aeo-visibility.css"/>
+</head>
+<body class="page-aeo">
+
+<!-- Nav (keep links in sync across every page; mark current with class="active") -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 16v-4"></path>
+      <path d="M12 8h.01"></path>
+    </svg>
+    AI.JBHerrera
+  </a>
+  <div class="navbar-links">
+    <a href="/digest"          class="navbar-link">AI Digest</a>
+    <a href="/ai-stack"        class="navbar-link">AI Stack</a>
+    <a href="/skills"          class="navbar-link">Skills</a>
+    <a href="https://higgins.jbherrera.com"        class="navbar-link">Higgins 2.0</a>
+    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
+    <a href="/ai-readiness"    class="navbar-link">AI Readiness</a>
+    <a href="/ai-search-visibility" class="navbar-link active" aria-current="page">Search Visibility</a>
+    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<!-- Hero -->
+<header class="hero">
+    <div class="hero-tag">ANSWER ENGINE OPTIMIZATION</div>
+    <h1 class="text-display">AI Search Visibility</h1>
+    <p>Check what crawlers can access. Then measure what AI answers actually say.</p>
+</header>
+
+<!-- Main content -->
+<main class="container section">
+    <section class="card aeo-section" aria-labelledby="technical-title">
+        <header>
+            <span class="aeo-kicker">01 / TECHNICAL CHECK</span>
+            <h2 id="technical-title">Can crawlers reach these pages?</h2>
+            <p>Checks the served robots.txt, initial HTML, canonicals and indexing directives on a fixed set of public pages. It does not prove indexing, ranking, or how a named crawler gets through a firewall.</p>
+        </header>
+        <div class="aeo-actions">
+            <button class="btn btn-primary" id="run-audit" type="button">Run live audit</button>
+            <button class="btn btn-outline" id="save-report" type="button" disabled>Download report</button>
+        </div>
+        <p class="aeo-status" id="audit-status" role="status"></p>
+        <div id="audit-results"></div>
+    </section>
+    <section class="card aeo-section" aria-labelledby="panel-title">
+        <header>
+            <span class="aeo-kicker">02 / ANSWER BENCHMARK</span>
+            <h2 id="panel-title">What do search-enabled AI answers say?</h2>
+            <p>Run these prompts manually in fresh sessions. Keep platform, locale and search mode consistent between runs. Discovery prompts test whether a brand comes up unprompted; branded prompts test whether known facts come back correctly.</p>
+        </header>
+        <p class="aeo-status" id="panel-status" role="status"></p>
+        <div class="aeo-grid" id="prompt-panel"></div>
+        <div class="aeo-actions">
+            <button class="btn btn-secondary" id="template-download" type="button" disabled>Download review CSV template</button>
+            <label for="review-file">Import a reviewed CSV</label>
+            <input id="review-file" type="file" accept=".csv,text/csv" disabled aria-describedby="review-help">
+        </div>
+        <p id="review-help">Use <code>ok</code> and <code>yes</code>/<code>no</code> after reviewing a real answer, or use <code>skipped</code> for unmeasured rows. Blank template rows are ignored. Your CSV stays in this browser and is cleared on reload.</p>
+        <p class="aeo-status" id="review-status" role="status"></p>
+        <div id="review-results"></div>
+    </section>
+    <noscript><p>Turn on JavaScript to run the audit and view the benchmark.</p></noscript>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">JBHerrera.com</a> &nbsp;·&nbsp; AI tools for the independent professional
+</footer>
+
+<script>
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+</script>
+
+<!-- Insight 360 chatbot widget (site-wide; keep on every page) -->
+<script>
+  window.Insight360Chatbot = {
+    publicKey: "pk_3bedc79b642ce7bcc7b814ad48eefded",
+    apiBase: "https://www.test.i360system.app"
+  };
+</script>
+<script async src="https://www.test.i360system.app/chatbot-widget/v1.js"></script>
+
+<script type="module" src="/scripts/aeo-visibility.mjs"></script>
+</body>
+</html>
