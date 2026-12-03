@@ -1,6 +1,6 @@
 # Daily AI Digest
 
-The daily edition is the default view at `/digest`. **Explore sources** opens the existing manual feed picker. Only published editions appear in the public archive and Markdown export. **[Admin → Daily Digest](https://ai.jbherrera.com/admin?section=daily-digest)** shows the latest private draft and source audit. A digest-only token opens this view without loading the legacy Admin panels.
+The daily edition is the default view at `/digest`. **Explore sources** opens the existing manual feed picker. Only published editions appear in the public archive and Markdown export. **[Admin → Daily Digest](https://ai.jbherrera.com/admin?section=daily-digest)** shows the latest private draft and source audit. Google sign-in uses the same approved owner account as Higgins 2.0 and opens this view without loading the legacy Admin panels.
 
 ## Run a live trial
 
@@ -35,3 +35,13 @@ The health job returns a failure for a missing edition, a lab-level direct cover
 - Source health records dated entries, fetch failures, and coverage gaps. The weekly audit applies a permanent move only when the destination is on the registered publisher's approved hosts and parses as expected. It surfaces repeated discovery leads and unresponsive sources in Admin. Review publisher additions or removals in the registry rather than promoting any linked domain automatically.
 
 Corrections to the registry or parsers are code changes. Vercel does not retry failed invocations automatically. A private draft is kept when too few core sources can be read, and the latest published edition remains visible.
+
+
+## Google sign-in
+
+Digest Admin shares the existing Supabase Google provider with Higgins 2.0. The same verified owner email and pinned Supabase Auth user UUID are required. The callback uses PKCE and browser-bound state, and returns an HttpOnly, Secure, host-only session cookie. The browser receives no Supabase refresh token or Google token.
+
+1. In the shared Supabase project's **Auth → URL Configuration**, add only the exact Digest host and callback path pattern `https://ai.jbherrera.com/api/digest-auth?**` under **Redirect URLs**. Leave the existing Higgins entries and Site URL unchanged. The per-sign-in state and provider parameters are query values.
+2. Set production `DAILY_DIGEST_APP_ORIGIN=https://ai.jbherrera.com` then use the independently verified Higgins owner UUID and email for `DAILY_DIGEST_OWNER_AUTH_ID` and `DAILY_DIGEST_OWNER_EMAIL`. The existing `SUPABASE_URL` and publishable or anon key are sufficient. Do not change Google provider scopes or use a service key for session verification.
+3. Verify that the provider will return to this exact callback, then set production `DAILY_DIGEST_AUTH_MODE=google` and redeploy. Until activation the token login remains available. After activation neither the digest token nor the legacy Admin token can authenticate the private digest endpoint, and Google does not grant access to the legacy Admin panels.
+4. Visit [Digest Admin](https://ai.jbherrera.com/admin?section=daily-digest) and sign in as the approved owner. Confirm the saved draft and audit load, then sign out. The cron secret and public archive settings do not change.

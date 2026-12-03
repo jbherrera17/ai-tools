@@ -369,6 +369,7 @@
             .main { margin-left: 0; padding: 1.25rem; }
         }
         #mainApp[data-admin-access="digest"] .nav-item[data-section]:not([data-section="dailyDigest"]) { display: none; }
+        #adminGoogleLogin[hidden] { display: none; }
         #adminLoginError { color: var(--color-danger); margin-top: var(--space-3); }
     </style>
 </head>
@@ -405,12 +406,15 @@
 <div id="authScreen" class="auth-screen">
     <form id="adminLoginForm" class="auth-card">
         <h1>AIDigest Admin</h1>
-        <p>Enter your Daily Digest or full admin token.</p>
-        <div class="form-group">
-            <label for="adminToken">Admin Token</label>
-            <input type="password" id="adminToken" placeholder="Paste your token" required>
+        <p id="adminLoginPrompt">Checking sign-in options…</p>
+        <div id="adminTokenFields" hidden>
+            <div class="form-group">
+                <label for="adminToken">Admin Token</label>
+                <input type="password" id="adminToken" placeholder="Paste your token">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%">Sign In</button>
         </div>
-        <button type="submit" class="btn btn-primary" style="width: 100%">Sign In</button>
+        <button type="button" class="btn btn-primary" id="adminGoogleLogin" style="width: 100%" hidden>Sign in with Google</button>
         <p id="adminLoginError" role="alert" hidden></p>
     </form>
 </div>
@@ -876,20 +880,30 @@ Example: I work with small business coaches who struggle with content marketing 
     const loginForm = document.getElementById('adminLoginForm');
     const loginInput = document.getElementById('adminToken');
     const loginError = document.getElementById('adminLoginError');
+    const loginPrompt = document.getElementById('adminLoginPrompt');
     const loginButton = loginForm.querySelector('button[type="submit"]');
+    const googleButton = document.getElementById('adminGoogleLogin');
+    const signOutButton = document.getElementById('adminSignOut');
     const mainApp = document.getElementById('mainApp');
     const authScreen = document.getElementById('authScreen');
+    let authMode;
 
-    async function authenticate(token) {
-        if (!token || loginButton.disabled) return;
+    const sessionHeaders = (token = authToken) => token ? { Authorization: 'Bearer ' + token } : {};
+    function showLoginError(message) {
+        loginError.textContent = message;
+        loginError.hidden = false;
+    }
+
+    async function authenticate(token = '') {
+        if (!authMode || (authMode === 'token' && !token) || loginButton.disabled) return;
         const attempt = ++authAttempt;
         loginButton.disabled = true;
         loginError.hidden = true;
         try {
             const response = await fetch('/api/daily-digest?action=admin-session', {
-                headers: { Authorization: 'Bearer ' + token },
-                cache: 'no-store',
+                headers: sessionHeaders(token), cache: 'no-store',
             });
+            if (response.status === 401 && authMode === 'google') return;
             if (response.status === 401) throw new Error('Token not recognized. Check your token in Vercel and try again.');
             if (!response.ok) throw new Error('Unable to sign in right now. Please try again.');
             const { access } = await response.json();
@@ -904,9 +918,7 @@ Example: I work with small business coaches who struggle with content marketing 
             const directDigest = new URLSearchParams(window.location.search).get('section') === 'daily-digest';
             showSection(access === 'digest' || directDigest ? 'dailyDigest' : 'dashboard');
         } catch (error) {
-            if (authAttempt !== attempt) return;
-            loginError.textContent = error.message;
-            loginError.hidden = false;
+            if (authAttempt === attempt) showLoginError(error.message);
         } finally {
             loginButton.disabled = false;
         }
@@ -914,10 +926,27 @@ Example: I work with small business coaches who struggle with content marketing 
 
     loginForm.addEventListener('submit', event => {
         event.preventDefault();
-        void authenticate(loginInput.value.trim());
+        if (authMode === 'token') void authenticate(loginInput.value.trim());
     });
 
-    document.getElementById('adminSignOut').addEventListener('click', () => {
+    googleButton.addEventListener('click', async () => {
+        if (authMode !== 'google' || googleButton.disabled) return;
+        googleButton.disabled = true;
+        loginError.hidden = true;
+        try {
+            const response = await fetch('/api/digest-auth', { method: 'POST' });
+            if (!response.ok) throw new Error('Could not start Google sign-in. Please try again.');
+            const { url } = await response.json();
+            const target = new URL(url);
+            if (target.protocol !== 'https:' || target.pathname !== '/auth/v1/authorize') throw new Error('Unexpected sign-in destination.');
+            window.location.assign(target.href);
+        } catch (error) {
+            showLoginError(error.message);
+            googleButton.disabled = false;
+        }
+    });
+
+    function clearAdminSession() {
         ++authAttempt;
         authToken = '';
         adminAccess = null;
@@ -929,8 +958,53 @@ Example: I work with small business coaches who struggle with content marketing 
         mainApp.style.display = 'none';
         authScreen.style.display = '';
         loginError.hidden = true;
-        loginInput.focus();
+        (authMode === 'google' ? googleButton : loginInput).focus();
+    }
+
+    signOutButton.addEventListener('click', async () => {
+        signOutButton.disabled = true;
+        try {
+            if (authMode === 'google' && !(await fetch('/api/digest-auth', { method: 'DELETE' })).ok) {
+                throw new Error('Sign-out did not complete.');
+            }
+            clearAdminSession();
+        } catch {
+            showToast('Unable to sign out. Please try again.', 'error');
+        } finally {
+            signOutButton.disabled = false;
+        }
     });
+
+    async function initializeAdminLogin() {
+        try {
+            const response = await fetch('/api/digest-auth', { cache: 'no-store' });
+            if (!response.ok) throw new Error();
+            const { mode } = await response.json();
+            if (mode !== 'google' && mode !== 'token') throw new Error();
+            authMode = mode;
+            const previousToken = localStorage.getItem('aidigest_admin_token');
+            localStorage.removeItem('aidigest_admin_token');
+            if (authMode === 'google') {
+                loginPrompt.textContent = 'Use the same approved Google account you use for Higgins 2.0.';
+                googleButton.hidden = false;
+                await authenticate();
+                const params = new URLSearchParams(window.location.search);
+                if (!adminAccess && params.get('error') === 'signin') {
+                    showLoginError('Google sign-in didn’t complete. Try again with your approved account.');
+                    const url = new URL(window.location.href);
+                    url.searchParams.delete('error');
+                    window.history.replaceState(null, '', url);
+                }
+            } else {
+                loginPrompt.textContent = 'Enter your Daily Digest or full admin token.';
+                document.getElementById('adminTokenFields').hidden = false;
+                if (previousToken) await authenticate(previousToken);
+            }
+        } catch {
+            loginPrompt.textContent = 'Sign-in options could not be loaded.';
+            showLoginError('Please refresh and try again.');
+        }
+    }
 
     // Navigation
     document.querySelectorAll('.nav-item[data-section]').forEach(item => {
@@ -965,10 +1039,15 @@ Example: I work with small business coaches who struggle with content marketing 
         draftRoot.replaceChildren();
         try {
             const [resp, view] = await Promise.all([
-                fetch('/api/daily-digest?action=admin', { headers: { Authorization: 'Bearer ' + authToken } }),
+                fetch('/api/daily-digest?action=admin', { headers: sessionHeaders(), cache: 'no-store' }),
                 import('/scripts/daily-digest.mjs'),
             ]);
-            if (!resp.ok) throw new Error('Unable to load the digest. Check the admin token or digest configuration.');
+            if (resp.status === 401 && authAttempt === attempt) {
+                clearAdminSession();
+                showLoginError('Your session expired. Please sign in again.');
+                return;
+            }
+            if (!resp.ok) throw new Error('Unable to load the digest right now.');
             const { edition, published, audit } = await resp.json();
             if (authAttempt !== attempt) return;
             status.textContent = edition ? edition.date + (published ? ' · Published' : ' · Unpublished draft') : 'No saved edition.';
@@ -1642,22 +1721,9 @@ Example: I work with small business coaches who struggle with content marketing 
         }[m]));
     }
 
-    // Accept a legacy stored token only after verifying it, then keep it in memory.
-    const previousToken = localStorage.getItem('aidigest_admin_token');
-    if (previousToken) {
-        localStorage.removeItem('aidigest_admin_token');
-        void authenticate(previousToken);
-    }
+    void initializeAdminLogin();
 </script>
-
-<!-- Insight 360 chatbot widget (site-wide; keep on every page) -->
-<script>
-  window.Insight360Chatbot = {
-    publicKey: "pk_3bedc79b642ce7bcc7b814ad48eefded",
-    apiBase: "https://www.test.i360system.app"
-  };
-</script>
-<script async src="https://www.test.i360system.app/chatbot-widget/v1.js"></script>
+<!-- No third-party widgets on this authenticated Admin page. -->
 
 </body>
 </html>

@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { timingSafeEqual } from 'node:crypto';
 import { editionMarkdown } from './lib/digest/markdown.js';
 import { auditWeek } from './lib/digest/audit.js';
+import { googleDigestLogin, requireDigestOwner } from './lib/digest/auth.js';
 import { editionDate } from './lib/digest/edition.js';
 import { generateAudit, generateEdition } from './lib/digest/run.js';
 import { earlierEditions, findEdition, latestAudit, listEditions, recentChecks, saveAudit, saveEdition } from './lib/digest/storage.js';
@@ -42,8 +43,14 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(200).json({ edition: publicEdition, dates });
     }
     if (action === 'admin' || action === 'admin-session') {
-      const access = isAuthorized(req, process.env.ADMIN_API_TOKEN) ? 'full' :
-        isAuthorized(req, process.env.DAILY_DIGEST_ADMIN_TOKEN) ? 'digest' : null;
+      let access: 'full' | 'digest' | null;
+      if (googleDigestLogin()) {
+        if (!await requireDigestOwner(req, res)) return;
+        access = 'digest';
+      } else {
+        access = isAuthorized(req, process.env.ADMIN_API_TOKEN) ? 'full' :
+          isAuthorized(req, process.env.DAILY_DIGEST_ADMIN_TOKEN) ? 'digest' : null;
+      }
       if (!access) return res.status(401).json({ error: 'Unauthorized' });
       if (action === 'admin-session') return res.status(200).json({ access });
       const [row, audit] = await Promise.all([findEdition(undefined, false), latestAudit()]);
