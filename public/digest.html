@@ -268,15 +268,8 @@
         .key-bullets { margin: 8px 0; padding-left: 18px; }
         .key-bullets li { color: var(--color-text-secondary); line-height: 1.6; font-size: 13px; margin-bottom: 4px; }
 
-        .what-it-means {
-            margin: 12px 0; padding: 14px 16px;
-            background: var(--color-primary-soft);
-            border-radius: var(--radius-md); border-left: 3px solid var(--color-primary);
-        }
-        .what-it-means h4 { font-size: 13px; color: var(--color-primary); margin-bottom: 10px; font-weight: 700; }
-        .what-it-means .impact-sub { margin-bottom: 8px; }
-        .what-it-means .impact-sub strong { font-size: 12px; color: var(--color-text); }
-        .what-it-means .impact-sub p { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.5; }
+        .takeaway-title { font-size: 13px; font-weight: 700; }
+        .takeaway-basis { font-size: 12px; color: var(--color-text-tertiary); font-weight: 400; margin-left: 6px; }
 
         .viral-badge {
             display: inline-block; background: var(--color-danger); color: white;
@@ -284,17 +277,6 @@
             border-radius: var(--radius-full); margin-left: 8px; vertical-align: middle;
             text-transform: uppercase; letter-spacing: 0.04em;
         }
-
-        .content-suggestions {
-            margin: 12px 0; padding: 14px 16px;
-            background: rgba(255,149,0,0.10);
-            border-radius: var(--radius-md); border-left: 3px solid var(--color-warning);
-        }
-        .content-suggestions h4 { font-size: 12px; color: #92400e; margin-bottom: 8px; font-weight: 700; }
-        [data-theme="dark"] .content-suggestions h4 { color: #ffb24d; }
-        .content-suggestions ul { padding-left: 18px; }
-        .content-suggestions li { font-size: 12px; color: #78350f; line-height: 1.5; margin-bottom: 3px; }
-        [data-theme="dark"] .content-suggestions li { color: #ffd49a; }
 
         .topic-section { margin-bottom: 24px; }
         .topic-header {
@@ -351,53 +333,36 @@
         }
         .btn-article-action:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* Modal */
-        .modal {
-            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
-            width: 100%; height: 100%; overflow: auto;
-            background: rgba(0,0,0,0.5); animation: fadeIn 0.2s;
-        }
-        .modal.show { display: flex; align-items: center; justify-content: center; }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .modal-content {
-            background: var(--color-surface); margin: auto; padding: 0;
+        /* Decision brief */
+        .decision-dialog {
+            background: var(--color-surface);
+            color: var(--color-text);
+            border: 1px solid var(--color-border-subtle);
             border-radius: var(--radius-lg);
-            width: 90%; max-width: 700px; max-height: 80vh;
-            box-shadow: var(--shadow-lg); animation: slideDown 0.3s;
+            margin: auto; padding: 0;
+            width: min(90vw, 680px);
+            max-height: 85dvh;
+            box-shadow: var(--shadow-lg);
         }
-        @keyframes slideDown { from { transform: translateY(-50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
-        .modal-header {
-            padding: 20px 24px; border-bottom: 1px solid var(--color-border-subtle);
-            display: flex; justify-content: space-between; align-items: center;
-            cursor: move; user-select: none;
+        .decision-dialog::backdrop { background: var(--color-text); opacity: .45; }
+        .decision-dialog-header {
+            display: flex; gap: 12px; align-items: center; justify-content: space-between;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--color-border-subtle);
         }
-        .modal-header h3 { font-size: 17px; color: var(--color-text); margin: 0; font-weight: 600; }
-        .modal-close {
-            background: none; border: none; font-size: 22px;
-            color: var(--color-text-tertiary);
-            cursor: pointer; padding: 0; width: 30px; height: 30px;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: var(--radius-sm);
-            transition: background var(--duration-fast), color var(--duration-fast);
+        .decision-dialog-header h2 { margin: 0; font-size: 18px; }
+        .decision-dialog-body { padding: 18px 22px 24px; }
+        .decision-article-title { font-weight: 650; margin: 0 0 10px; line-height: 1.4; }
+        .decision-verdict {
+            display: inline-block; margin: 0 0 9px; padding: 3px 12px;
+            color: var(--color-primary); background: var(--color-primary-soft);
+            border-radius: var(--radius-full); font-size: 13px; font-weight: 700;
         }
-        .modal-close:hover { background: var(--color-bg-secondary); color: var(--color-text); }
-        .modal-body {
-            padding: 24px; max-height: calc(80vh - 140px); overflow-y: auto;
-        }
-        .modal-body .loading {
-            text-align: center; padding: 40px; color: var(--color-text-tertiary);
-        }
-        .modal-body .spinner {
-            border: 3px solid var(--color-border-subtle);
-            border-top: 3px solid var(--color-primary);
-            border-radius: 50%; width: 40px; height: 40px;
-            animation: spin 1s linear infinite; margin: 0 auto 16px;
-        }
-        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-        .modal-body .summary-content { line-height: 1.7; color: var(--color-text-secondary); font-size: 14px; }
-        .modal-body .summary-content h4 { font-size: 14px; color: var(--color-primary); margin: 16px 0 8px; }
-        .modal-body .summary-content ul { padding-left: 20px; margin: 8px 0; }
-        .modal-body .summary-content li { margin-bottom: 6px; }
+        .decision-fields { margin: 4px 0 14px; }
+        .decision-fields dt { font-size: 13px; font-weight: 700; margin: 10px 0 2px; }
+        .decision-fields dd { margin: 0; color: var(--color-text-secondary); font-size: 14px; line-height: 1.45; }
+        .decision-byline { color: var(--color-text-secondary); font-size: 12px; margin: 0 0 5px; }
+        .decision-source-link { color: var(--color-primary); font-size: 13px; }
     </style>
 </head>
 <body>
@@ -541,21 +506,13 @@
 </details>
 </main>
 
-<!-- Summary Modal -->
-<div id="summaryModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <h3 id="modalTitle">Article Summary</h3>
-            <button class="modal-close" onclick="closeSummaryModal()">&times;</button>
-        </div>
-        <div class="modal-body" id="modalBody">
-            <div class="loading">
-                <div class="spinner"></div>
-                <p>Generating summary...</p>
-            </div>
-        </div>
-    </div>
-</div>
+<dialog id="decisionBriefDialog" class="decision-dialog" aria-labelledby="decisionBriefTitle">
+    <header class="decision-dialog-header">
+        <h2 id="decisionBriefTitle">Decision Brief</h2>
+        <form method="dialog"><button class="btn-article-action" type="submit">Close</button></form>
+    </header>
+    <div class="decision-dialog-body" data-decision-body aria-live="polite"></div>
+</dialog>
 
 <footer class="site-footer">Built for Synergi AI / Insight Driven Business</footer>
 
@@ -836,45 +793,64 @@
         }, 400);
     }
 
+    function escapeArticleText(value) {
+        return String(value ?? '').replace(/[&<>"']/g, ch => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[ch]);
+    }
+
+    function safeArticleHref(value) {
+        try {
+            const url = new URL(value);
+            return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password ? url.href : '';
+        } catch { return ''; }
+    }
+
+    function feedTakeaways(article) {
+        const title = (article.title || '').trim().replace(/[.!?]$/, '').toLowerCase();
+        const source = Array.isArray(article.key_bullets) && article.key_bullets.length ?
+            article.key_bullets : [article.summary];
+        const seen = new Set();
+        let wordsLeft = 52;
+        return source.flatMap(value => {
+            if (typeof value !== 'string') return [];
+            const text = value.replace(/\s+/g, ' ').trim();
+            const key = text.replace(/[.!?]$/, '').toLowerCase();
+            if (!key || key === title || seen.has(key) || wordsLeft < 5) return [];
+            seen.add(key);
+            const words = text.split(' ');
+            const amount = Math.min(22, wordsLeft, words.length);
+            wordsLeft -= amount;
+            return [words.slice(0, amount).join(' ') + (amount < words.length ? '…' : '')];
+        }).slice(0, 3);
+    }
+
     function renderArticleCard(a) {
         const articleId = hashId(a.link);
+        const takeaways = feedTakeaways(a);
+        const href = safeArticleHref(a.link);
+        const title = escapeArticleText(a.title);
+        const score = Math.min(10, Math.max(0, Number(a.smb_score) || 0));
         return `
             <div class="article" data-article-id="${articleId}">
                 <div class="article-header">
-                    <h3><a href="${a.link}" target="_blank">${a.title}</a>${a.viral_score >= 4 ? '<span class="viral-badge">Trending</span>' : ''}</h3>
-                    <span class="smb-score">${'\u2605'.repeat(a.smb_score || 0)}${'\u2606'.repeat(10 - (a.smb_score || 0))}</span>
+                    <h3>${href ? `<a href="${escapeArticleText(href)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${a.viral_score >= 4 ? '<span class="viral-badge">Trending</span>' : ''}</h3>
+                    <span class="smb-score" aria-label="Small business relevance ${score} out of 10">${'★'.repeat(score)}</span>
                 </div>
                 <div class="article-meta">
-                    <span class="source">${a.source}</span>
-                    <span>${a.published_display}</span>
-                    <span class="topic">${a.topic}</span>
+                    <span class="source">${escapeArticleText(a.source)}</span>
+                    <span>${escapeArticleText(a.published_display)}</span>
+                    <span class="topic">${escapeArticleText(a.topic)}</span>
                 </div>
-                ${a.key_bullets && a.key_bullets.length > 0 ? `
-                    <ul class="key-bullets">
-                        ${a.key_bullets.map(b => `<li>${b}</li>`).join('')}
-                    </ul>
-                ` : `<p>${a.summary}</p>`}
-                ${a.impact ? `
-                    <div class="what-it-means">
-                        <h4>What it Means</h4>
-                        <div class="impact-sub"><strong>General Impact:</strong><p>${a.impact.general_impact}</p></div>
-                        <div class="impact-sub"><strong>Impact to SMBs:</strong><p>${a.impact.smb_impact}</p></div>
-                    </div>
-                ` : ''}
-                ${a.content_suggestions ? `
-                    <div class="content-suggestions">
-                        <h4>Content Ideas (Trending Topic)</h4>
-                        <ul>${a.content_suggestions.map(s => `<li>${s}</li>`).join('')}</ul>
-                    </div>
-                ` : ''}
-                <div class="article-actions">
-                    <button class="btn-article-action" onclick="showSummary('${articleId}', 'tldr')">
-                        📝 TL;DR
+                ${takeaways.length ? `
+                    <h4 class="takeaway-title">TL;DR <span class="takeaway-basis">From the feed</span></h4>
+                    <ul class="key-bullets">${takeaways.map(b => `<li>${escapeArticleText(b)}</li>`).join('')}</ul>
+                ` : '<p>No publisher excerpt available.</p>'}
+                ${href ? `<div class="article-actions">
+                    <button type="button" class="btn-article-action" onclick="showDecisionBrief('${articleId}')" aria-haspopup="dialog">
+                        Decision Brief
                     </button>
-                    <button class="btn-article-action" onclick="showSummary('${articleId}', 'executive')">
-                        📊 Executive Summary
-                    </button>
-                </div>
+                </div>` : ''}
             </div>`;
     }
 
@@ -955,7 +931,7 @@
         navigator.clipboard.writeText(text).then(() => alert('Digest copied to clipboard!'));
     }
 
-    // --- Summary Modal Functions ---
+    // --- Decision Brief article lookup ---
     // Generate a unique short hash from a string
     function hashId(str) {
         let hash = 0;
@@ -978,202 +954,24 @@
         });
     }
 
-    function showSummary(articleId, summaryType) {
+    let decisionBriefDialog;
+    async function showDecisionBrief(articleId) {
         const article = articleLookup[articleId];
         if (!article) return;
-
-        const modal = document.getElementById('summaryModal');
-        const modalTitle = document.getElementById('modalTitle');
-        const modalBody = document.getElementById('modalBody');
-
-        modalTitle.textContent = summaryType === 'tldr' ? 'TL;DR Summary' : 'Executive Summary';
-
-        const label = summaryType === 'tldr' ? 'TL;DR' : 'executive summary';
-        modalBody.innerHTML = `
-            <div class="loading">
-                <div class="spinner"></div>
-                <p>Generating ${label}...</p>
-            </div>
-        `;
-
-        modal.classList.add('show');
-
-        generateSummary(article, summaryType)
-            .then(summary => {
-                modalBody.innerHTML = `<div class="summary-content">${summary}</div>`;
-            })
-            .catch(error => {
-                modalBody.innerHTML = `
-                    <div class="summary-content">
-                        <p style="color: var(--color-danger);">Error generating summary: ${error.message}</p>
-                        <p style="margin-top: 12px;">Please try again or visit the article directly: <a href="${article.link}" target="_blank">Read article</a></p>
-                    </div>
-                `;
-            });
-    }
-
-    function closeSummaryModal() {
-        const modal = document.getElementById('summaryModal');
-        modal.classList.remove('show');
-    }
-
-    window.onclick = function(event) {
-        const modal = document.getElementById('summaryModal');
-        if (event.target === modal) {
-            closeSummaryModal();
+        if (!decisionBriefDialog) {
+            decisionBriefDialog = import('/scripts/decision-brief.mjs')
+                .then(view => view.createDecisionBriefDialog(document.getElementById('decisionBriefDialog')))
+                .catch(() => {
+                    decisionBriefDialog = null;
+                    return () => {
+                        const dialog = document.getElementById('decisionBriefDialog');
+                        dialog.querySelector('[data-decision-body]').textContent = 'The decision brief could not load. Please try again.';
+                        if (!dialog.open) dialog.showModal();
+                    };
+                });
         }
-    }
-
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            closeSummaryModal();
-        }
-    });
-
-    // Draggable modal
-    (function() {
-        const header = document.querySelector('#summaryModal .modal-header');
-        const content = document.querySelector('#summaryModal .modal-content');
-        let isDragging = false, startX, startY, origX, origY;
-
-        header.addEventListener('mousedown', function(e) {
-            if (e.target.closest('.modal-close')) return;
-            isDragging = true;
-            const rect = content.getBoundingClientRect();
-            startX = e.clientX; startY = e.clientY;
-            origX = rect.left; origY = rect.top;
-            content.style.margin = '0';
-            content.style.position = 'fixed';
-            content.style.left = origX + 'px';
-            content.style.top = origY + 'px';
-            e.preventDefault();
-        });
-
-        document.addEventListener('mousemove', function(e) {
-            if (!isDragging) return;
-            content.style.left = (origX + e.clientX - startX) + 'px';
-            content.style.top = (origY + e.clientY - startY) + 'px';
-        });
-
-        document.addEventListener('mouseup', function() {
-            isDragging = false;
-        });
-    })();
-
-    // Reset modal position when closing
-    const _origClose = closeSummaryModal;
-    closeSummaryModal = function() {
-        const content = document.querySelector('#summaryModal .modal-content');
-        content.style.position = '';
-        content.style.left = '';
-        content.style.top = '';
-        content.style.margin = 'auto';
-        _origClose();
-    };
-
-    async function generateSummary(article, summaryType) {
-        try {
-            const response = await fetch('/api/summarize', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    url: article.link,
-                    type: summaryType,
-                    title: article.title,
-                    source: article.source || '',
-                    date: article.published_display || ''
-                })
-            });
-
-            const data = await response.json();
-
-            if (data.success && data.summary) {
-                return data.summary;
-            } else {
-                throw new Error(data.error || 'Failed to generate summary');
-            }
-        } catch (error) {
-            console.error('Claude API error, falling back to client-side generation:', error);
-            if (summaryType === 'tldr') {
-                return generateTLDR(article);
-            } else {
-                return generateExecutiveSummary(article);
-            }
-        }
-    }
-
-    function articleHeader(article) {
-        let html = `<h3 style="margin: 0 0 4px 0; font-size: 17px; color: var(--color-text); font-weight: 600;">${article.title}</h3>`;
-        html += `<p style="font-size: 12px; color: var(--color-text-tertiary); margin: 0 0 16px 0;">`;
-        html += `<span style="font-weight: 600; color: var(--color-primary);">${article.source}</span>`;
-        if (article.published_display) html += ` &middot; ${article.published_display}`;
-        html += `</p>`;
-        html += `<hr style="border: none; border-top: 1px solid var(--color-border-subtle); margin: 0 0 16px 0;">`;
-        return html;
-    }
-
-    function articleFooter(article) {
-        return `<p style="margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--color-border-subtle); font-size: 13px;">
-            <a href="${article.link}" target="_blank" style="color: var(--color-primary); text-decoration: none;">Read full article →</a>
-        </p>`;
-    }
-
-    function generateTLDR(article) {
-        let html = articleHeader(article);
-        html += '<h4>Quick Summary</h4>';
-
-        if (article.key_bullets && article.key_bullets.length > 0) {
-            html += '<ul>';
-            article.key_bullets.forEach(bullet => {
-                html += `<li>${bullet}</li>`;
-            });
-            html += '</ul>';
-        } else if (article.summary) {
-            html += `<p>${article.summary}</p>`;
-        }
-
-        html += articleFooter(article);
-        return html;
-    }
-
-    function generateExecutiveSummary(article) {
-        let html = articleHeader(article);
-
-        html += '<h4>Overview</h4>';
-        if (article.key_bullets && article.key_bullets.length > 0) {
-            html += '<ul>';
-            article.key_bullets.forEach(bullet => {
-                html += `<li>${bullet}</li>`;
-            });
-            html += '</ul>';
-        } else if (article.summary) {
-            html += `<p>${article.summary}</p>`;
-        }
-
-        if (article.impact) {
-            html += '<h4 style="margin-top: 20px;">Impact Analysis</h4>';
-            html += `<p><strong>General Impact:</strong> ${article.impact.general_impact}</p>`;
-            html += `<p style="margin-top: 8px;"><strong>SMB Impact:</strong> ${article.impact.smb_impact}</p>`;
-        }
-
-        if (article.smb_score) {
-            html += '<p style="margin-top: 12px;">';
-            html += `<strong>SMB Relevance Score:</strong> ${article.smb_score}/10 `;
-            html += `${'★'.repeat(article.smb_score)}${'☆'.repeat(10 - article.smb_score)}`;
-            html += '</p>';
-        }
-
-        if (article.content_suggestions && article.content_suggestions.length > 0) {
-            html += '<h4 style="margin-top: 20px;">Content Ideas</h4>';
-            html += '<ul>';
-            article.content_suggestions.forEach(suggestion => {
-                html += `<li>${suggestion}</li>`;
-            });
-            html += '</ul>';
-        }
-
-        html += articleFooter(article);
-        return html;
+        const openBrief = await decisionBriefDialog;
+        void openBrief(article);
     }
 
     const explorer = document.getElementById('digestExplorer');
