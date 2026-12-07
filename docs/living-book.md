@@ -66,7 +66,7 @@ payments, audio, and reminders are outside this first demo.
 
 ## Guided questions and document exports
 
-Every question can supply `guidance.hill` and `guidance.teacher`. Both appear before
+Every question can supply `guidance.author` and `guidance.teacher`. Both appear before
 its input. The Hill voice is explicitly a literary interpretation, not a quote;
 the contemporary teacher explains how to use the idea now. All existing responses
 and storage keys are preserved because the field schema has not changed.

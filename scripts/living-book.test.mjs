@@ -56,10 +56,10 @@ test('the engine isolates another book without Hill-specific state logic', () =>
 
 test('every question carries Hill rationale and a contemporary teaching translation', () => {
   for (const field of book.session.steps.flatMap(step => step.fields || [])) {
-    assert.ok(field.guidance.hill.length > 40, field.id);
+    assert.ok(field.guidance.author.length > 40, field.id);
     assert.ok(field.guidance.teacher.length > 40, field.id);
   }
-  assert.ok(book.session.question.guidance.hill);
+  assert.ok(book.session.question.guidance.author);
 });
 
 test('Markdown and print include the same teaching, answers, and source boundaries', () => {
