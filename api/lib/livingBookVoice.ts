@@ -71,6 +71,8 @@ export function allowVoiceAttempt(identity: string, secret: string, now = Date.n
   entry.count++; buckets.set(id, entry); return true;
 }
 
+type GatewayConfig = Parameters<ReturnType<typeof import('@ai-sdk/gateway').gateway.experimental_realtime>['buildSessionConfig']>[0];
+
 /** The Gateway SDK uses a normalized realtime protocol for Google models. */
 export function gatewaySessionConfig(setup: ReturnType<typeof sessionSetup>) {
   return {
@@ -81,7 +83,7 @@ export function gatewaySessionConfig(setup: ReturnType<typeof sessionSetup>) {
     outputAudioFormat: { type: 'audio/pcm', rate: 24000 },
     inputAudioTranscription: {}, outputAudioTranscription: {},
     turnDetection: { type: 'server-vad' as const },
-    tools: setup.tools[0].functionDeclarations.map(tool => ({ name: tool.name, description: tool.description,
+    tools: setup.tools[0].functionDeclarations.map(tool => ({ type: 'function', name: tool.name, description: tool.description,
       parameters: { type: 'object', properties: { guide: { type: 'string', enum: ['hill', 'expert'] } }, required: ['guide'] } }))
-  };
+  } satisfies GatewayConfig;
 }
