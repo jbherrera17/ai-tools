@@ -38,5 +38,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const result = await response.json();
     if (!response.ok || typeof result.name !== 'string') return res.status(502).json({ error: 'Google could not start this voice session. Check the project key, model access, billing, and quota.' });
     return res.status(200).json({ token: result.name, setup, expires, maxSessionSeconds: seconds });
-  } catch { return res.status(502).json({ error: 'Google voice is unavailable right now. Your written work is safe.' }); }
+  } catch (error) {
+    // Operational classification only: never log credentials, context or provider response bodies.
+    const failure = error as { statusCode?: number; type?: string };
+    const kinds = ['authentication_error', 'insufficient_funds', 'rate_limit_error', 'invalid_request_error', 'internal_server_error'];
+    console.error('Living Book voice token failed', { provider: config.provider, status: Number.isInteger(failure.statusCode) ? failure.statusCode : null, kind: kinds.includes(failure.type || '') ? failure.type : 'connection_error' });
+    return res.status(502).json({ error: 'Google voice is unavailable right now. Your written work is safe.' });
+  }
 }
