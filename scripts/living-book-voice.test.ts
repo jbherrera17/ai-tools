@@ -131,3 +131,14 @@ test('Gateway token minting loads its ESM SDK and returns only ephemeral WebSock
     assert.ok(!JSON.stringify(result.body).includes('fake-server-gateway-credential'));
   } finally { globalThis.fetch = original; }
 }));
+
+
+test('Vercel Gateway activation permits request-scoped OIDC without an environment token', async () => configured(async () => {
+  process.env.LIVING_BOOK_VOICE_PROVIDER = 'gateway';
+  process.env.VERCEL = '1';
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.VERCEL_OIDC_TOKEN;
+  assert.equal(voiceConfig().available,true);
+  delete process.env.VERCEL;
+  assert.equal(voiceConfig().available,false);
+}));
