@@ -1,0 +1,30 @@
+/* Generated from https://github.com/jbherrera17/synergi-brand @ a2b38a297e093d73db176d1f1c0efd2c925125b6; do not hand-edit. */
+:root {
+  --color-synergi-primary: #77bde0;
+  --color-synergi-secondary: #b78bd3;
+  --color-synergi-accent: #dc9171;
+  --color-synergi-primary-dark: #4a9bc7;
+  --color-synergi-secondary-dark: #9668b8;
+  --color-synergi-accent-dark: #c67856;
+  --color-synergi-primary-light: #85ecf8;
+  --color-synergi-secondary-light: #f0d4fa;
+  --color-synergi-accent-light: #ffe7ba;
+  --color-synergi-primary-tint: #e0f9fd;
+  --color-synergi-secondary-tint: #faf0fd;
+  --color-synergi-accent-tint: #fff5e6;
+  --color-synergi-white: #ffffff;
+  --color-synergi-off-white: #fafafa;
+  --color-synergi-gray-50: #f9fafb;
+  --color-synergi-gray-100: #f3f4f6;
+  --color-synergi-gray-200: #e5e7eb;
+  --color-synergi-gray-300: #d1d5db;
+  --color-synergi-gray-400: #9ca3af;
+  --color-synergi-gray-500: #6b7280;
+  --color-synergi-gray-600: #4b5563;
+  --color-synergi-gray-700: #374151;
+  --color-synergi-gray-800: #1f2937;
+  --color-synergi-gray-900: #111827;
+  --color-synergi-black: #0a0a0a;
+  --color-synergi-print-blue: #2F7AA6;
+  --color-synergi-print-coral: #B8664A;
+}

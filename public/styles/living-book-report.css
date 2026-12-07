@@ -1,0 +1,79 @@
+@font-face { font-family: 'Prompt'; src: url('/living-book-assets/Prompt-Regular.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Prompt'; src: url('/living-book-assets/Prompt-Bold.ttf') format('truetype'); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url('/living-book-assets/Poppins-Regular.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url('/living-book-assets/Poppins-SemiBold.ttf') format('truetype'); font-style: normal; font-weight: 600 700; font-display: swap; }
+@font-face { font-family: 'Roboto Condensed'; src: url('/living-book-assets/Roboto-Variable.ttf') format('truetype'); font-stretch: 75% 100%; font-weight: 100 900; font-display: swap; }
+
+#lb-print-document { display: none; }
+.page-living-book .lb-field { margin: 34px 0; padding-bottom: 26px; border-bottom: 1px solid var(--color-book-rule); }
+.page-living-book .lb-field > .label { font-size: 19px; font-family: 'Prompt', var(--font-sans); font-weight: 700; line-height: 1.5; }
+.page-living-book .lb-question-guidance { margin: 16px 0 20px; font-size: 14px; line-height: 1.8; }
+.page-living-book .lb-question-guidance article { padding: 17px 20px; }
+.page-living-book .lb-question-hill { border-left: 3px solid var(--color-synergi-secondary); background: var(--color-surface); border-radius: 0 8px 8px 0; }
+.page-living-book .lb-question-teacher { border-left: 3px solid var(--color-synergi-primary); background: var(--color-book-soft); margin-top: 8px; border-radius: 0 8px 8px 0; }
+.page-living-book .lb-guidance-label { display: block; font-size: 10px; font-weight: 600; letter-spacing: .07em; margin-bottom: 8px; color: var(--color-book-ink); }
+.page-living-book .lb-question-hill > p { font: 17px/1.8 Georgia, serif; }
+.page-living-book .lb-question-hill .text-caption { display: block; font-size: 10px; margin-top: 9px; }
+.page-living-book .lb-question-teacher > p { font-size: 14px; }
+.page-living-book .lb-completion-actions .btn { white-space: normal; text-align: center; }
+
+/* Document layout follows the canonical Synergi document_template manifest entry. */
+.lb-report { font: 10pt/1.25 'Poppins', 'Open Sans', 'Segoe UI', sans-serif; color: var(--color-synergi-gray-700); background: var(--color-synergi-white); overflow-wrap: anywhere; }
+.lb-report h1, .lb-report h2, .lb-report h3 { font-family: 'Prompt', Arial, Helvetica, sans-serif; color: var(--color-synergi-gray-900); }
+.lb-report h1 { font-size: 30pt; line-height: 1.15; font-weight: 700; margin: 26pt 0 16pt; }
+.lb-report h2 { font-size: 20pt; line-height: 1.2; font-weight: 700; margin: 10pt 0 18pt; }
+.lb-report h3 { font-size: 13pt; line-height: 1.3; font-weight: 700; margin: 12pt 0 7pt; }
+.lb-report h4 { font: 700 8pt/1.5 'Roboto Condensed', 'Arial Narrow', sans-serif; font-stretch: condensed; color: var(--color-synergi-gray-700); margin-bottom: 5pt; }
+.lb-report p { margin: 6pt 0; white-space: pre-wrap; orphans: 3; widows: 3; }
+.lb-report ol { padding-left: 18pt; }
+.lb-report li { margin: 12pt 0; }
+.lb-report .lb-report-spectrum { height: 4px; background: linear-gradient(90deg, var(--color-synergi-primary), var(--color-synergi-secondary), var(--color-synergi-accent)); margin-bottom: 18pt; }
+.lb-report-logo { width: 2in; height: .5in; object-fit: contain; margin: 18pt 0 24pt; }
+.lb-report .lb-report-eyebrow { font: 700 8pt/1.4 'Roboto Condensed', 'Arial Narrow', sans-serif; font-stretch: condensed; letter-spacing: 2pt; text-transform: uppercase; color: var(--color-synergi-secondary-dark); margin: 16pt 0 9pt; }
+.lb-report .lb-report-subtitle { font: 400 16pt/1.4 'Prompt', Arial, sans-serif; color: var(--color-synergi-print-blue); margin-bottom: 18pt; }
+.lb-report .lb-report-meta { margin: 26pt 0; line-height: 1.8; font-size: 9pt; }
+.lb-report .lb-report-meta strong { font-family: 'Roboto Condensed', 'Arial Narrow', sans-serif; margin-right: 6pt; }
+.lb-report .lb-report-status, .lb-report .lb-report-why-how { padding: 13pt; background: var(--color-synergi-gray-50); border: .5pt solid var(--color-synergi-gray-200); font-size: 9pt; }
+.lb-report .lb-report-why-how { display: grid; grid-template-columns: 1fr 1fr; gap: 16pt; margin-bottom: 18pt; break-inside: avoid; }
+.lb-report .lb-report-why-how h3 { font: 700 7pt/1.4 'Roboto Condensed', 'Arial Narrow', sans-serif; letter-spacing: 1pt; margin: 0 0 7pt; }
+.lb-report .lb-report-why-how p { margin: 0; }
+.lb-report .lb-report-callout { background: var(--color-synergi-secondary-tint); border-left: 3pt solid var(--color-synergi-secondary); padding: 7pt 10pt; margin: 7pt 0; }
+.lb-report .lb-report-translation { padding: 5pt 0 5pt 12pt; border-left: 3pt solid var(--color-synergi-primary); margin-bottom: 12pt; }
+.lb-report .lb-report-answer { padding: 8pt 10pt; background: var(--color-synergi-primary-tint); margin: 10pt 0 16pt; }
+.lb-report .lb-report-caption { font-size: 7.5pt; color: var(--color-synergi-gray-500); }
+.lb-report .lb-report-tag { font: 700 7pt 'Roboto Condensed', 'Arial Narrow', sans-serif; padding: 2pt 4pt; border: .5pt solid var(--color-synergi-gray-300); margin-left: 4pt; color: var(--color-synergi-gray-700); }
+.lb-report .lb-report-tagline { margin-top: 32pt; font-size: 9pt; color: var(--color-synergi-gray-600); }
+.lb-report .lb-report-item { margin: 0 0 16pt; }
+.lb-report .lb-report-item h3, .lb-report .lb-report-item h4 { break-after: avoid; }
+.lb-report .lb-report-callout, .lb-report .lb-report-translation { break-inside: avoid; }
+.lb-report .lb-report-closing { border-top: .5pt solid var(--color-synergi-gray-200); margin-top: 30pt; padding-top: 10pt; }
+.lb-report .lb-report-closing .lb-report-logo { margin-bottom: 9pt; }
+
+@media print {
+  @page {
+    size: Letter portrait; margin: .75in .85in;
+    @bottom-left { content: var(--lb-report-footer, 'The Living Book'); font: 7pt 'Poppins', sans-serif; color: var(--color-synergi-gray-500); }
+    @bottom-right { content: counter(page) ' / ' counter(pages); font: 7pt 'Poppins', sans-serif; color: var(--color-synergi-gray-500); }
+  }
+  html, body.page-living-book { background: var(--color-synergi-white) !important; margin: 0 !important; padding: 0 !important; min-height: 0; }
+  body.page-living-book > :not(#living-book-app) { display: none !important; }
+  #living-book-app > :not(#lb-print-document) { display: none !important; }
+  #living-book-app { margin: 0 !important; padding: 0 !important; }
+  #lb-print-document { display: block; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .lb-report-page { break-before: page; }
+  .lb-report-cover { break-after: page; }
+  .lb-report h1, .lb-report h2, .lb-report h3 { break-after: avoid; }
+  .lb-report a { color: inherit; text-decoration: none; }
+}
+
+.page-living-book .lb-notion-import { border-top: 1px solid var(--color-book-rule); margin-top: 24px; padding-top: 18px; font-size: 14px; }
+.page-living-book .lb-notion-import summary { cursor: pointer; min-height: 36px; }
+.page-living-book .lb-notion-search { display: flex; gap: 8px; margin-bottom: 20px; }
+.page-living-book #lb-notion-parent { margin-bottom: 12px; }
+.page-living-book #lb-notion-status { font-size: 13px; margin: 16px 0; }
+.page-living-book button:disabled { opacity: .55; cursor: default; }
+
+.lb-report .lb-report-why-how h3 { color: var(--color-synergi-print-blue); }
+.lb-report-page > .lb-report-eyebrow { color: var(--color-synergi-print-coral); }
+.lb-report-contents > .lb-report-eyebrow { color: var(--color-synergi-secondary-dark); }
+.lb-report .lb-report-item:has(.lb-report-answer), .lb-report .lb-report-answer { break-inside: avoid; }

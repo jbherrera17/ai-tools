@@ -20,7 +20,8 @@
     "dev:stop": "scripts/kill-dev.sh",
     "dev:restart": "scripts/kill-dev.sh && vercel dev --listen 3000",
     "test:living-book": "node --test scripts/living-book.test.mjs",
-    "test:living-book:browser": "node scripts/living-book.browser.cjs"
+    "test:living-book:browser": "node scripts/living-book.browser.cjs",
+    "test:living-book:notion": "node --import tsx --test scripts/living-book-notion.test.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
