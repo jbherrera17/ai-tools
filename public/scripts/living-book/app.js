@@ -1,0 +1,100 @@
+import { books, getBook } from './catalog.js';
+import { blankSession, storageKey, restoreSession, validateStep, sessionSummary, localDate } from './session.js';
+
+const root = document.getElementById('living-book-app');
+const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg>';
+const cover = book => `<div class="lb-cover" aria-label="${escape(book.title)} by ${escape(book.author)}"><span class="lb-cover-author">${escape(book.author)}</span><span class="lb-cover-rule"></span><span class="lb-cover-title">${book.coverLines.map(escape).join('<br>')}</span><span class="lb-cover-ornament" aria-hidden="true">✦</span><span class="lb-cover-foot">A LIVING BOOK EXPERIENCE</span></div>`;
+const brand = `<div class="lb-masthead"><a href="/living-book" class="lb-wordmark">${icon}<span>The Living Book<span class="lb-wordmark-note">Ideas that grow with you.</span></span></a><span class="lb-demo"><span aria-hidden="true">◉</span> PUBLIC DEMO · NO SIGN-IN</span></div>`;
+
+function library() {
+  root.innerHTML = `<div class="lb-shell">${brand}<header class="lb-library-intro"><p class="text-eyebrow">BEYOND THE LAST PAGE</p><h1 class="text-display">A book you don’t just read.<br><em>A book you put into practice.</em></h1><p>Explore an idea. Make it personal. Take a step that matters.<br>Welcome to a different kind of reading experience.</p></header><section class="lb-library-grid" aria-label="Your living library">${books.map(book => `<article class="lb-library-book">${cover(book)}<div><span class="lb-tag">THE FIRST CHAPTER OF OUR STORY</span><h2 class="text-h2">${escape(book.title)}</h2><p class="lb-byline">${escape(book.author)} · ${escape(book.year)}</p><p>${escape(book.description)}</p><div class="lb-library-meta"><span>01 / ${escape(book.session.title)}</span><span>${escape(book.session.duration)}</span></div><a class="btn btn-primary" href="/living-book/${escape(book.id)}">Explore ${escape(book.session.title)} <span aria-hidden="true">↗</span></a><p class="text-caption">Free guided session · Progress stays in this browser</p></div></article>`).join('')}</section><div class="lb-library-values"><div><span>01</span><h3 class="text-h3">Understand the idea</h3><p>Hear an author-inspired perspective alongside a modern learning guide.</p></div><div><span>02</span><h3 class="text-h3">Make it your own</h3><p>Connect what you read to something you want to change or create.</p></div><div><span>03</span><h3 class="text-h3">Carry it forward</h3><p>Leave with a clear aim and a small, practical next step.</p></div></div><p class="lb-library-foot text-caption">A growing framework for books and the people who bring them to life. More books will follow.</p></div>`;
+}
+
+const route = location.pathname.replace(/\/+$/, '').split('/');
+const bookId = route[1] === 'living-book' ? route[2] : null;
+if (!bookId) library();
+else {
+  const book = getBook(bookId);
+  if (!book) root.innerHTML = `<div class="lb-shell">${brand}<section class="lb-library-intro"><h1 class="text-h1">This book isn’t on the shelf yet.</h1><p>Choose an available book to begin.</p><a class="btn btn-primary" href="/living-book">Back to the library</a></section></div>`;
+  else startBook(book);
+}
+
+function startBook(book) {
+  let state = blankSession(book);
+  let storageAvailable = true;
+  try { state = restoreSession(book, localStorage.getItem(storageKey(book))); } catch { storageAvailable = false; }
+  let errors = {};
+  const save = () => {
+    try { localStorage.setItem(storageKey(book), JSON.stringify(state)); storageAvailable = true; } catch { storageAvailable = false; }
+    const status = document.getElementById('lb-save-status');
+    if (status) status.textContent = storageAvailable ? 'Saved in this browser' : 'Storage unavailable. Keep this tab open and download your plan.';
+  };
+  let announcementTimer;
+  const announce = message => {
+    clearTimeout(announcementTimer);
+    const status = document.getElementById('lb-announcement');
+    status.textContent = message;
+    announcementTimer = setTimeout(() => { status.textContent = ''; }, 5000);
+  };
+  const fields = step => (step.fields || []).map(field => `<div class="lb-field"><label class="label" for="field-${field.id}">${escape(field.label)}${field.required ? '<span aria-hidden="true"> *</span>' : ''}</label>${field.type === 'textarea' ? `<textarea class="textarea" rows="3"` : `<input class="input" type="${field.type}"` } id="field-${field.id}" name="${field.id}" ${field.required ? 'required' : ''} maxlength="${field.max || 100}" ${field.type === 'date' ? `min="${localDate()}"` : ''} placeholder="${escape(field.placeholder || '')}" aria-describedby="hint-${field.id}${errors[field.id] ? ` error-${field.id}` : ''}" ${errors[field.id] ? 'aria-invalid="true"' : ''}${field.type === 'textarea' ? `>${escape(state.fields[field.id] || '')}</textarea>` : ` value="${escape(state.fields[field.id] || '')}">`}<p class="text-caption" id="hint-${field.id}">${escape(field.hint || (field.required ? 'Required for your personal plan.' : 'Optional.'))}</p>${errors[field.id] ? `<p class="lb-error text-caption" id="error-${field.id}">${escape(errors[field.id])}</p>` : ''}</div>`).join('');
+  const aimCard = () => `<div class="lb-aim"><p class="text-eyebrow">MY DEFINITE AIM</p><p>${escape(state.fields.goal || '')}</p><p class="text-body-sm">Because ${escape(state.fields.why || '')}</p><div class="lb-aim-details"><span>MY CONTRIBUTION</span><p>${escape(state.fields.contribution || '')}</p><span>TARGET DATE</span><p>${escape(state.fields.targetDate || '')}</p><span>MY NEXT STEP</span><p>${escape(state.fields.action || '')}</p><span>WHEN & WHERE</span><p>${escape(state.fields.cue || '')}</p></div></div>`;
+  function lesson() {
+    const q = book.session.question;
+    return `${book.session.voices.map(voice => `<article class="lb-voice lb-voice-${escape(voice.id)}"><header><span class="lb-avatar">${escape(voice.initials)}</span><div><h3 class="text-body-sm">${escape(voice.name)}</h3><p class="text-caption">${escape(voice.label)}</p></div></header>${voice.paragraphs.map(p => `<p>${escape(p)}</p>`).join('')}</article>`).join('')}<button type="button" class="lb-source-link" data-action="sources">↗ Explore the source & teaching notes</button><fieldset class="lb-quiz"><legend>Pause for a moment</legend><p>${escape(q.prompt)}</p>${q.options.map((option, index) => `<label class="lb-option"><input type="radio" name="understanding" value="${index}" ${state.answer === index ? 'checked' : ''}><span>${escape(option.text)}</span></label>`).join('')}<p class="lb-feedback text-body-sm" id="lb-feedback" role="status">${state.answer === null ? 'A quick reflection—not a test. Choose the answer that fits.' : escape(q.options[state.answer].feedback)}</p></fieldset>`;
+  }
+  function render(focus = false) {
+    const step = book.session.steps[state.step];
+    root.innerHTML = `<div class="lb-shell">${brand}<div class="lb-breadcrumb"><a href="/living-book">The library</a><span>/</span><span>${escape(book.title)}</span></div><div class="lb-workspace"><aside class="lb-book-sidebar" aria-label="About the book">${cover(book)}<p class="lb-sidebar-caption">An invitation to turn<br>understanding into action.</p><div class="lb-sidebar-rule"></div><p class="text-eyebrow">THE PRINCIPLES</p><ol class="lb-principles">${book.principles.map((p, i) => `<li class="${i === 0 ? 'current' : ''}"><span>${String(i + 1).padStart(2, '0')}</span>${escape(p)}${i === 0 ? '<span class="lb-current-dot" aria-label="Current session">●</span>' : ''}</li>`).join('')}</ol><p class="text-caption">Desire is available in this demo.<br>The remaining principles will follow.</p></aside><section class="lb-session"><header class="lb-session-header"><div class="lb-session-meta"><span class="lb-tag">PRINCIPLE ${escape(book.session.number)} · ${escape(book.session.title).toUpperCase()}</span><span>${escape(book.session.duration)}</span></div><h1 class="text-display">${escape(book.session.headline)}</h1><p>${escape(book.session.description)}</p></header><nav class="lb-steps" aria-label="Session steps">${book.session.steps.map((s, i) => `<button data-step="${i}" ${i === state.step && !state.completed ? 'aria-current="step"' : ''} ${i > state.step && !state.completed ? 'disabled' : ''}><span>${state.completed || i < state.step ? '✓' : i + 1}</span>${escape(s.nav)}</button>`).join('')}</nav><div class="lb-session-body"><p class="text-eyebrow">${state.completed ? 'A MOMENT OF CLARITY' : `PART ${state.step + 1} OF ${book.session.steps.length}`}</p><h2 class="text-h2" id="lb-step-title" tabindex="-1">${state.completed ? `${state.fields.name ? escape(state.fields.name) + ', y' : 'Y'}ou’ve given your desire a direction.` : escape(step.title)}</h2><p class="lb-step-intro">${state.completed ? 'You have a clear aim and a next step. Your progress now begins with what you do.' : escape(step.intro)}</p>${state.completed ? `<div class="lb-complete-mark" aria-hidden="true">✦</div>${aimCard()}<div class="lb-reflection-result"><p class="text-eyebrow">YOUR REFLECTION</p><p>${escape(state.fields.reflection)}</p></div><div class="lb-completion-actions"><button class="btn btn-primary" data-action="download">Download my plan ↓</button><button class="btn btn-secondary" data-action="copy">Copy summary</button></div><p class="lb-parting">${escape(book.session.takeaway)}</p><button class="lb-source-link" data-action="review">Review my responses</button>` : `<form id="lb-step-form" novalidate>${step.kind === 'lesson' ? lesson() : ''}${step.kind === 'reflection' ? aimCard() : ''}${fields(step)}<div class="lb-step-actions">${state.step > 0 ? '<button type="button" class="btn btn-ghost" data-action="back">← Back</button>' : '<span class="text-caption">Your first step starts here.</span>'}<button type="submit" class="btn btn-primary">${state.step === book.session.steps.length - 1 ? 'Complete my session' : 'Continue'} <span aria-hidden="true">→</span></button></div></form>`}</div></section><aside class="lb-notebook" aria-label="Session notebook"><div class="lb-notebook-top"><span aria-hidden="true">✎</span><h2 class="text-h3">Your field notes</h2></div><p class="text-body-sm">A little space for a big idea.</p><div class="lb-note-entry"><p class="text-eyebrow">THE IDEA TO KEEP</p><p class="lb-note-quote">${escape(book.session.takeaway)}</p></div><div class="lb-note-entry"><p class="text-eyebrow">YOUR AIM</p><p id="lb-note-goal">${escape(state.fields.goal || 'Your aim will take shape as you work through the session.')}</p></div><div class="lb-note-entry"><p class="text-eyebrow">YOUR NEXT STEP</p><p id="lb-note-action">${escape(state.fields.action || 'One small action. Something you can begin within 48 hours.')}</p></div><div class="lb-progress"><div><span>Session progress</span><span>${state.completed ? '4' : state.step} / 4</span></div><progress max="4" value="${state.completed ? 4 : state.step}" aria-label="Completed session steps"></progress></div><p class="lb-storage text-caption" id="lb-save-status">${storageAvailable ? 'Saved in this browser' : 'Storage unavailable. Keep this tab open and download your plan.'}</p><p class="text-caption">No account. No journal upload. On a shared device, clear your session when you finish.</p><button class="lb-source-link" data-action="reset">Clear this session</button><div class="lb-demo-note"><span class="text-eyebrow">ABOUT THIS EXPERIENCE</span><p class="text-caption">A curated, interactive session with two teaching voices. Open-ended AI conversation will come later.</p></div></aside></div></div><div class="lb-announcement" id="lb-announcement" role="status" aria-live="polite"></div><dialog class="lb-dialog" id="lb-source-dialog" aria-labelledby="lb-source-title"><button class="lb-close btn btn-secondary" data-close="lb-source-dialog" aria-label="Close source notes">×</button><p class="text-eyebrow">BEHIND THE TEACHING</p><h2 class="text-h2" id="lb-source-title">${escape(book.session.source.title)}</h2><p class="text-caption">${escape(book.session.source.reference)}</p><p>${escape(book.session.source.note)}</p><ol>${book.session.source.points.map(p => `<li>${escape(p)}</li>`).join('')}</ol><p class="text-body-sm">${escape(book.session.source.adaptation)}</p></dialog><dialog class="lb-dialog" id="lb-reset-dialog" aria-labelledby="lb-reset-title"><h2 class="text-h2" id="lb-reset-title">Start with a fresh page?</h2><p>This clears your responses and progress for this session from this browser. Download your plan first if you want to keep it.</p><div class="lb-completion-actions"><button class="btn btn-secondary" data-close="lb-reset-dialog">Keep my session</button><button class="btn btn-primary" data-action="confirm-reset">Clear session</button></div></dialog>`;
+    bind();
+    if (focus) document.getElementById('lb-step-title').focus();
+  }
+  function go(index) { state.step = index; state.completed = false; errors = {}; save(); render(true); }
+  function bind() {
+    root.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
+      const target = Number(button.dataset.step);
+      for (let i = 0; i < target; i++) {
+        const found = validateStep(book, state, i);
+        if (Object.keys(found).length) { state.step = i; state.completed = false; errors = found; render(true); return; }
+      }
+      go(target);
+    }));
+    root.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => document.getElementById(button.dataset.close).close()));
+    root.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', async () => {
+      switch (button.dataset.action) {
+        case 'sources': document.getElementById('lb-source-dialog').showModal(); break;
+        case 'reset': document.getElementById('lb-reset-dialog').showModal(); break;
+        case 'confirm-reset':
+          try { localStorage.removeItem(storageKey(book)); } catch { /* Session still clears in memory. */ }
+          state = blankSession(book); errors = {}; render(true); announce('Your session has been cleared.'); break;
+        case 'back': go(state.step - 1); break;
+        case 'review': go(1); break;
+        case 'download': {
+          const url = URL.createObjectURL(new Blob([sessionSummary(book, state)], { type: 'text/plain;charset=utf-8' }));
+          const link = document.createElement('a'); link.href = url; link.download = `${book.id}-${book.session.id}-plan.txt`; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); announce('Your plan is ready to download.'); break;
+        }
+        case 'copy':
+          try { await navigator.clipboard.writeText(sessionSummary(book, state)); announce('Your summary has been copied.'); }
+          catch { announce('Clipboard access is unavailable. Use Download my plan to keep a copy.'); }
+          break;
+      }
+    }));
+    root.querySelectorAll('[name="understanding"]').forEach(input => input.addEventListener('change', () => { state.answer = Number(input.value); save(); document.getElementById('lb-feedback').textContent = book.session.question.options[state.answer].feedback; }));
+    root.querySelectorAll('[id^="field-"]').forEach(input => input.addEventListener('input', () => {
+      state.fields[input.name] = input.value; save();
+      const note = document.getElementById(`lb-note-${input.name}`); if (note) note.textContent = input.value || (input.name === 'goal' ? 'Your aim will take shape as you work through the session.' : 'One small action. Something you can begin within 48 hours.');
+      input.removeAttribute('aria-invalid'); document.getElementById(`error-${input.name}`)?.remove();
+    }));
+    document.getElementById('lb-step-form')?.addEventListener('submit', event => {
+      event.preventDefault(); errors = {};
+      // Check the entire path, including a target date that may have aged since a saved visit.
+      for (let i = 0; i <= state.step; i++) {
+        const found = validateStep(book, state, i);
+        if (Object.keys(found).length) { state.step = i; errors = found; render(); document.getElementById(`field-${Object.keys(found)[0]}`).focus(); return; }
+      }
+      if (state.step === book.session.steps.length - 1) { state.completed = true; save(); render(true); }
+      else go(state.step + 1);
+    });
+  }
+  render();
+}

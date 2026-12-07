@@ -18,7 +18,9 @@
     "sync-skills:dry": "python3 scripts/sync_skills.py --dry-run",
     "dev:start": "vercel dev --listen 3000",
     "dev:stop": "scripts/kill-dev.sh",
-    "dev:restart": "scripts/kill-dev.sh && vercel dev --listen 3000"
+    "dev:restart": "scripts/kill-dev.sh && vercel dev --listen 3000",
+    "test:living-book": "node --test scripts/living-book.test.mjs",
+    "test:living-book:browser": "node scripts/living-book.browser.cjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.30.0",
@@ -34,6 +36,7 @@
   },
   "devDependencies": {
     "@types/pdf-parse": "^1.1.5",
+    "playwright": "^1.65.2",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"
   }

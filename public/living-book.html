@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Living Book — AI.JBHerrera</title>
+    <meta name="description" content="Turn timeless ideas into a personal aim and a practical next step. Explore Think and Grow Rich in this free guided session."/>
+
+    <!-- Theme: set before paint to avoid light-flash for dark users -->
+    <script>
+      (function(){
+        var s; try { s = localStorage.getItem('theme'); } catch (_) {}
+        var d = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', s || d);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="/styles/base.css"/>
+
+    <link rel="stylesheet" href="/styles/living-book.css"/>
+    <script type="module" src="/scripts/living-book/app.js"></script>
+</head>
+<body class="page-living-book">
+
+<!-- Nav (keep links in sync across every page; mark current with class="active") -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 16v-4"></path>
+      <path d="M12 8h.01"></path>
+    </svg>
+    AI.JBHerrera
+  </a>
+  <div class="navbar-links">
+    <a href="/digest"          class="navbar-link">AI Digest</a>
+    <a href="/ai-stack"        class="navbar-link">AI Stack</a>
+    <a href="/skills"          class="navbar-link">Skills</a>
+    <a href="https://higgins.jbherrera.com"        class="navbar-link">Higgins 2.0</a>
+    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
+    <a href="/ai-readiness"    class="navbar-link">AI Readiness</a>
+    <a href="/ai-search-visibility" class="navbar-link">Search Visibility</a>
+    <a href="/growth-pattern-lab" class="navbar-link">Growth Lab</a>
+    <a href="/living-book" class="navbar-link active">Living Book</a>
+    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<a class="lb-skip" href="#living-book-app">Skip to the book</a>
+<main id="living-book-app" tabindex="-1"><p class="container section">Opening your book…</p></main>
+<noscript><p class="container section">Please enable JavaScript to use this interactive session. No account is needed.</p></noscript>
+<!-- Footer -->
+<footer class="site-footer">
+    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">JBHerrera.com</a> &nbsp;·&nbsp; AI tools for the independent professional
+</footer>
+
+<script>
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    try { localStorage.setItem('theme', next); } catch (_) {}
+  });
+</script>
+
+<!-- Insight 360 chatbot widget (site-wide; keep on every page) -->
+<script>
+  window.Insight360Chatbot = {
+    publicKey: "pk_3bedc79b642ce7bcc7b814ad48eefded",
+    apiBase: "https://www.test.i360system.app"
+  };
+</script>
+<script async src="https://www.test.i360system.app/chatbot-widget/v1.js"></script>
+
+</body>
+</html>
