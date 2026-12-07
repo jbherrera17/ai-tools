@@ -53,7 +53,7 @@ reading and passage retrieval remain future work after content and rights verifi
 Responses are saved synchronously to localStorage, isolated by book, session, and version.
 Invalid or blocked storage falls back to in-memory use; a persistent message encourages
 download. Reset removes only this session. User text is escaped before HTML rendering.
-Nothing in the Living Book code uploads journal content or calls an AI service.
+The Living Book calls no AI service. A document is uploaded only when the reader explicitly sends it to their connected Notion workspace.
 The site's existing third-party Insight 360 widget is retained as required by the site template;
 the Living Book does not send responses to it. On shared devices users should clear the session.
 
@@ -63,3 +63,77 @@ Add licensed source passages and retrieval, server-side AI with grounded citatio
 controls, optional accounts for cross-device continuity, and additional session schemas for fiction
 or reference books. The current reflection schema suits practical nonfiction. Community,
 payments, audio, and reminders are outside this first demo.
+
+## Guided questions and document exports
+
+Every question can supply `guidance.hill` and `guidance.teacher`. Both appear before
+its input. The Hill voice is explicitly a literary interpretation, not a quote;
+the contemporary teacher explains how to use the idea now. All existing responses
+and storage keys are preserved because the field schema has not changed.
+
+`public/scripts/living-book/report.js` provides one document model for HTML print,
+Markdown download, and Notion. The report carries both voices, the questions, the
+reader's responses, and source notes. The print stylesheet uses US Letter,
+0.75-inch vertical / 0.85-inch horizontal margins, cover, contents, Why/How panels,
+section breaks, and page/total footers. Print / Save PDF opens the browser print dialog.
+
+### Canonical brand assets
+
+`brand-sources.json` pins the Synergi brand key and manifest revision. The upstream
+`document_template` and `tokens` entries govern the report. The current repository
+uses **Prompt** headings (replacing the Notion mirror's older Roboto guidance),
+Poppins body, and Roboto's variable width axis for condensed labels. Fonts and their
+OFL licenses are self-hosted so exports work without Google Fonts requests.
+
+To regenerate the deployable assets from a checkout of the canonical revision:
+
+```sh
+python3 scripts/sync-living-book-brand.py /path/to/synergi-brand
+```
+
+The generated CSS, logo/font distribution files, and provenance record are runtime
+build output. Do not edit brand content in AI Tools; update the canonical repository
+and review the pointer before regenerating. The Prompt font files and OFL are fetched
+from Google's font repository when absent locally.
+
+### Optional personal Notion connection
+
+The application connection is separate from Codex's connected Notion account.
+Each reader authorizes their own workspace. Learning, printing, and Markdown remain
+public and do not require this connection. No document is uploaded during OAuth;
+readers choose a parent page and explicitly click **Send to Notion**.
+
+To activate the direct connection, a Notion owner must register a public OAuth
+integration with read, insert, and update content capabilities and this exact redirect:
+
+```text
+https://ai.jbherrera.com/api/living-book-notion?action=callback
+```
+
+Set these in the AI Tools Vercel project (production, and preview only if needed):
+
+```text
+LIVING_BOOK_APP_ORIGIN=https://ai.jbherrera.com
+LIVING_BOOK_NOTION_CLIENT_ID=<OAuth client ID>
+LIVING_BOOK_NOTION_CLIENT_SECRET=<OAuth client secret>
+```
+
+Store the secret as an encrypted/sensitive server-side environment variable; never
+put it in the frontend or chat. Redeploy after configuration. For a different test
+origin, register its exact callback with Notion and set `LIVING_BOOK_APP_ORIGIN` to
+the matching HTTPS origin. Never point a preview at the production callback.
+
+`api/living-book-notion.ts` handles OAuth and export. Access tokens stay in AES-GCM
+encrypted, HttpOnly, Secure, SameSite cookies for at most 24 hours. OAuth state,
+origin checks, and per-session CSRF tokens protect the flow. Browser storage contains
+only learning responses. Disconnect clears this browser's connection; revoke the
+integration in Notion to remove its workspace grant. Source content and Notion API
+errors are never logged. Partial page writes return a page link instead of silently
+creating duplicate pages.
+
+Without OAuth configuration the Notion dialog offers the complete Markdown import
+workflow. This is an explicit fallback, not a claim of a working direct connection.
+
+Run `npm run test:living-book:notion` for cookie tampering/expiry, origin/CSRF, Markdown
+conversion, and partial-upload behavior. These tests mock Notion; an owner must also
+complete an OAuth round trip with a real workspace after configuration.

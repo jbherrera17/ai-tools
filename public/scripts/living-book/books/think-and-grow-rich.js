@@ -1,5 +1,5 @@
 /** Book-specific content lives here; the session engine has no Hill-specific logic. */
-export default {
+const book = {
   id: 'think-and-grow-rich', version: 1,
   title: 'Think and Grow Rich', author: 'Napoleon Hill', year: '1937',
   subtitle: 'Timeless ideas. A personal conversation. A practical next step.',
@@ -52,3 +52,48 @@ export default {
     ]
   }
 };
+
+
+// The teaching belongs beside the question, so every book can supply both voices.
+const guidance = {
+  name: {
+    hill: 'An earnest conversation begins with knowing whom we are addressing. Share the name by which you wish to be called, if you are comfortable doing so.',
+    teacher: 'A first name makes this feel more personal. You can also leave it blank; the work is yours either way.'
+  },
+  goal: {
+    hill: 'Give your desire a definite form. When you say precisely what you intend to accomplish, you give your thought and effort a direction. What achievement are you prepared to work toward?',
+    teacher: 'Choose one outcome you could recognize in real life. “Build my business” is broad; “find my first three consulting clients” gives you something concrete to plan around.'
+  },
+  why: {
+    hill: 'A purpose borrowed from another person will seldom sustain your effort through difficulty. Look beneath the result you seek. What makes this desire your own?',
+    teacher: 'Name what this would make possible for you: independence, service, time with family, or the satisfaction of creating something worthwhile. Your reason can be simple and personal.'
+  },
+  contribution: {
+    hill: 'Desire calls for something in return: preparation, useful service, and persistent effort. Consider what you will bring to the undertaking, rather than dwelling only upon what you hope to receive.',
+    teacher: 'Choose a realistic commitment you control, such as two hours of practice each week or one useful conversation a day. Protect your health and essential responsibilities as you make that commitment.'
+  },
+  targetDate: {
+    hill: 'Appoint a time toward which you will direct your efforts. A definite date gives your plan a point of reference and asks you to reckon honestly with the work before you.',
+    teacher: 'Pick a target date that fits the work and your circumstances. It is a planning milestone, not a verdict on your worth. You can revise it when experience gives you better information.'
+  },
+  action: {
+    hill: 'Begin with the means now at your disposal. Do not postpone all action until your plan appears perfect; the first useful step can reveal what your next plan must contain.',
+    teacher: 'Choose something small enough to do within 48 hours. Send one message, draft one paragraph, or book one conversation. Describe an action, rather than the result you hope it produces.'
+  },
+  cue: {
+    hill: 'Return to your written purpose regularly, until it becomes a familiar guide to your conduct. Give it a place in your day, and let that reminder lead you toward useful action.',
+    teacher: 'Attach your first action to a moment and a place you already know: “After breakfast tomorrow, at my desk.” This is a modern planning exercise inspired by Hill’s practice of revisiting a written aim.'
+  },
+  reflection: {
+    hill: 'Now examine the purpose you have set upon the page. What has become more definite? What uncertainty remains? Let honest reflection improve your plan, and then return to the work.',
+    teacher: 'Notice one thing that is clearer and one thing you may still need to learn. You do not need to feel transformed. A more workable next step is meaningful progress.'
+  }
+};
+for (const step of book.session.steps) {
+  for (const field of step.fields || []) field.guidance = guidance[field.id];
+}
+book.session.question.guidance = {
+  hill: 'Before you proceed, distinguish a passing wish from a definite purpose. A desire begins to guide your conduct when you join it to a plan and a willingness to act.',
+  teacher: 'There is no magic threshold of motivation. Look for the answer that brings together a clear aim and an action you can control.'
+};
+export default book;

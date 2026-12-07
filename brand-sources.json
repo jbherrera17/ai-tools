@@ -1,0 +1,7 @@
+{
+  "brand": "synergi",
+  "repository": "https://github.com/jbherrera17/synergi-brand",
+  "manifest": "brand.manifest.json",
+  "revision": "a2b38a297e093d73db176d1f1c0efd2c925125b6",
+  "assets": ["tokens", "document_template", "logo_transparent"]
+}
