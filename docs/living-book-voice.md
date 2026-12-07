@@ -50,3 +50,11 @@ The access code is not stored in localStorage or source control. Origin checks, 
 `npm run build:living-book:voice-source` regenerates the server source pack after changing a book.
 
 `npm run test:living-book:voice` verifies token boundaries, grounding, opt-in context, protocol encoding and source consistency. `npm run test:living-book:voice:browser` exercises mocked Gateway WebSocket sessions, typed and microphone modes, both button and tool handoffs, explicit answer saving, mute/end track cleanup, access rejection and mobile width. Simulated transport tests do not establish live voice quality or latency. A real provider smoke test is recorded separately during deployment; listening quality and conversational evaluation require an actual pilot conversation.
+
+## Deployment verification status
+
+December 7, 2026: deployed the prototype to AI Tools and verified the existing written session still passes its full browser suite. TypeScript, 28 unit tests (including 12 voice checks), and the simulated voice browser suite pass. Google SDK source verification established that setup completion maps to `session-created`; both normalized ready events are supported.
+
+The real Gateway token-mint request returned HTTP 403. The connected Vercel account also cannot read Gateway access rules or project budgets, and no authenticated Vercel CLI fallback is available. No real generated audio or live handoff was observed. Voice activation is disabled until provider access is resolved; no mocked response is presented as a live conversation.
+
+Recommended next activation: add a server-only `GEMINI_API_KEY` in Vercel using a Google project with Live model access and billing/quota, set provider `google` and model `gemini-4-live`, then enable and redeploy. Keep the existing tester code private. Alternatively, resolve the team's Gateway access and repeat the live test before enabling it. Never paste permanent keys into chat or committed files.
