@@ -6,8 +6,8 @@ The Living Book has an optional Google speech-to-speech pilot. The written sessi
 
 | Option | Fit |
 | --- | --- |
-| Gemini Live through Vercel AI Gateway (`google/gemini-3.8-live`) | Pilot default: existing deployment OIDC authentication, short-lived browser connection secrets, streaming audio and transcripts. |
-| Direct Gemini Live (`gemini-4-live`) | Alternative with a Google API key; server mints single-use Google ephemeral tokens constrained to the source, role and voice configuration. |
+| Gemini Live through Vercel AI Gateway (`google/gemini-3.8-live`) | Optional alternative with short-lived browser secrets. The available Gateway credentials returned HTTP 403 for token minting; the deployed pilot uses direct Google instead. |
+| Direct Gemini Live (`gemini-4-live`) | Selected and live: server-only Google API key; single-use ephemeral tokens constrain the source, role and voice configuration. |
 | Vertex AI Live | Appropriate when Google Cloud IAM, regional controls and organizational governance are required; more infrastructure for this demo. |
 | Separate Cloud Speech-to-Text, text model and Text-to-Speech | More control over individual components, but requires coordinating three services and adds conversational latency. |
 
@@ -37,9 +37,9 @@ Audio travels from the browser to Google, through Vercel for Gateway mode. The a
 
 Set `LIVING_BOOK_VOICE_ENABLED=true`, a random `LIVING_BOOK_VOICE_ACCESS_CODE` of at least twelve characters, and `LIVING_BOOK_APP_ORIGIN` if the canonical origin differs from `https://ai.jbherrera.com`.
 
-Gateway: set `LIVING_BOOK_VOICE_PROVIDER=gateway` and `LIVING_BOOK_VOICE_MODEL=google/gemini-3.8-live`. Vercel supplies OIDC; local development needs `AI_GATEWAY_API_KEY` or a valid locally pulled OIDC token. Server-only `@ai-sdk/gateway` mints a sixty-second connection secret. The browser speaks the normalized realtime protocol, using the SDK-generated WebSocket URL and subprotocols. The UI uses a five-minute timer; Gateway's own session cap is longer. The minted Gateway secret binds the model, not immutable prompt instructions. This is a private pilot, not a hardened public spending boundary.
+Optional Gateway mode: set `LIVING_BOOK_VOICE_PROVIDER=gateway` and `LIVING_BOOK_VOICE_MODEL=google/gemini-3.8-live`. Vercel supplies OIDC; local development needs `AI_GATEWAY_API_KEY` or a valid locally pulled OIDC token. Server-only `@ai-sdk/gateway` mints a sixty-second connection secret. The browser speaks the normalized realtime protocol, using the SDK-generated WebSocket URL and subprotocols. The UI uses a five-minute timer; Gateway's own session cap is longer. The minted Gateway secret binds the model, not immutable prompt instructions. This is a private pilot, not a hardened public spending boundary.
 
-Direct Google: set `LIVING_BOOK_VOICE_PROVIDER=google`, `LIVING_BOOK_VOICE_MODEL=gemini-4-live`, and server-only `GEMINI_API_KEY`. Google tokens are single-use, have at most a sixty-second new-connection window and at most five-minute expiry, and lock the complete setup. Never send permanent keys to the browser.
+Direct Google (deployed): set `LIVING_BOOK_VOICE_PROVIDER=google`, `LIVING_BOOK_VOICE_MODEL=gemini-4-live`, and server-only `GEMINI_API_KEY`. Google tokens are single-use, have at most a sixty-second new-connection window and at most five-minute expiry, and lock the complete setup. Never send permanent keys to the browser.
 
 Optional preset overrides: `LIVING_BOOK_VOICE_HILL_VOICE` and `LIVING_BOOK_VOICE_EXPERT_VOICE`. A restart/handoff obtains a new connection token and retains the original client timer.
 
@@ -53,8 +53,14 @@ The access code is not stored in localStorage or source control. Origin checks, 
 
 ## Deployment verification status
 
-December 7, 2026: deployed the prototype to AI Tools and verified the existing written session still passes its full browser suite. TypeScript, 28 unit tests (including 12 voice checks), and the simulated voice browser suite pass. Google SDK source verification established that setup completion maps to `session-created`; both normalized ready events are supported.
+December 7, 2026: direct Gemini Live is active in Production after the owner saved `GEMINI_API_KEY` in Vercel. The permanent key remains server-side. The pilot retains its private access code and five-minute session limit; the written book remains public.
 
-The real Gateway token-mint request returned HTTP 403. The connected Vercel account also cannot read Gateway access rules or project budgets, and no authenticated Vercel CLI fallback is available. No real generated audio or live handoff was observed. Voice activation is disabled until provider access is resolved; no mocked response is presented as a live conversation.
+Verified against the actual Google service:
+- Both Charon (Hill-inspired) and Kore (Learning Expert) returned PCM speech and text transcripts.
+- A synthesized spoken request, "Please bring in the learning expert now," was transcribed correctly and produced the permitted `request_guide` handoff.
+- The deployed browser microphone pipeline sent a synthesized speech fixture to Google and completed a real handoff to the Expert; pause and end controls passed. The test loaded the unchanged production audio worklet through a TLS-validated fetch relay because the Cloud test browser does not trust the workspace proxy certificate.
+- The deployed browser completed three real Google connections: Hill, Expert by button, and Hill again by explicit request. Audio playback data arrived and no browser errors occurred. Cloud-browser WebSockets were relayed through a TLS-validating workspace connection for this automated check; provider events were not fabricated.
 
-Recommended next activation: add a server-only `GEMINI_API_KEY` in Vercel using a Google project with Live model access and billing/quota, set provider `google` and model `gemini-4-live`, then enable and redeploy. Keep the existing tester code private. Alternatively, resolve the team's Gateway access and repeat the live test before enabling it. Never paste permanent keys into chat or committed files.
+TypeScript, 28 unit tests (12 voice checks), the simulated microphone/control browser suite and the public written-session browser regression pass. Automated tests establish connectivity and controls; subjective voice quality still benefits from a human pilot conversation.
+
+Gateway remains an optional integration; its available credential could not mint connection tokens (HTTP 403). Production uses direct Google and does not depend on Gateway for voice. Preview has no Gemini credential configured and remains inactive.
