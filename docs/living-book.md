@@ -43,12 +43,18 @@ The second-book unit fixture checks state isolation and common schema reuse.
 
 ## Content and privacy boundaries
 
-Teaching is curated, original editorial material, not an LLM response or live book retrieval.
-The Hill-inspired guide is a labeled literary interpretation. There are no purported exact
-quotes, edition-specific page citations, fabricated testimonials, or claims of guaranteed wealth.
-Source notes identify the Desire section and distinguish the modern exercises.
-The Notion brief has no verified licensed edition attached to the implementation; full-text
-reading and passage retrieval remain future work after content and rights verification.
+Hill passages now come from a cited 2007 free eBook reproduction of the 1937 text.
+The reproduction identifies the underlying text as public domain and allows educational
+excerpts. `think-and-grow-rich-source.js` records exact excerpts, stable passage IDs,
+printed page numbers, PDF page numbers, and the source URL. Word choice, punctuation,
+and capitalization are preserved; only line wrapping is normalized. The archived test
+fixture contains the actual cited PDF-page text and the downloaded PDF's SHA-256.
+The optional reader name has no invented Hill quote; it is labeled as session setup.
+
+The Learning Expert supplies contemporary interpretations, clearly separated from source
+quotations. These explanations appear only after the reader opens the floating dialog.
+No modern explanation is attributed to Hill. PDF, Markdown, and Notion exports retain the
+quotations and citations, with the teacher notes labeled as optional reference material.
 
 Responses are saved synchronously to localStorage, isolated by book, session, and version.
 Invalid or blocked storage falls back to in-memory use; a persistent message encourages
@@ -66,9 +72,9 @@ payments, audio, and reminders are outside this first demo.
 
 ## Guided questions and document exports
 
-Every question can supply `guidance.author` and `guidance.teacher`. Both appear before
-its input. The Hill voice is explicitly a literary interpretation, not a quote;
-the contemporary teacher explains how to use the idea now. All existing responses
+Every substantive question supplies `guidance.quote` and `guidance.teacher`. The source
+quotation appears before its input. A **Learning Expert’s take** button opens a modeless
+dialog with the contemporary interpretation. All existing responses
 and storage keys are preserved because the field schema has not changed.
 
 `public/scripts/living-book/report.js` provides one document model for HTML print,
@@ -137,3 +143,27 @@ workflow. This is an explicit fallback, not a claim of a working direct connecti
 Run `npm run test:living-book:notion` for cookie tampering/expiry, origin/CSRF, Markdown
 conversion, and partial-upload behavior. These tests mock Notion; an owner must also
 complete an OAuth round trip with a real workspace after configuration.
+
+
+## Persistent Learning Expert dialog
+
+`teacher-dialog.js` uses `dialog.show()`, not `showModal()`: a true modal would block
+editing the underlying form. The dialog has an accessible title, close button, Escape
+handling, and no focus trap or dimming overlay. It follows the focused question, remains
+open across validation and step navigation, and returns focus to the reader's editor on
+close. Desktop layouts reserve space at the right; mobile uses a compact bottom panel
+and scrolls the focused editor above it. Nothing is uploaded when the reader opens it.
+
+## Voice conversation — future phase
+
+The source passage IDs are the content boundary for future conversation. A voice session
+should receive the active book/principle, focused question, relevant cited passages, and
+only the reader's explicitly shared context. Keep author quotations and the contemporary
+teacher as distinct roles in both text and audio. Audio generated for an author role must
+be identified as an AI interpretation, not an original recording.
+
+A Google live voice service is a candidate. Choose the provider/model after checking its
+current streaming, interruption, grounding, credential, privacy, and cost behavior. Keep
+provider audio/session transport outside the book configuration and teacher UI. Voice is
+not implemented or represented as available in this revision. It should be opt-in, with
+clear microphone controls and no background recording.

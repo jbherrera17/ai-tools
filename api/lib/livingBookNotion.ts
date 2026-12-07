@@ -58,6 +58,8 @@ export function markdownBlocks(markdown: string) {
     if (heading) {
       const type = `heading_${heading[1].length}`;
       blocks.push({ object: 'block', type, [type]: { rich_text: richText(heading[2]) } });
+    } else if (paragraph.startsWith('> ')) {
+      blocks.push({ object: 'block', type: 'quote', quote: { rich_text: richText(paragraph.replace(/^> ?/gm, '')) } });
     } else if (/^\d+\. /.test(paragraph)) {
       for (const line of paragraph.split('\n')) blocks.push({ object: 'block', type: 'numbered_list_item', numbered_list_item: { rich_text: richText(line.replace(/^\d+\. /, '')) } });
     } else blocks.push({ object: 'block', type: 'paragraph', paragraph: { rich_text: richText(paragraph) } });

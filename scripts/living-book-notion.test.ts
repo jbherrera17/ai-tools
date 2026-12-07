@@ -92,3 +92,10 @@ test('Notion exports go only to the selected parent; partial writes return the c
     assert.equal(requests.filter(r => r.url.endsWith('/pages')).length, 1);
   } finally { globalThis.fetch = original; }
 }));
+
+
+test('source blockquotes become Notion quote blocks without altering the quoted words', () => {
+  const blocks: any[] = markdownBlocks('> Fourth. Create a definite plan for carrying out your desire.');
+  assert.equal(blocks[0].type, 'quote');
+  assert.equal(blocks[0].quote.rich_text[0].text.content, 'Fourth. Create a definite plan for carrying out your desire.');
+});

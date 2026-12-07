@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import book from '../public/scripts/living-book/books/think-and-grow-rich.js';
@@ -54,9 +55,10 @@ test('the engine isolates another book without Hill-specific state logic', () =>
   assert.ok(sessionSummary(second, state).startsWith('Another Book'));
 });
 
-test('every question carries Hill rationale and a contemporary teaching translation', () => {
+test('questions use verified source passages or clearly identified session setup', () => {
   for (const field of book.session.steps.flatMap(step => step.fields || [])) {
-    assert.ok(field.guidance.author.length > 40, field.id);
+    if (field.id === 'name') assert.ok(field.guidance.editorialNote);
+    else assert.equal(field.guidance.author, field.guidance.quote.text);
     assert.ok(field.guidance.teacher.length > 40, field.id);
   }
   assert.ok(book.session.question.guidance.author);
@@ -71,7 +73,7 @@ test('Markdown and print include the same teaching, answers, and source boundari
     assert.ok(markdown.replace(/\\([^\s])/g, '$1').includes(value), value);
     assert.ok(html.includes(value), value);
   }
-  assert.ok(markdown.includes('Hill-inspired rationale'));
+  assert.ok(markdown.includes('Napoleon Hill'));
   assert.ok(html.includes('WHY THIS SECTION'));
   assert.ok(html.includes('synergi-logo.png'));
   assert.ok(html.includes(book.session.source.note));
@@ -86,4 +88,21 @@ test('exports render reader content literally and do not turn it into HTML or Ma
   assert.ok(html.includes('&lt;script&gt;'));
   assert.ok(markdown.includes('\\# A forged section'));
   assert.ok(markdown.includes('\\[link\\]\\('));
+});
+
+
+test('every source quotation matches its cited PDF page after line-wrap normalization', () => {
+  const fixture = JSON.parse(readFileSync(new URL('./fixtures/think-and-grow-rich-desire-pages.json', import.meta.url), 'utf8'));
+  const normalize = value => value.replace(/\s+/g, ' ').trim();
+  for (const quote of book.session.source.document.passages) {
+    assert.ok(normalize(fixture.pages[quote.pdfPage]).includes(normalize(quote.text)), quote.id);
+    assert.ok(quote.printedPage > 0);
+  }
+  assert.equal(book.session.source.document.url, fixture.url);
+  const state = complete();
+  const markdown = sessionMarkdown(book, state);
+  assert.ok(markdown.includes('> First. Fix in your mind'));
+  assert.ok(markdown.includes('#page=35'));
+  assert.ok(!markdown.includes('Author-inspired passages are literary interpretations'));
+  assert.ok(sessionReportHtml(book, state).includes('lb-report-source-quote'));
 });
