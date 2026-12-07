@@ -31,6 +31,16 @@
   --color-overlay:      rgba(255,255,255,0.72);
   --color-primary-soft: rgba(102,126,234,0.10);
 
+  /* Living Book: paper, ink, and cloth cover */
+  --color-book-paper: #f8f7f3;
+  --color-book-ink: #294b3f;
+  --color-book-soft: #eaf0e9;
+  --color-book-muted: #59695f;
+  --color-book-cover: #294738;
+  --color-book-gold: #e3d1a8;
+  --color-book-rule: #dce1d9;
+  --color-book-error: #b3261e;
+
   /* Shadow (Apple-soft) */
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.05);
@@ -83,6 +93,12 @@
   --color-border-subtle:#2c2c2e;
   --color-overlay:      rgba(0,0,0,0.72);
   --color-primary-soft: rgba(102,126,234,0.18);
+  --color-book-paper: #171d19;
+  --color-book-ink: #c1d7c3;
+  --color-book-soft: #25342b;
+  --color-book-muted: #aebfb1;
+  --color-book-rule: #38473d;
+  --color-book-error: #ffb4ab;
 
   --shadow-xs: 0 1px 2px rgba(0,0,0,0.4);
   --shadow-sm: 0 2px 8px rgba(0,0,0,0.4);
