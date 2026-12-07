@@ -167,3 +167,5 @@ current streaming, interruption, grounding, credential, privacy, and cost behavi
 provider audio/session transport outside the book configuration and teacher UI. Voice is
 not implemented or represented as available in this revision. It should be opt-in, with
 clear microphone controls and no background recording.
+
+The optional Google voice pilot is implemented in `voice-session.js`, `voice-audio.js` and `/api/living-book-voice`. See [voice setup and design](living-book-voice.md) for the comparison, privacy behavior, activation and pilot limitations. It uses the existing book catalog and exact Desire source pack, with explicit Hill/Expert handoffs and opt-in saving of spoken answers.
