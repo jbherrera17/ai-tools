@@ -5,7 +5,7 @@ export type Guide = 'hill' | 'expert';
 export function voiceConfig() {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY;
   const provider = process.env.LIVING_BOOK_VOICE_PROVIDER === 'gateway' ? 'gateway' : 'google';
-  const credential = provider === 'gateway' ? (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN) : key;
+  const credential = provider === 'gateway' ? (process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN || process.env.VERCEL === '1') : key;
   const code = process.env.LIVING_BOOK_VOICE_ACCESS_CODE || '';
   const origin = process.env.LIVING_BOOK_APP_ORIGIN || 'https://ai.jbherrera.com';
   const url = new URL(origin);
