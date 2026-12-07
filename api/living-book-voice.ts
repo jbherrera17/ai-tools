@@ -1,4 +1,3 @@
-import { gateway } from '@ai-sdk/gateway';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { allowVoiceAttempt, gatewaySessionConfig, sessionSetup, validAccessCode, voiceConfig } from './lib/livingBookVoice.js';
 
@@ -24,6 +23,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const expires = new Date(Date.now() + seconds * 1000).toISOString();
   try {
     if (config.provider === 'gateway') {
+      // Vercel emits this function as CommonJS; Gateway v4 is ESM-only.
+      const { gateway } = await import('@ai-sdk/gateway');
       const secret = await gateway.experimental_realtime.getToken({ model: config.model, api: 'realtime', expiresAfterSeconds: 60 });
       const model = gateway.experimental_realtime(config.model, { api: 'realtime' });
       const socket = model.getWebSocketConfig(secret);

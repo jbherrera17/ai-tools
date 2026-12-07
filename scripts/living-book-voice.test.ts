@@ -109,3 +109,25 @@ test('Gateway uses server credentials and preserves the same grounded roles and 
   assert.equal(normalized.outputAudioFormat.rate,24000);
   assert.deepEqual(normalized.tools.map(tool=>tool.name),['request_guide']);
 }));
+
+test('Gateway token minting loads its ESM SDK and returns only ephemeral WebSocket authentication', async () => configured(async () => {
+  process.env.LIVING_BOOK_VOICE_PROVIDER = 'gateway';
+  process.env.AI_GATEWAY_API_KEY = 'fake-server-gateway-credential';
+  const original = globalThis.fetch;
+  let request: any;
+  globalThis.fetch = (async (url: any, init: any) => {
+    request = {url:String(url),body:JSON.parse(init.body),headers:init.headers};
+    return Response.json({token:'vcst_test-only-ephemeral',expiresAt:Math.floor(Date.now()/1000)+60});
+  }) as any;
+  try {
+    const result = await call('POST',{accessCode:code,consent:true,bookId:'think-and-grow-rich',guide:'hill',questionId:'goal'});
+    assert.equal(result.status,200);
+    assert.equal(request.url,'https://ai-gateway.vercel.sh/v1/realtime/client-secrets');
+    assert.equal(request.body.model,'google/gemini-3.8-live');
+    assert.equal(request.body.expiresIn,60);
+    assert.equal(result.body.provider,'gateway');
+    assert.equal(new URL(result.body.socket.url).pathname,'/v4/ai/realtime-model');
+    assert.ok(result.body.socket.protocols.includes('ai-gateway-auth.vcst_test-only-ephemeral'));
+    assert.ok(!JSON.stringify(result.body).includes('fake-server-gateway-credential'));
+  } finally { globalThis.fetch = original; }
+}));
