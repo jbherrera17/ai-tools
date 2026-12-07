@@ -8,7 +8,7 @@
   },
   "scripts": {
     "digest:preview": "tsx scripts/daily-digest.ts",
-    "test:digest": "node --import tsx --test scripts/daily-digest.test.ts scripts/digest-google-auth.test.ts",
+    "test:digest": "node --import tsx --test scripts/daily-digest.test.ts scripts/digest-google-auth.test.ts scripts/digest-decision-brief.test.ts",
     "test:web-search": "node --import tsx --test scripts/web-search.test.ts",
     "typecheck": "tsc --noEmit",
     "ingest:youtube": "tsx scripts/youtube-channel-ingest.ts",

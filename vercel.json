@@ -8,8 +8,8 @@
     "api/daily-digest.ts": {
       "maxDuration": 180
     },
-    "api/summarize.py": {
-      "maxDuration": 60
+    "api/decision-brief.ts": {
+      "maxDuration": 35
     },
     "api/aeo-visibility.py": {
       "maxDuration": 60

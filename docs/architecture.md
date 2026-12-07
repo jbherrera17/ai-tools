@@ -27,7 +27,7 @@ ai-tools/
 
 Each `.py` file is a Vercel function using Python's `BaseHTTPRequestHandler` (not Flask/FastAPI — Vercel's Python runtime expects this).
 
-- **Public endpoints** (no auth): `feeds.py`, `fetch-feed.py`, `export.py`, `summarize.py`, `skills.py`
+- **Public endpoints** (no auth): `feeds.py`, `fetch-feed.py`, `export.py`, `decision-brief.ts`, `skills.py`
 - **Admin endpoints** (require `ADMIN_API_TOKEN` header, skipped in dev): `admin/feeds.py`, `admin/icps.py`, `admin/categories.py`, `admin/discover.py`, `admin/skills.py`
 - **Shared logic** (`shared.py`): Hardcoded RSS feed list, article enrichment pipeline, scoring functions. The most important backend file.
 - **Database client** (`lib/supabase.py`): All Supabase reads/writes. Used only when `USE_DATABASE=true`.
@@ -56,9 +56,9 @@ Two modes, switched by `USE_DATABASE`:
 
 ICP profiles use JSONB storage with structured fields: `audience_overview`, `pain_points`, `language_patterns`, `desired_transformation`.
 
-## Summarization (`api/summarize.py`)
+## Explore Sources recaps and decisions
 
-Uses Anthropic Claude API to summarize articles. Fetches full content via BeautifulSoup, sends to Claude with structured prompts. 60-second Vercel timeout — configured in `vercel.json`.
+The card uses short, clearly labeled publisher-feed excerpts for the inline TL;DR. The optional Decision Brief fetches the public text of a recognized publisher article and returns a structured verdict, evidence, audience, next step, and caveat. If the article is unavailable or does not support a decision, the response says so.
 
 ## Frontend
 
