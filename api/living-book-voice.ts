@@ -40,9 +40,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(200).json({ token: result.name, setup, expires, maxSessionSeconds: seconds });
   } catch (error) {
     // Operational classification only: never log credentials, context or provider response bodies.
-    const failure = error as { statusCode?: number; type?: string };
-    const kinds = ['authentication_error', 'insufficient_funds', 'rate_limit_error', 'invalid_request_error', 'internal_server_error'];
-    console.error('Living Book voice token failed', { provider: config.provider, status: Number.isInteger(failure.statusCode) ? failure.statusCode : null, kind: kinds.includes(failure.type || '') ? failure.type : 'connection_error' });
+    const failure = error as { statusCode?: number; type?: string; message?: string };
+    const hint = /verification|payment.method|verify/i.test(failure.message || '') ? 'account_verification' : /oidc|api.key/i.test(failure.message || '') ? 'credential_requirement' : /credit|fund|quota|budget/i.test(failure.message || '') ? 'billing_or_quota' : /policy|denied|forbidden|not.allowed/i.test(failure.message || '') ? 'access_policy' : 'unknown';
+    const kinds = ['authentication_error', 'insufficient_funds', 'rate_limit_error', 'invalid_request_error', 'internal_server_error', 'forbidden', 'access_policy_denied', 'response_error'];
+    console.error('Living Book voice token failed', { provider: config.provider, hint, status: Number.isInteger(failure.statusCode) ? failure.statusCode : null, kind: kinds.includes(failure.type || '') ? failure.type : 'connection_error' });
     return res.status(502).json({ error: 'Google voice is unavailable right now. Your written work is safe.' });
   }
 }

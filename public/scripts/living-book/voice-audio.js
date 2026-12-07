@@ -122,8 +122,10 @@ export function toGateway(message) {
 }
 export function fromGateway(event) {
   switch (event.type) {
+    case 'session-created':
     case 'session-updated': return { setupComplete: {} };
     case 'error': return { error: true };
+    case 'custom': return event.rawType === 'goAway' ? { goAway: true } : {};
     case 'speech-started': return { serverContent: { interrupted: true } };
     case 'input-transcription-completed': return { serverContent: { inputTranscription: { text: event.transcript, finished: true } } };
     case 'audio-transcript-delta': return { serverContent: { outputTranscription: { text: event.delta } } };

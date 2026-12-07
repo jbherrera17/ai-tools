@@ -24,7 +24,7 @@ const base = process.env.LIVING_BOOK_BASE_URL || 'http://127.0.0.1:3000';
    socket=ws;
    ws.onMessage(raw=>{
      const event=JSON.parse(raw); events.push(event);
-     if(event.type==='session-update') ws.send(JSON.stringify({type:'session-updated'}));
+     if(event.type==='session-update') ws.send(JSON.stringify({type:'session-created'}));
      if(event.type==='conversation-item-create' && event.item.text?.includes('introduce')) {
        ws.send(JSON.stringify({type:'audio-transcript-delta',delta:'Fix in your mind the exact amount. What do you desire?'}));
        ws.send(JSON.stringify({type:'audio-delta',delta:Buffer.alloc(4800).toString('base64')}));
