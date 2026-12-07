@@ -21,9 +21,13 @@
     "dev:restart": "scripts/kill-dev.sh && vercel dev --listen 3000",
     "test:living-book": "node --test scripts/living-book.test.mjs",
     "test:living-book:browser": "node scripts/living-book.browser.cjs",
-    "test:living-book:notion": "node --import tsx --test scripts/living-book-notion.test.ts"
+    "test:living-book:notion": "node --import tsx --test scripts/living-book-notion.test.ts",
+    "test:living-book:voice": "node --import tsx --test scripts/living-book-voice.test.ts && node --test scripts/living-book-voice-protocol.test.mjs",
+    "test:living-book:voice:browser": "node scripts/living-book-voice.browser.cjs",
+    "build:living-book:voice-source": "node scripts/build-living-book-voice-source.mjs"
   },
   "dependencies": {
+    "@ai-sdk/gateway": "^4.0.163",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@supabase/supabase-js": "^2.45.0",
     "@vercel/blob": "^0.27.0",

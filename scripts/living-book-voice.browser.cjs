@@ -1,0 +1,82 @@
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const base = process.env.LIVING_BOOK_BASE_URL || 'http://127.0.0.1:3000';
+(async () => {
+ const browser = await chromium.launch({executablePath:process.env.BROWSER_EXECUTABLE || '/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
+ const context = await browser.newContext({permissions:['microphone'],viewport:{width:1440,height:1100},reducedMotion:'reduce'});
+ await context.route('https://www.test.i360system.app/**',r=>r.abort());
+ const page = await context.newPage(), errors=[], requests=[], events=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(() => {
+   window.voiceTracks=[];
+   const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+   navigator.mediaDevices.getUserMedia=async(...args)=>{const stream=await original(...args);window.voiceTracks.push(...stream.getTracks());return stream;};
+ });
+ await page.route('**/api/living-book-voice',async route=>{
+   if(route.request().method()==='GET') return route.fulfill({json:{available:true}});
+   const data=route.request().postDataJSON(); requests.push(data);
+   if(data.accessCode==='wrong') return route.fulfill({status:401,json:{error:'Enter the invited-tester access code.'}});
+   await route.fulfill({json:{provider:'gateway',socket:{url:'wss://ai-gateway.vercel.sh/v4/ai/realtime-model?ai-model-id=google/gemini-3.8-live',protocols:['ai-gateway-realtime.v1','ai-gateway-auth.test-token']},config:{voice:data.guide==='hill'?'Charon':'Kore'},maxSessionSeconds:300}});
+ });
+ let socket;
+ await page.routeWebSocket('wss://ai-gateway.vercel.sh/**',ws=>{
+   socket=ws;
+   ws.onMessage(raw=>{
+     const event=JSON.parse(raw); events.push(event);
+     if(event.type==='session-update') ws.send(JSON.stringify({type:'session-updated'}));
+     if(event.type==='conversation-item-create' && event.item.text?.includes('introduce')) {
+       ws.send(JSON.stringify({type:'audio-transcript-delta',delta:'Fix in your mind the exact amount. What do you desire?'}));
+       ws.send(JSON.stringify({type:'audio-delta',delta:Buffer.alloc(4800).toString('base64')}));
+       ws.send(JSON.stringify({type:'response-done'}));
+     }
+   });
+ });
+ await page.goto(base+'/living-book/think-and-grow-rich');
+ assert.equal(requests.length,0);
+ await page.getByRole('button',{name:/Talk through Desire/}).click();
+ await page.locator('[data-voice=keyboard]:enabled').waitFor();
+ await page.locator('#lb-voice-code').fill('test-only-pilot-code');
+ await page.locator('[data-voice=keyboard]').click();
+ await page.getByText('Fix in your mind the exact amount. What do you desire?',{exact:true}).waitFor();
+ assert.equal(requests[0].includeWrittenAnswers,false);
+ assert.deepEqual(requests[0].fields,{});
+ assert.equal(await page.evaluate(()=>window.voiceTracks.length),0);
+ await page.getByRole('button',{name:'Continue',exact:false}).click();
+ await page.locator('#field-goal').focus();
+ await page.locator('#lb-voice-text').fill('Build a sustainable studio');
+ await page.locator('.lb-voice-message-form button').click();
+ assert.equal(await page.locator('#field-goal').inputValue(),'');
+ await page.getByRole('button',{name:'Use as my answer: My definite aim'}).click();
+ assert.equal(await page.locator('#field-goal').inputValue(),'Build a sustainable studio');
+ await page.locator('[data-voice-guide=expert]').click();
+ await page.locator('[data-voice-guide=expert][aria-pressed=true]:enabled').waitFor();
+ assert.equal(requests.at(-1).guide,'expert');
+ assert.ok(requests.at(-1).history.some(t=>t.text==='Build a sustainable studio'));
+ assert.equal(events.filter(e=>e.type==='session-update').at(-1).config.voice,'Kore');
+ socket.send(JSON.stringify({type:'function-call-arguments-done',callId:'switch-1',name:'request_guide',arguments:JSON.stringify({guide:'hill'})}));
+ await page.locator('[data-voice-guide=hill][aria-pressed=true]:enabled').waitFor();
+ assert.equal(requests.at(-1).guide,'hill');
+ await page.locator('[data-voice=end]').click();
+ await page.locator('#lb-voice-code').fill('test-only-pilot-code');
+ await page.locator('[data-voice=start]').click();
+ await page.locator('[data-voice=mute]:enabled').waitFor();
+ await page.waitForFunction(()=>window.voiceTracks.some(t=>t.readyState==='live'));
+ await page.locator('[data-voice=mute]').click();
+ assert.ok(await page.evaluate(()=>window.voiceTracks.filter(t=>t.readyState==='live').every(t=>!t.enabled)));
+ await page.locator('[data-voice=mute]').click();
+ await page.locator('[data-voice=end]').click();
+ await page.waitForFunction(()=>window.voiceTracks.every(t=>t.readyState==='ended'));
+ await page.locator('#lb-voice-code').fill('wrong');
+ await page.locator('[data-voice=keyboard]').click();
+ await page.getByText('Enter the invited-tester access code.',{exact:true}).waitFor();
+ assert.equal(await page.locator('[data-voice=end]').isDisabled(),true);
+ fs.mkdirSync('/workspace/artifacts/living-book-voice',{recursive:true});
+ await page.screenshot({path:'/workspace/artifacts/living-book-voice/voice-desktop.png',fullPage:true});
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.screenshot({path:'/workspace/artifacts/living-book-voice/voice-mobile.png',fullPage:true});
+ assert.deepEqual(errors,[]);
+ await browser.close();
+ console.log('PASS: typed/audio transport, guide button/tool handoffs, explicit answer saving, microphone pause/end, access rejection, mobile layout (simulated Gateway).');
+})().catch(error=>{console.error(error);process.exit(1)});

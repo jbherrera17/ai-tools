@@ -1,0 +1,41 @@
+import { gateway } from '@ai-sdk/gateway';
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { allowVoiceAttempt, gatewaySessionConfig, sessionSetup, validAccessCode, voiceConfig } from './lib/livingBookVoice.js';
+
+export default async function handler(req: VercelRequest, res: VercelResponse) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  let config;
+  try { config = voiceConfig(); } catch { return res.status(503).json({ error: 'Voice pilot configuration needs attention.' }); }
+  if (req.method === 'GET') return res.status(200).json({ available: config.available, accessCodeRequired: true, model: config.model, provider: config.provider, maxSessionSeconds: 300 });
+  if (req.method !== 'POST') return res.status(405).setHeader('Allow', 'GET, POST').json({ error: 'Method not allowed.' });
+  if (req.headers.origin !== config.origin) return res.status(403).json({ error: 'Start voice from the Living Book page.' });
+  if (!config.available) return res.status(503).json({ error: 'Live voice is not activated yet. Reading and written responses remain available.' });
+  const identity = String(req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || 'unknown').split(',')[0].trim();
+  if (!allowVoiceAttempt(identity, config.code)) return res.status(429).json({ error: 'Please wait before starting another voice connection.' });
+  let data;
+  try { data = typeof req.body === 'string' ? JSON.parse(req.body) : req.body; } catch { return res.status(400).json({ error: 'Invalid voice request.' }); }
+  if (!data || !validAccessCode(data.accessCode, config.code)) return res.status(401).json({ error: 'Enter the invited-tester access code.' });
+  if (data.consent !== true) return res.status(400).json({ error: 'Confirm that you want to share this conversation with Google.' });
+  let setup;
+  try { setup = sessionSetup(data, config); } catch { return res.status(400).json({ error: 'Choose a supported Desire question and guide.' }); }
+  const seconds = Number.isFinite(data.remainingSeconds) ? Math.max(10, Math.min(300, Math.floor(data.remainingSeconds))) : 300;
+  const expires = new Date(Date.now() + seconds * 1000).toISOString();
+  try {
+    if (config.provider === 'gateway') {
+      const secret = await gateway.experimental_realtime.getToken({ model: config.model, api: 'realtime', expiresAfterSeconds: 60 });
+      const model = gateway.experimental_realtime(config.model, { api: 'realtime' });
+      const socket = model.getWebSocketConfig(secret);
+      return res.status(200).json({ provider: 'gateway', socket, config: gatewaySessionConfig(setup), maxSessionSeconds: seconds });
+    }
+    const response = await fetch('https://generativelanguage.googleapis.com/v1beta/auth_tokens', {
+      method: 'POST', headers: { 'x-goog-api-key': config.key!, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ uses: 1, expireTime: expires, newSessionExpireTime: new Date(Date.now() + Math.min(60, seconds) * 1000).toISOString(), bidiGenerateContentSetup: setup }),
+      signal: AbortSignal.timeout(15_000)
+    });
+    const result = await response.json();
+    if (!response.ok || typeof result.name !== 'string') return res.status(502).json({ error: 'Google could not start this voice session. Check the project key, model access, billing, and quota.' });
+    return res.status(200).json({ token: result.name, setup, expires, maxSessionSeconds: seconds });
+  } catch { return res.status(502).json({ error: 'Google voice is unavailable right now. Your written work is safe.' }); }
+}

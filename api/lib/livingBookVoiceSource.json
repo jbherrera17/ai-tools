@@ -1,0 +1,130 @@
+[
+  {
+    "id": "think-and-grow-rich",
+    "title": "Think and Grow Rich",
+    "author": "Napoleon Hill",
+    "sessionId": "desire",
+    "principle": "Desire",
+    "source": {
+      "id": "think-and-grow-rich-1937-2007-reproduction",
+      "edition": "1937 text · 2007 free digital eBook reproduction",
+      "url": "https://dl.icdst.org/pdfs/files3/92e54ffb509e84dfa882ad3835e05a33.pdf",
+      "rights": "The reproduction identifies the 1937 text as public domain and permits educational excerpts.",
+      "passages": [
+        {
+          "id": "desire-method",
+          "printedPage": 31,
+          "pdfPage": 35,
+          "text": "The method by which DESIRE for riches can be transmuted into its financial equivalent, consists of six definite, practical steps, viz:"
+        },
+        {
+          "id": "desire-first",
+          "printedPage": 31,
+          "pdfPage": 35,
+          "text": "First. Fix in your mind the exact amount of money you desire. It is not sufficient merely to say \"I want plenty of money.\" Be definite as to the amount."
+        },
+        {
+          "id": "desire-second",
+          "printedPage": 31,
+          "pdfPage": 35,
+          "text": "Second. Determine exactly what you intend to give in return for the money you desire."
+        },
+        {
+          "id": "desire-third",
+          "printedPage": 31,
+          "pdfPage": 35,
+          "text": "Third. Establish a definite date when you intend to possess the money you desire."
+        },
+        {
+          "id": "desire-fourth",
+          "printedPage": 32,
+          "pdfPage": 36,
+          "text": "Fourth. Create a definite plan for carrying out your desire, and begin at once, whether you are ready or not, to put this plan into action."
+        },
+        {
+          "id": "desire-fifth",
+          "printedPage": 32,
+          "pdfPage": 36,
+          "text": "Fifth. Write out a clear, concise statement of the amount of money you intend to acquire, name the time limit for its acquisition, state what you intend to give in return for the money, and describe clearly the plan through which you intend to accumulate it."
+        },
+        {
+          "id": "desire-sixth",
+          "printedPage": 32,
+          "pdfPage": 36,
+          "text": "Sixth. Read your written statement aloud, twice daily, once just before retiring at night, and once after arising in the morning. AS YOU READ— SEE AND FEEL AND BELIEVE YOURSELF ALREADY IN POSSESSION OF THE MONEY."
+        },
+        {
+          "id": "desire-to-be-and-do",
+          "printedPage": 35,
+          "pdfPage": 39,
+          "text": "A BURNING DESIRE TO BE, AND TO DO is the starting point from which the dreamer must take off."
+        },
+        {
+          "id": "desire-wishing",
+          "printedPage": 37,
+          "pdfPage": 41,
+          "text": "There is a difference between WISHING for a thing and being READY to receive it. No one is ready for a thing, until he believes he can acquire it."
+        }
+      ]
+    },
+    "questions": [
+      {
+        "id": "name",
+        "label": "What should we call you?",
+        "max": 60,
+        "quoteId": null,
+        "teacher": "A first name makes this feel more personal. You can also leave it blank; the work is yours either way."
+      },
+      {
+        "id": "goal",
+        "label": "My definite aim",
+        "max": 600,
+        "quoteId": "desire-first",
+        "teacher": "Choose one outcome you could recognize in real life. “Build my business” is broad; “find my first three consulting clients” gives you something concrete to plan around."
+      },
+      {
+        "id": "why",
+        "label": "Why this matters to me",
+        "max": 800,
+        "quoteId": "desire-to-be-and-do",
+        "teacher": "Name what this would make possible for you: independence, service, time with family, or the satisfaction of creating something worthwhile. Your reason can be simple and personal."
+      },
+      {
+        "id": "contribution",
+        "label": "What I am willing to give",
+        "max": 800,
+        "quoteId": "desire-second",
+        "teacher": "Choose a realistic commitment you control, such as two hours of practice each week or one useful conversation a day. Protect your health and essential responsibilities as you make that commitment."
+      },
+      {
+        "id": "targetDate",
+        "label": "My target date",
+        "max": 100,
+        "quoteId": "desire-third",
+        "teacher": "Pick a target date that fits the work and your circumstances. It is a planning milestone, not a verdict on your worth. You can revise it when experience gives you better information."
+      },
+      {
+        "id": "action",
+        "label": "One action I can take in the next 48 hours",
+        "max": 800,
+        "quoteId": "desire-fourth",
+        "teacher": "Choose something small enough to do within 48 hours. Send one message, draft one paragraph, or book one conversation. Describe an action, rather than the result you hope it produces."
+      },
+      {
+        "id": "cue",
+        "label": "When and where I will start",
+        "max": 300,
+        "quoteId": "desire-sixth",
+        "teacher": "Attach your first action to a moment and a place you already know: “After breakfast tomorrow, at my desk.” This is a modern planning exercise inspired by Hill’s practice of revisiting a written aim."
+      },
+      {
+        "id": "reflection",
+        "label": "What feels clearer now?",
+        "max": 1600,
+        "quoteId": "desire-fifth",
+        "teacher": "Notice one thing that is clearer and one thing you may still need to learn. You do not need to feel transformed. A more workable next step is meaningful progress."
+      }
+    ],
+    "introduction": "Treat Desire as a practice in clarity. Name an outcome you can recognize, explain why it matters to you, and choose a small action within your control. Motivation can help you start; a concrete plan helps you follow through.\n\nYou do not need absolute certainty or constant enthusiasm. Start with a manageable experiment and review what happens. Hill’s philosophy offers a lens for reflection, not a guarantee of wealth or a scientific law."
+  }
+]
