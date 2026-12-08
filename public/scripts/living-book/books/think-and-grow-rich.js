@@ -6,6 +6,16 @@ const book = {
   subtitle: 'Timeless ideas. A personal conversation. A practical next step.',
   coverLines: ['THINK', 'AND GROW', 'RICH'],
   description: 'A book about achievement becomes a space to understand what you want—and begin working toward it.',
+  introduction: {
+    eyebrow: 'A CLASSIC, BROUGHT INTO YOUR LIFE',
+    summary: 'An invitation to turn an idea into a definite aim—and take the first practical step toward it.',
+    origin: 'In his preface, Hill traces this book to a challenge from Andrew Carnegie: explore how people turn ambition into achievement. He invites readers to discover the ideas through their own experience.',
+    invitation: 'Read with a purpose of your own.',
+    invitationText: 'Bring something you want to create, change, or understand. Read closely, ask questions, and see what the ideas ask of you.',
+    context: 'The preface reaches beyond the pursuit of money to the reader’s hopes, livelihood, and freedom. This Living Book begins with Desire: a chance to name what matters to you and decide how to begin.',
+    sourceLabel: 'Author’s Preface · printed pp. 10–15',
+    sourceUrl: source.url + '#page=14'
+  },
   principles: ['Desire', 'Faith', 'Autosuggestion', 'Specialized Knowledge', 'Imagination', 'Organized Planning', 'Decision', 'Persistence', 'Power of the Mastermind', 'Sex Transmutation', 'The Subconscious Mind', 'The Brain', 'The Sixth Sense'],
   session: {
     id: 'desire', title: 'Desire', number: '01', duration: '10–15 minutes',
