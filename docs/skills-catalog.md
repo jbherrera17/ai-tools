@@ -26,6 +26,13 @@ it as a static asset; it needs no new environment variables or database changes.
 Only catalog metadata is exported, not skill instructions or supporting files.
 New source changes appear after regenerating and deploying the snapshot.
 
+The **Sync Registry** button previews the deployed catalog and syncs its metadata
+to Supabase using `POST /api/admin/skills/sync-repository`, behind the existing
+admin token check. No file upload or GitHub token is required. Sources shows the
+repository link, snapshot revision, skill count, and last completed registry sync.
+Existing runtime instructions, version approvals, personas, and dependency links
+are preserved; this action does not fetch newer commits or sync skill bodies.
+
 To verify the browser, serve `public/` locally and run:
 
 ```sh

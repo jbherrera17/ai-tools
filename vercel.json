@@ -5,6 +5,10 @@
     { "path": "/api/daily-digest?action=health", "schedule": "0 19 * * *" }
   ],
   "functions": {
+    "api/admin/skills.py": {
+      "includeFiles": "public/data/synergi-skills.json",
+      "maxDuration": 60
+    },
     "api/daily-digest.ts": {
       "maxDuration": 180
     },

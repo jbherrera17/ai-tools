@@ -11,9 +11,10 @@ from lib.supabase import (
     upsert_skill_sources, upsert_skills, upsert_skill_versions,
     upsert_skill_dependencies, upsert_skill_matches,
     update_match_review, create_skill_adoption,
-    get_skill_sources, get_all_skills
+    get_skill_sources, get_all_skills, get_admin_client
 )
 from lib.matching import compute_match_suggestions
+from lib.repository_sync import sync_repository_catalog
 
 
 def verify_admin_token(headers):
@@ -63,6 +64,11 @@ class handler(BaseHTTPRequestHandler):
 
             parsed = urlparse(self.path)
             path_parts = parsed.path.strip('/').split('/')
+
+            # POST /api/admin/skills/sync-repository — trusted deployed metadata.
+            if len(path_parts) == 4 and path_parts[3] == 'sync-repository':
+                self.send_json(sync_repository_catalog(get_admin_client()))
+                return
 
             # POST /api/admin/skills/sync - Sync full registry JSON
             if len(path_parts) == 4 and path_parts[3] == 'sync':
