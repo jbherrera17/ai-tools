@@ -184,7 +184,7 @@
 .page-living-book .lb-intro-invitation h2 { font: 400 clamp(26px, 2.5vw, 36px)/1.2 Georgia, serif; margin: 14px 0; text-wrap: balance; }
 .page-living-book .lb-intro-invitation > p:not(.text-eyebrow) { font-size: 14px; line-height: 1.8; }
 .page-living-book .lb-preface-context { border-top: 1px solid var(--color-book-rule); margin-top: 24px; padding-top: 16px; }
-.page-living-book .lb-preface-context summary { cursor: pointer; font-size: 13px; font-weight: 600; line-height: 1.6; padding: 6px 0; }
+.page-living-book .lb-preface-context-title { font-size: 13px; font-weight: 600; line-height: 1.6; padding: 6px 0; }
 .page-living-book .lb-preface-context > p { font-size: 13px; line-height: 1.8; margin-top: 14px; }
 .page-living-book .lb-preface-context .text-caption { font-size: 10px; color: var(--color-book-muted); }
 .page-living-book #lb-guided-session { scroll-margin-top: 82px; }
