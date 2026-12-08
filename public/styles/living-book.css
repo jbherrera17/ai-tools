@@ -228,3 +228,18 @@
 }
 
 .page-living-book .lb-intro-invitation > .lb-intro-reader { margin-top: 14px; }
+
+/* In-app text reader: plain paragraphs, selectable text and keyboard scrolling. */
+.page-living-book .lb-preface-section { margin: 0 0 44px; padding-bottom: 36px; border-bottom: 1px solid var(--color-book-rule); scroll-margin-top: 80px; }
+.page-living-book .lb-preface-section header { max-width: 68ch; margin: 0 auto 18px; }
+.page-living-book .lb-preface-section h2 { font: 400 clamp(26px, 3vw, 36px)/1.25 Georgia, serif; color: var(--color-book-ink); margin: 10px 0; }
+.page-living-book .lb-preface-byline { color: var(--color-book-muted); font-size: 13px; }
+.page-living-book .lb-preface-section > .text-caption { max-width: 68ch; margin: 10px auto; line-height: 1.7; }
+.page-living-book .lb-preface-reader { height: clamp(230px, 44dvh, 460px); overflow-y: auto; scrollbar-gutter: stable; border: 1px solid var(--color-book-rule); border-radius: 12px; padding: clamp(20px, 3vw, 40px); background: var(--color-surface); color: var(--color-text); font: 18px/1.85 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; scroll-margin-top: 80px; }
+.page-living-book .lb-preface-reader p { max-width: 68ch; margin: 0 auto 1.4em; white-space: pre-wrap; }
+.page-living-book .lb-preface-reader p:last-child { margin-bottom: 0; }
+.page-living-book .lb-preface-reader:focus-visible { outline: 2px solid var(--color-book-ink); outline-offset: 4px; }
+@media (max-width: 640px) {
+  .page-living-book .lb-preface-reader { font-size: 17px; line-height: 1.8; height: 40dvh; min-height: 220px; padding: 20px; }
+  .page-living-book .lb-preface-section { margin-bottom: 30px; }
+}

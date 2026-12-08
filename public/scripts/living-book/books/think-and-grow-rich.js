@@ -1,4 +1,5 @@
 import { source, passage } from './think-and-grow-rich-source.js';
+import { preface } from './think-and-grow-rich-preface.js';
 /** Book-specific content lives here; the session engine has no Hill-specific logic. */
 const book = {
   id: 'think-and-grow-rich', version: 1,
@@ -17,6 +18,7 @@ const book = {
     sourceLabel: 'Author’s Preface · printed pp. 10–15',
     sourceUrl: source.url + '#page=14'
   },
+  preface,
   principles: ['Desire', 'Faith', 'Autosuggestion', 'Specialized Knowledge', 'Imagination', 'Organized Planning', 'Decision', 'Persistence', 'Power of the Mastermind', 'Sex Transmutation', 'The Subconscious Mind', 'The Brain', 'The Sixth Sense'],
   session: {
     id: 'desire', title: 'Desire', number: '01', duration: '10–15 minutes',
