@@ -5,11 +5,12 @@ const guideName = guide => guide === 'hill' ? 'Hill-inspired guide' : 'Learning 
 export function createVoiceSession(book, getState, saveAnswer) {
   const panel = document.createElement('section'); panel.className = 'lb-voice-session'; panel.hidden = true;
   panel.setAttribute('aria-labelledby', 'lb-voice-heading');
-  panel.innerHTML = `<header class="lb-voice-heading"><div><p class="text-eyebrow">GOOGLE LIVE VOICE · PROTOTYPE</p><h2 class="text-h3" id="lb-voice-heading">Talk through ${book.session.title}</h2></div><button type="button" class="btn btn-ghost" data-voice="close" aria-label="Close voice prototype">×</button></header><p class="text-body-sm">Speak with a Hill-inspired AI guide and bring in the Learning Expert when you want. These are synthetic preset voices, not an original recording of Napoleon Hill.</p><p class="lb-voice-privacy">Starting shares microphone audio, the current question, and the cited book passages with Google, through Vercel AI Gateway when configured. The app saves no recordings. Recent conversation text is passed to the next guide when you switch. Google’s data handling depends on the project’s service tier.</p><div class="lb-voice-access"><label class="label" for="lb-voice-code">Invited-tester access code</label><input class="input" id="lb-voice-code" type="password" autocomplete="off" maxlength="200"><label class="lb-voice-share"><input type="checkbox" id="lb-voice-share"> Include my written answers in this conversation</label></div><div class="lb-voice-controls"><button type="button" class="btn btn-primary" data-voice="start" disabled>Start voice</button><button type="button" class="btn btn-secondary" data-voice="keyboard" disabled>Type instead</button><button type="button" class="btn btn-secondary" data-voice="mute" disabled>Pause microphone</button><button type="button" class="btn btn-secondary" data-voice="end" disabled>End session</button></div><p class="lb-voice-status" id="lb-voice-status" role="status">Checking voice availability…</p><div class="lb-voice-guides" role="group" aria-label="Voice guide"><button type="button" class="btn btn-secondary" data-voice-guide="hill" aria-pressed="true" disabled>Hill-inspired guide</button><button type="button" class="btn btn-secondary" data-voice-guide="expert" aria-pressed="false" disabled>Bring in Learning Expert</button></div><p class="text-caption" id="lb-voice-question">Current question: Introduction to Desire</p><div class="lb-voice-transcript" id="lb-voice-transcript" role="log" aria-label="Voice conversation transcript" aria-live="off"><p class="text-caption">Your conversation will appear here.</p></div><form class="lb-voice-message-form"><label class="label" for="lb-voice-text">Ask by typing</label><div><input class="input" id="lb-voice-text" maxlength="1000" placeholder="Ask about this principle…" disabled><button class="btn btn-secondary" type="submit" disabled>Send</button></div></form><div class="lb-voice-footer"><span class="text-caption">Five-minute pilot · Save spoken answers only when you choose.</span><button type="button" class="lb-source-link" data-voice="download" disabled>Download transcript</button><button type="button" class="lb-source-link" data-voice="clear">Clear transcript</button></div>`;
+  panel.innerHTML = `<header class="lb-voice-heading"><div><p class="text-eyebrow">GOOGLE LIVE VOICE · PROTOTYPE</p><h2 class="text-h3" id="lb-voice-heading">Talk through ${book.session.title}</h2></div><button type="button" class="btn btn-ghost" data-voice="close" aria-label="Close voice prototype">×</button></header><p class="text-body-sm">Speak with a Hill-inspired AI guide and bring in the Learning Expert when you want. These are synthetic preset voices, not an original recording of Napoleon Hill.</p><p class="lb-voice-privacy">The current question and cited book passages are sent to Google, through Vercel AI Gateway when configured. Typed messages and microphone audio are sent as you use them. The app saves no audio recordings; the transcript stays in this tab for download. Recent conversation text is shared when switching guides within the same session. End resets the conversation context this app sends next time; it does not delete data already sent to providers. Google’s data handling depends on the project’s service tier.</p><div class="lb-voice-access"><label class="label" for="lb-voice-code">Invited-tester access code</label><input class="input" id="lb-voice-code" type="password" autocomplete="off" maxlength="200"><label class="lb-voice-share"><input type="checkbox" id="lb-voice-share"> Include my written answers in this conversation</label></div><div class="lb-voice-controls"><button type="button" class="btn btn-primary" data-voice="start" disabled>Start voice</button><button type="button" class="btn btn-secondary" data-voice="keyboard" disabled>Type instead</button><button type="button" class="btn btn-secondary" data-voice="mute" disabled>Pause microphone</button><button type="button" class="btn btn-secondary" data-voice="end" disabled>End session</button></div><p class="lb-voice-status" id="lb-voice-status" role="status">Checking voice availability…</p><div class="lb-voice-guides" role="group" aria-label="Voice guide"><button type="button" class="btn btn-secondary" data-voice-guide="hill" aria-pressed="true" disabled>Hill-inspired guide</button><button type="button" class="btn btn-secondary" data-voice-guide="expert" aria-pressed="false" disabled>Bring in Learning Expert</button></div><p class="text-caption" id="lb-voice-question">Current question: Introduction to Desire</p><div class="lb-voice-transcript" id="lb-voice-transcript" role="log" aria-label="Voice conversation transcript" aria-live="off"><p class="text-caption">Your conversation will appear here.</p></div><form class="lb-voice-message-form"><label class="label" for="lb-voice-text">Ask by typing</label><div><input class="input" id="lb-voice-text" maxlength="1000" placeholder="Ask about this principle…" disabled><button class="btn btn-secondary" type="submit" disabled>Send</button></div></form><div class="lb-voice-footer"><span class="text-caption">Five-minute pilot · Save spoken answers only when you choose.</span><button type="button" class="lb-source-link" data-voice="download" disabled>Download transcript</button><button type="button" class="lb-source-link" data-voice="clear">Clear transcript</button></div>`;
   const $ = selector => panel.querySelector(selector);
   let available = false, checking = false, phase = 'idle', guide = 'hill', microphone = false, muted = false;
   let questionId = 'introduction', audio = null, connection = null, accessCode = '', startTime = 0, timer = null, generation = 0;
-  let turns = [], streaming = {}, counter = 0;
+  // Export/display history is separate from the current connection session’s context.
+  let turns = [], activeTurns = [], streaming = {}, counter = 0;
   const fields = book.session.steps.flatMap(step => step.fields || []);
   function status(message) { $('#lb-voice-status').textContent = message; }
   function controls() {
@@ -47,15 +48,18 @@ export function createVoiceSession(book, getState, saveAnswer) {
     if (speaker === 'guide' && streaming.user) { const user = turns.find(turn => turn.id === streaming.user); if (user) user.final = true; delete streaming.user; }
     const resolved = speaker === 'guide' ? guide : 'user';
     let turn = turns.find(item => item.id === streaming[resolved]);
-    if (!turn) { turn = { id: ++counter, speaker: resolved, text: '', final: false }; turns.push(turn); streaming[resolved] = turn.id; }
+    if (!turn) { turn = { id: ++counter, speaker: resolved, text: '', final: false }; turns.push(turn); activeTurns.push(turn); streaming[resolved] = turn.id; }
     turn.text = (turn.text + text).slice(0, 8000); turn.final = finished;
     if (finished) delete streaming[resolved];
-    turns = turns.slice(-40); drawTranscript();
+    turns = turns.slice(-40); activeTurns = activeTurns.slice(-40); drawTranscript();
   }
-  async function end(message = 'Voice session ended. Your written work is safe.') {
-    generation++; phase = 'idle'; clearTimeout(timer); connection?.close(); connection = null;
+  async function end(message = 'Voice session ended. A new session starts without this conversation’s context. Your written work is safe.') {
+    const attempt = ++generation; phase = 'idle'; clearTimeout(timer); connection?.close(); connection = null;
     const previousAudio = audio; audio = null;
-    await previousAudio?.stop(); accessCode = ''; $('#lb-voice-code').value = ''; microphone = false; muted = false;
+    activeTurns = []; streaming = {};
+    accessCode = ''; $('#lb-voice-code').value = ''; $('#lb-voice-text').value = ''; microphone = false; muted = false;
+    await previousAudio?.stop();
+    if (attempt !== generation) return;
     finalize(); controls(); status(message);
   }
   async function connectGuide(nextGuide, switching = false) {
@@ -64,17 +68,17 @@ export function createVoiceSession(book, getState, saveAnswer) {
     connection?.close(); audio?.interrupt(); finalize();
     const remaining = Math.max(1, Math.floor(300 - (Date.now() - startTime) / 1000));
     if (remaining < 10) { await end('This five-minute pilot session is complete.'); return; }
-    const response = await fetch('/api/living-book-voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ bookId: book.id, questionId, guide, consent: true, accessCode, remainingSeconds: remaining, includeWrittenAnswers: $('#lb-voice-share').checked, fields: $('#lb-voice-share').checked ? getState().fields : {}, history: turns.slice(-8).map(({ speaker, text }) => ({ speaker, text })) }) });
+    const response = await fetch('/api/living-book-voice', { method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', body: JSON.stringify({ bookId: book.id, questionId, guide, consent: true, accessCode, remainingSeconds: remaining, includeWrittenAnswers: $('#lb-voice-share').checked, fields: $('#lb-voice-share').checked ? getState().fields : {}, history: (switching ? activeTurns : []).slice(-8).map(({ speaker, text }) => ({ speaker, text })) }) });
     const session = await response.json();
     if (attempt !== generation) return;
     if (!response.ok) throw new Error(session.error || 'Could not start Google voice.');
     const live = new GoogleLiveConnection({
-      transcript,
-      audio: (data, type) => { audio?.play(data, type); status(`${guideName(guide)} is speaking. You can interrupt or pause the microphone.`); },
-      interrupted: () => { audio?.interrupt(); finalize(); status('Listening…'); },
-      turnDone: () => { finalize(); status(microphone && !muted ? 'Listening…' : 'Microphone off. Type your next question.'); },
-      handoff: requested => { if (requested !== guide && phase === 'live') switchGuide(requested); },
-      expiring: () => end('Google is ending this connection. You can start another pilot session.'),
+      transcript: (...args) => { if (attempt === generation) transcript(...args); },
+      audio: (data, type) => { if (attempt !== generation) return; audio?.play(data, type); status(`${guideName(guide)} is speaking. You can interrupt or pause the microphone.`); },
+      interrupted: () => { if (attempt !== generation) return; audio?.interrupt(); finalize(); status('Listening…'); },
+      turnDone: () => { if (attempt !== generation) return; finalize(); status(microphone && !muted ? 'Listening…' : 'Microphone off. Type your next question.'); },
+      handoff: requested => { if (attempt === generation && requested !== guide && phase === 'live') switchGuide(requested); },
+      expiring: () => { if (attempt === generation) end('Google is ending this connection. You can start another pilot session.'); },
       error: message => { if (attempt === generation) end(message); },
       closed: () => { if (attempt === generation) end('Google closed the connection. Your written work is safe.'); }
     });
@@ -89,9 +93,10 @@ export function createVoiceSession(book, getState, saveAnswer) {
     if (!available || phase !== 'idle') return;
     accessCode = $('#lb-voice-code').value;
     if (!accessCode) { status('Enter your invited-tester access code first.'); $('#lb-voice-code').focus(); return; }
+    activeTurns = []; streaming = {};
     phase = 'connecting'; controls(); microphone = useMicrophone;
     const attempt = ++generation;
-    const sessionAudio = new VoiceAudio((bytes, rate) => { if (phase === 'live' && !muted) connection?.sendAudio(bytes, rate); });
+    const sessionAudio = new VoiceAudio((bytes, rate) => { if (phase === 'live' && !muted && audio === sessionAudio) connection?.sendAudio(bytes, rate); });
     audio = sessionAudio;
     try {
       await sessionAudio.start(useMicrophone);
@@ -103,7 +108,8 @@ export function createVoiceSession(book, getState, saveAnswer) {
   }
   async function switchGuide(nextGuide) {
     if (phase !== 'live' || nextGuide === guide) return;
-    try { await connectGuide(nextGuide, true); } catch (error) { await end(error.message); }
+    const attempt = generation + 1;
+    try { await connectGuide(nextGuide, true); } catch (error) { if (attempt === generation) await end(error.message); }
   }
   $('[data-voice=start]').onclick = () => begin(true);
   $('[data-voice=keyboard]').onclick = () => begin(false);
@@ -121,7 +127,7 @@ export function createVoiceSession(book, getState, saveAnswer) {
     const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown;charset=utf-8' }));
     const link = document.createElement('a'); link.href = url; link.download = 'desire-voice-conversation.md'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  $('[data-voice=clear]').onclick = () => { turns = []; streaming = {}; drawTranscript(); status('Visible transcript cleared. End the voice session to clear its live conversation context too.'); };
+  $('[data-voice=clear]').onclick = () => { turns = []; streaming = {}; drawTranscript(); status('Visible transcript cleared. The active conversation continues until End. Ending resets this app’s next-session context, not provider data.'); };
   async function check() {
     if (checking) return; checking = true;
     try { const response = await fetch('/api/living-book-voice', { cache: 'no-store' }); const result = await response.json(); available = response.ok && result.available; }
