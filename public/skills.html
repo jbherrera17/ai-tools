@@ -564,7 +564,12 @@
                 <h2>Skills Browser</h2>
                 <span id="skillsCount" style="color:var(--color-text-tertiary);font-size:13px"></span>
             </div>
+            <p id="catalogStatus" class="text-caption" role="status"></p>
             <div class="filter-bar">
+                <select id="catalogSource" aria-label="Skills source" onchange="loadSkills()">
+                    <option value="repository">synergi-skills repository</option>
+                    <option value="registry">Database registry</option>
+                </select>
                 <input type="text" id="skillSearch" placeholder="Search skills..." oninput="filterSkills()">
                 <select id="filterDept" onchange="filterSkills()">
                     <option value="">All Departments</option>
@@ -712,6 +717,7 @@
     </div>
     <div class="drawer-meta" id="drawerMeta"></div>
     <div class="drawer-description" id="drawerDescription"></div>
+    <p id="drawerSource" class="drawer-description"></p>
 
     <div class="drawer-section" id="drawerKeywordsBox" style="display:none">
         <h3>Keywords</h3>
@@ -743,6 +749,7 @@
     let authToken = localStorage.getItem('skills_admin_token') || '';
     let isReadOnly = false;   // toggled true only on a 401 from a write
     let skills = [];
+    let skillsLoadId = 0;
     let matches = [];
     let suggestions = [];
     let sources = [];
@@ -765,7 +772,7 @@
     function showApp() {
         document.getElementById('authScreen').style.display = 'none';
         document.getElementById('mainApp').style.display = 'flex';
-        loadDashboard();
+        showSection('skills');
     }
 
     function showAuthScreen() {
@@ -841,11 +848,39 @@
     }
 
     async function loadSkills() {
+        const loadId = ++skillsLoadId;
+        const repository = document.getElementById('catalogSource').value === 'repository';
+        const status = document.getElementById('catalogStatus');
+        status.textContent = 'Loading skills…';
+        skills = [];
+        renderSkillsTable([]);
         try {
-            const data = await apiPublic('');
+            let data;
+            if (repository) {
+                const response = await fetch('/data/synergi-skills.json');
+                if (!response.ok) throw new Error('Unable to load the synergi-skills catalog.');
+                data = await response.json();
+            } else {
+                data = await apiPublic('');
+            }
+            if (loadId !== skillsLoadId) return;
             skills = data.skills || [];
-            renderSkillsTable(skills);
-        } catch (e) { showToast(e.message, 'error'); }
+            status.textContent = repository
+                ? `All ${skills.length} repository skills · snapshot ${data.revision.slice(0, 7)} · source links require repository access.`
+                : 'Database registry · includes synced skills and context references.';
+            const select = document.getElementById('filterDept');
+            const previous = select.value;
+            const labels = { biz: 'Business', exec: 'Executive', fin: 'Finance', hr: 'HR', i360: 'Insight 360', higgins: 'Higgins', mkt: 'Marketing', pm: 'Product', ops: 'Operations', sales: 'Sales', sup: 'Support', general: 'General' };
+            select.replaceChildren(new Option('All Departments', ''));
+            [...new Set(skills.map(s => s.department).filter(Boolean))].sort().forEach(dept =>
+                select.add(new Option(labels[dept] || dept, dept)));
+            select.value = [...select.options].some(o => o.value === previous) ? previous : '';
+            filterSkills();
+        } catch (e) {
+            if (loadId !== skillsLoadId) return;
+            status.textContent = e.message;
+            showToast(e.message, 'error');
+        }
     }
 
     function filterSkills() {
@@ -872,12 +907,12 @@
             <tr class="skill-row-clickable" data-slug="${escapeHtml(s.slug)}" onclick="openSkillDrawer(this.dataset.slug)">
                 <td><strong>${escapeHtml(s.name)}</strong><br><span style="font-size:11px;color:var(--color-text-tertiary)">${escapeHtml(s.slug)}</span></td>
                 <td class="truncate">${escapeHtml((s.description || '').slice(0, 120))}</td>
-                <td><span class="badge dept-${s.department}">${s.department}</span></td>
+                <td><span class="badge dept-${escapeHtml(s.department || 'general')}">${escapeHtml(s.department || 'general')}</span></td>
                 <td><span class="badge ${s.category === 'context-reference' ? 'badge-warning' : 'badge-primary'}">${escapeHtml(s.category || 'skill')}</span></td>
-                <td><span class="version">${s.current_version || '1.0.0'}</span></td>
+                <td><span class="version">${escapeHtml(s.current_version || '—')}</span></td>
                 <td>${(s.keywords || []).slice(0, 3).map(k => `<span class="keyword">${escapeHtml(k)}</span>`).join('')}</td>
             </tr>
-        `).join('');
+        `).join('') || '<tr><td colspan="6">No skills match these filters.</td></tr>';
     }
 
     async function loadMatches() {
@@ -1156,13 +1191,13 @@
     async function openSkillDrawer(slug) {
         if (!slug) return;
 
-        // Find skill in memory first; otherwise fetch the full list and cache.
-        let skill = (skills || []).find(s => s.slug === slug);
+        // Match Review links always refer to the database registry.
+        const fromMatches = document.getElementById('section-matches').classList.contains('active');
+        let skill = fromMatches ? null : (skills || []).find(s => s.slug === slug);
         if (!skill) {
             try {
                 const data = await apiPublic('');
-                skills = data.skills || [];
-                skill = skills.find(s => s.slug === slug);
+                skill = (data.skills || []).find(s => s.slug === slug);
             } catch (e) { showToast(e.message, 'error'); return; }
         }
         if (!skill) {
@@ -1182,6 +1217,17 @@
             <div class="label">File path</div>   <div class="val" style="font-family:var(--font-mono);font-size:11px">${escapeHtml(skill.file_path || '—')}</div>
         `;
         document.getElementById('drawerDescription').textContent = skill.description || '';
+        const sourceBox = document.getElementById('drawerSource');
+        sourceBox.replaceChildren();
+        if (skill.source_type === 'synergi-skills') {
+            const link = document.createElement('a');
+            link.href = skill.upstream_url;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            link.textContent = 'View SKILL.md on GitHub';
+            sourceBox.append(link);
+            if (skill.status) sourceBox.append(` · Status: ${skill.status}`);
+        }
 
         const keywordsBox = document.getElementById('drawerKeywordsBox');
         if (skill.keywords && skill.keywords.length) {
@@ -1202,6 +1248,14 @@
         const drawer = document.getElementById('skillDrawer');
         drawer.classList.add('open');
         drawer.setAttribute('aria-hidden', 'false');
+
+        if (skill.source_type === 'synergi-skills') {
+            for (const kind of ['Deps', 'Dependents']) {
+                document.getElementById(`drawer${kind}Count`).textContent = '—';
+                document.getElementById(`drawer${kind}List`).textContent = 'Dependency review is available in the database registry.';
+            }
+            return;
+        }
 
         // Edges fetched in parallel — typically returns in well under 200ms.
         try {

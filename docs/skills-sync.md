@@ -1,5 +1,10 @@
 # Skills Sync — `.agents/skills/` ↔ DB
 
+The `/skills` browser now defaults to the complete `synergi-skills` repository
+snapshot; see [Repository skills catalog](skills-catalog.md) to refresh it.
+This document describes the separate database mirror, still available through
+the browser's **Database registry** source and used for governance and Higgins.
+
 **Source of truth:** `~/Documents/AIDevelopment/.agents/skills/` (the filesystem).
 **Mirror:** the `skill_registry` table in Supabase.
 **Direction:** one-way, FS → DB. The DB never feeds back into the filesystem.

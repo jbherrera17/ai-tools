@@ -24,7 +24,9 @@
     "test:living-book:notion": "node --import tsx --test scripts/living-book-notion.test.ts",
     "test:living-book:voice": "node --import tsx --test scripts/living-book-voice.test.ts && node --test scripts/living-book-voice-protocol.test.mjs",
     "test:living-book:voice:browser": "node scripts/living-book-voice.browser.cjs",
-    "build:living-book:voice-source": "node scripts/build-living-book-voice-source.mjs"
+    "build:living-book:voice-source": "node scripts/build-living-book-voice-source.mjs",
+    "build:skills-catalog": "python3 scripts/build_skills_catalog.py",
+    "test:skills-catalog:browser": "node scripts/skills-catalog.browser.cjs"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.163",
