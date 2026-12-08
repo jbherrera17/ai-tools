@@ -111,3 +111,9 @@
   .page-living-book [id^='field-'] { scroll-margin-top: 85px; }
 }
 @media print { .page-living-book .lb-teacher-dialog { display: none !important; } }
+/* Keep the editable session usable beside the modeless Expert on compact tablets. */
+@media (min-width: 701px) and (max-width: 900px) {
+  .page-living-book .lb-teacher-dialog { width: 280px; right: 16px; }
+  .page-living-book.lb-teacher-open .lb-workspace { grid-template-columns: minmax(0, 1fr) 280px; gap: 16px; }
+  .page-living-book.lb-teacher-open .lb-session-header .text-display { font-size: 32px; }
+}
