@@ -31,7 +31,7 @@ Guide buttons reconnect with a distinct preset voice. The model may request the 
 
 The server builds instructions from the exact cited Desire passages and teacher notes, generated from the reusable book catalog. No unrestricted external tools or form-writing tool is exposed. Grounding is an instruction, not a guarantee against model error; quotations shown in the written session remain the verified reference.
 
-Audio travels from the browser to Google, through Vercel for Gateway mode. The app does not record or persist audio. The transcript stays in browser memory (up to forty bounded turns), can be downloaded as Markdown, and is cleared on reload. Do not configure request-body or WebSocket payload logging. Provider service terms and retention still apply. Written answers are excluded unless the reader opts in. A user transcript enters the existing local written plan only through **Use as my answer**. Clear transcript clears the visible text; End is needed to discard the live model's context.
+Audio travels from the browser to Google, through Vercel for Gateway mode. The app does not record or persist audio. The transcript stays in browser memory (up to forty bounded turns), can be downloaded as Markdown, and is cleared on reload. Do not configure request-body or WebSocket payload logging. Provider service terms and retention still apply. Written answers are excluded unless the reader opts in. A user transcript enters the existing local written plan only through **Use as my answer**. Typed messages and microphone audio are disclosed as provider inputs. The display/export transcript is separate from active session history. Only deliberate guide switches within a session forward recent active turns. End closes the connection, clears active history and any unsent typed draft, and prevents prior-session callbacks from affecting a new session. An ended transcript can remain available for download, but is not resent on restart. Clear transcript clears visible/export text while the current conversation continues. None of these controls promises deletion of data already sent to providers.
 
 ## Configuration
 
@@ -64,3 +64,7 @@ Verified against the actual Google service:
 TypeScript, 28 unit tests (12 voice checks), the simulated microphone/control browser suite and the public written-session browser regression pass. Automated tests establish connectivity and controls; subjective voice quality still benefits from a human pilot conversation.
 
 Gateway remains an optional integration; its available credential could not mint connection tokens (HTTP 403). Production uses direct Google and does not depend on Gateway for voice. Preview has no Gemini credential configured and remains inactive.
+
+## Local session-isolation regression
+
+Run `npm run test:living-book:voice:isolation`. This standalone browser harness serves a fictional book and in-memory mock audio/transport through intercepted loopback requests; it does not start the app server, use pilot credentials, read real user data, or make live provider calls. It checks empty history on typed/microphone restarts, same-session handoffs, export retention, ignored stale callbacks/audio frames, a late failed handoff, the invite gate, and explicit typed/audio disclosure. The written-plan save callback must remain untouched unless explicitly chosen.
