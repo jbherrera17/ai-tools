@@ -41,7 +41,7 @@ Required environment variables reuse the existing app setup:
 - `GEMINI_API_KEY` for draft generation. Optional `LIVING_BOOK_GENERATION_MODEL` pins a text model; otherwise the server discovers an enabled stable Gemini Flash model.
 - Existing `LIVING_BOOK_VOICE_*` and optional `LIVING_BOOK_NOTION_*` settings continue to control those integrations.
 
-PDF extraction uses a separately aliased modern pdf-parse dependency with a bundled worker, evaluation disabled, and no remote worker fetch. Existing tools retain their original parser dependency. Use a supported Node runtime (20.16+, 22.3+, or 24; Node 21 is unsupported by the parser).
+PDF extraction uses a separately aliased modern pdf-parse dependency with a bundled worker, evaluation disabled, and no remote worker fetch. Existing tools retain their original parser dependency. The app pins Node 24.x to match the configured Vercel project and the tested runtime. An unbounded engine range had caused the initial preview build to select Node 26.x instead of the project’s Node 24.x setting.
 
 PDF extraction and model generation run in a serverless function with a 180-second maximum. Generation is bounded and errors are retained in the job. Original uploaded source retention is indefinite in this release; there is no deletion or replacement UI. Replacing a source requires a new draft book. A production customer launch should add storage lifecycle/deletion controls, distributed spending limits, durable background workers, audit trails, publisher invitations, and monitoring.
 

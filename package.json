@@ -2,9 +2,9 @@
   "name": "ai-tools",
   "version": "0.1.0",
   "private": true,
-  "description": "AI.JBHerrera multi-tool web app — Higgins 2.0 chat + artifacts, AI digest, AI stack, skills library, CA bill tracker.",
+  "description": "AI.JBHerrera multi-tool web app \u2014 Higgins 2.0 chat + artifacts, AI digest, AI stack, skills library, CA bill tracker.",
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   },
   "scripts": {
     "digest:preview": "tsx scripts/daily-digest.ts",
