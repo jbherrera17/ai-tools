@@ -1,5 +1,7 @@
 # The Living Book
 
+The publishing release adds a private PDF Studio, all 13 guided principles, published book editions, and session-specific voice grounding. See [Living Book publishing](living-book-publishing.md) for the current architecture, operational limits, and pilot status. The notes below describe the original Desire prototype.
+
 Source brief: https://app.notion.com/p/15cbaf031ec880c3ba0ae16d007faa20
 
 Public, no-sign-in guided demo. `/living-book` is the library;

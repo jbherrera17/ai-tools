@@ -1,5 +1,7 @@
 # Desire voice prototype
 
+The publishing release adds a private PDF Studio, all 13 guided principles, published book editions, and session-specific voice grounding. See [Living Book publishing](living-book-publishing.md) for the current architecture, operational limits, and pilot status. The notes below describe the original Desire prototype.
+
 The Living Book has an optional Google speech-to-speech pilot. The written session remains public with no account. Voice uses an invited-tester code and a five-minute client timer. The Hill-inspired guide uses the Charon preset and the Learning Expert uses Kore. These are synthetic educational interpretations, not an original Hill recording or a voice clone.
 
 ## Options reviewed (December 7, 2026)
