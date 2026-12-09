@@ -28,10 +28,10 @@ test('the browser uses constrained ephemeral auth and only permits explicit guid
 
 test('the generated server voice source stays synchronized with book quotations and question limits', () => {
   const pack = JSON.parse(readFileSync(new URL('../api/lib/livingBookVoiceSource.json', import.meta.url), 'utf8'));
-  for (const book of books) {
-    const entry = pack.find(item => item.id === book.id);
-    assert.deepEqual(entry.source.passages, book.session.source.document.passages);
-    for (const field of book.session.steps.flatMap(step => step.fields || [])) {
+  for (const book of books) for (const session of book.sessions || [book.session]) {
+    const entry = pack.find(item => item.id === book.id && item.sessionId === session.id);
+    assert.deepEqual(entry.source.passages, session.source.document.passages);
+    for (const field of session.steps.flatMap(step => step.fields || [])) {
       const question = entry.questions.find(item => item.id === field.id);
       assert.equal(question.max, field.max || 100);
       assert.equal(question.quoteId, field.guidance?.quote?.id || null);

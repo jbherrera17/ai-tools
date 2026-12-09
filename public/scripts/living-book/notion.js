@@ -30,7 +30,7 @@ export async function openNotionExport(book, state, download) {
     draw('<p>Connect your own workspace, then choose a destination page. The document will include both teaching voices, the questions, and your personal responses.</p><p class="text-body-sm">Connecting does not upload your document. You will review the destination and choose Send to Notion before anything is saved.</p><button type="button" class="btn btn-primary" data-notion="connect">Connect my Notion</button><p role="status" id="lb-notion-status"></p>');
     dialog.querySelector('[data-notion="connect"]').onclick = async event => {
       event.currentTarget.disabled = true;
-      try { const result = await request('connect', { method: 'POST' }); location.assign(result.url); }
+      try { const result = await request('connect', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnTo: location.pathname + (new URLSearchParams(location.search).get('session') ? '?session=' + encodeURIComponent(book.session.id) : '') }) }); location.assign(result.url); }
       catch (error) { dialog.querySelector('#lb-notion-status').textContent = error.message; event.currentTarget.disabled = false; }
     };
     return;

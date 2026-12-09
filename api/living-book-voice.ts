@@ -1,5 +1,7 @@
+import { publishedBook } from './lib/living-book/storage.js';
+import { slugSchema } from './lib/living-book/types.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { allowVoiceAttempt, gatewaySessionConfig, sessionSetup, validAccessCode, voiceConfig } from './lib/livingBookVoice.js';
+import { allowVoiceAttempt, publishedVoiceSource, gatewaySessionConfig, sessionSetup, validAccessCode, voiceConfig } from './lib/livingBookVoice.js';
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'private, no-store');
@@ -18,7 +20,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (!data || !validAccessCode(data.accessCode, config.code)) return res.status(401).json({ error: 'Enter the invited-tester access code.' });
   if (data.consent !== true) return res.status(400).json({ error: 'Confirm that you want to share this conversation with Google.' });
   let setup;
-  try { setup = sessionSetup(data, config); } catch { return res.status(400).json({ error: 'Choose a supported Desire question and guide.' }); }
+  try {
+    if(!slugSchema.safeParse(data.bookId).success || (data.sessionId && !slugSchema.safeParse(data.sessionId).success))throw new Error('Invalid book');
+    let document;
+    if(process.env.SUPABASE_URL && (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY)) {
+      try { document=await publishedBook(data.bookId); } catch { if(data.bookId!=='think-and-grow-rich')throw new Error('Library unavailable'); }
+    }
+    if(document && data.bookVersion && document.version!==data.bookVersion)throw new Error('Edition changed');
+    const trusted=document?publishedVoiceSource(document,data.sessionId||document.session.id):undefined;
+    if(document&&!trusted)throw new Error('Session not published');
+    setup = sessionSetup(data, config, trusted);
+  } catch { return res.status(400).json({ error: 'Refresh the book and choose a published session, question, and guide.' }); }
   const seconds = Number.isFinite(data.remainingSeconds) ? Math.max(10, Math.min(300, Math.floor(data.remainingSeconds))) : 300;
   const expires = new Date(Date.now() + seconds * 1000).toISOString();
   try {

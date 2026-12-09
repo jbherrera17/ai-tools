@@ -76,7 +76,13 @@
     apiBase: "https://www.test.i360system.app"
   };
 </script>
-<script async src="https://www.test.i360system.app/chatbot-widget/v1.js"></script>
+<script>
+  // Keep third-party page scripts out of private draft previews and independent book sites.
+  if (!new URLSearchParams(location.search).has('preview') && !location.pathname.startsWith('/living-book/sites/')) {
+    var widget = document.createElement('script');
+    widget.async = true; widget.src = 'https://www.test.i360system.app/chatbot-widget/v1.js'; document.body.append(widget);
+  }
+</script>
 
 </body>
 </html>

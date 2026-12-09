@@ -1,6 +1,6 @@
 /** Pure session helpers, shared by the browser UI and Node tests. */
 export const blankSession = book => ({ version: book.version, bookId: book.id, sessionId: book.session.id, step: 0, completed: false, answer: null, fields: {} });
-export const storageKey = book => `living-book:${book.id}:${book.session.id}:v${book.version}`;
+export const storageKey = book => `living-book:${book.id}:${book.session.id}:v${book.version}${book.previewDraftId ? `:preview:${book.previewDraftId}` : ''}`;
 export const localDate = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;

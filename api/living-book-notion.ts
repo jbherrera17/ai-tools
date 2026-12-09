@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { randomBytes } from 'node:crypto';
-import { cookie, equalToken, flowCookie, markdownBlocks, notionConfig, readCookie, seal, sessionCookie, unseal } from './lib/livingBookNotion.js';
+import { cookie, equalToken, flowCookie, markdownBlocks, notionReturnPath, notionConfig, readCookie, seal, sessionCookie, unseal } from './lib/livingBookNotion.js';
 
 const api = 'https://api.notion.com/v1';
 const notionHeaders = (token: string) => ({ Authorization: `Bearer ${token}`, 'Notion-Version': '2025-09-03', 'Content-Type': 'application/json' });
@@ -18,7 +18,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method === 'GET' && action === 'callback') {
     const flow = unseal(readCookie(req.headers.cookie || '', flowCookie), config.clientSecret);
     res.setHeader('Set-Cookie', cookie(flowCookie, '', 0));
-    if (!flow || !equalToken(flow.state, req.query.state) || typeof req.query.code !== 'string' || req.query.code.length > 4096) return res.redirect(303, config.origin + '/living-book/think-and-grow-rich?notion=cancelled');
+    const destination = notionReturnPath(flow?.returnTo);
+    const resultPath = (result:string) => destination + (destination.includes('?')?'&':'?')+'notion='+result;
+    if (!flow || !equalToken(flow.state, req.query.state) || typeof req.query.code !== 'string' || req.query.code.length > 4096) return res.redirect(303, config.origin + resultPath('cancelled'));
     try {
       const response = await fetch(api + '/oauth/token', {
         method: 'POST', headers: { Authorization: `Basic ${Buffer.from(config.clientId + ':' + config.clientSecret).toString('base64')}`, 'Content-Type': 'application/json' },
@@ -30,13 +32,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (duration < 1) throw new Error('Connection expired');
       const value = seal({ token: result.access_token, workspace: String(result.workspace_name || 'Your workspace').slice(0, 150), csrf: randomToken(), expires: Date.now() + duration * 1000 }, config.clientSecret);
       res.setHeader('Set-Cookie', [cookie(flowCookie, '', 0), cookie(sessionCookie, value, duration)]);
-      return res.redirect(303, config.origin + '/living-book/think-and-grow-rich?notion=connected');
-    } catch { return res.redirect(303, config.origin + '/living-book/think-and-grow-rich?notion=error'); }
+      return res.redirect(303, config.origin + resultPath('connected'));
+    } catch { return res.redirect(303, config.origin + resultPath('error')); }
   }
   if (['POST', 'DELETE'].includes(req.method || '') && req.headers.origin !== config.origin) return res.status(403).json({ error: 'Request must come from this app.' });
   if (req.method === 'POST' && action === 'connect') {
     const state = randomToken();
-    res.setHeader('Set-Cookie', cookie(flowCookie, seal({ state, expires: Date.now() + 600_000 }, config.clientSecret), 600));
+    res.setHeader('Set-Cookie', cookie(flowCookie, seal({ state, returnTo: notionReturnPath(req.body?.returnTo), expires: Date.now() + 600_000 }, config.clientSecret), 600));
     const url = new URL(api + '/oauth/authorize');
     url.search = new URLSearchParams({ client_id: config.clientId, response_type: 'code', owner: 'user', redirect_uri: config.redirect, state }).toString();
     return res.status(200).json({ url: url.toString() });

@@ -21,7 +21,7 @@ export class GoogleLiveConnection {
 const fixture = `<!doctype html><html><body><div id="slot"></div><script type="module">
 import { createVoiceSession } from '/voice-session.js';
 window.WebSocket = class { constructor() { throw new Error('Real WebSockets forbidden in isolation test'); } };
-const book = { id: 'fictional-book', session: { title: 'Fictional Practice', steps: [{ fields: [{ id: 'goal', label: 'Fictional aim', type: 'text', max: 500 }] }] } };
+const book = { id: 'fictional-book', author: 'Fictional Author', version: 1, session: { id: 'fictional-practice', title: 'Fictional Practice', steps: [{ fields: [{ id: 'goal', label: 'Fictional aim', type: 'text', max: 500 }] }] } };
 window.controller = createVoiceSession(book, () => ({ fields: { goal: 'Fictional written aim' } }), (id, text) => { window.mock.saved.push({ id, text }); });
 window.controller.mount(document.querySelector('#slot')); window.controller.follow('goal'); window.controller.open();
 </script></body></html>`;
@@ -36,7 +36,7 @@ window.controller.mount(document.querySelector('#slot')); window.controller.foll
    if (url.origin !== origin) { blocked.push(url.origin); return route.abort(); }
    if (url.pathname === '/') return route.fulfill({ contentType: 'text/html', body: fixture });
    if (url.pathname === '/voice-audio.js') return route.fulfill({ contentType: 'text/javascript', body: fakeAudio });
-   if (['/voice-session.js', '/voice-protocol.js'].includes(url.pathname)) return route.fulfill({ contentType: 'text/javascript', body: await fs.readFile(path.join(__dirname, '../public/scripts/living-book', url.pathname.slice(1)), 'utf8') });
+   if (['/voice-session.js', '/voice-protocol.js', '/report.js'].includes(url.pathname)) return route.fulfill({ contentType: 'text/javascript', body: await fs.readFile(path.join(__dirname, '../public/scripts/living-book', url.pathname.slice(1)), 'utf8') });
    if (url.pathname === '/api/living-book-voice') {
     if (route.request().method() === 'GET') return route.fulfill({ json: { available: true } });
     const data = route.request().postDataJSON(); requests.push(data);

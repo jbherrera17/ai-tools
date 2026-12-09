@@ -67,3 +67,9 @@ export function markdownBlocks(markdown: string) {
   if (blocks.length > 250) throw new Error('Document has too many sections');
   return blocks;
 }
+
+/** OAuth returns only to a public book/session path; never accepts a host or private draft. */
+export function notionReturnPath(value:unknown):string {
+ if(typeof value!=='string'||value.length>250)return '/living-book/think-and-grow-rich';
+ return /^\/living-book\/(?:sites\/)?[a-z0-9]+(?:-[a-z0-9]+)*(?:\?session=[a-z0-9]+(?:-[a-z0-9]+)*)?$/.test(value)?value:'/living-book/think-and-grow-rich';
+}

@@ -99,3 +99,9 @@ test('source blockquotes become Notion quote blocks without altering the quoted 
   assert.equal(blocks[0].type, 'quote');
   assert.equal(blocks[0].quote.rich_text[0].text.content, 'Fourth. Create a definite plan for carrying out your desire.');
 });
+
+test('Notion callback returns only to valid public book and session routes',async()=>{
+ const {notionReturnPath}=await import('../api/lib/livingBookNotion.js');
+ assert.equal(notionReturnPath('/living-book/sites/example-book?session=chapter-one'),'/living-book/sites/example-book?session=chapter-one');
+ for(const path of ['https://attacker.invalid','//attacker.invalid','/living-book/example?preview=private','/admin','/living-book/example?session=x&redirect=evil'])assert.equal(notionReturnPath(path),'/living-book/think-and-grow-rich');
+});
