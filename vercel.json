@@ -38,6 +38,7 @@
     { "source": "/ai-readiness", "destination": "/ai-readiness.html" },
     { "source": "/ai-search-visibility", "destination": "/ai-search-visibility.html" },
     { "source": "/growth-pattern-lab", "destination": "/growth-pattern-lab.html" },
+    { "source": "/year-ahead", "destination": "/year-ahead.html" },
     { "source": "/living-book", "destination": "/living-book.html" },
     { "source": "/living-book/:book", "destination": "/living-book.html" },
     { "source": "/", "destination": "/index.html" }

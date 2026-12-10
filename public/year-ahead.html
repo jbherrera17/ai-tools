@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synergi Year Ahead — AI.JBHerrera</title>
+    <meta name="description" content="A private annual review for leaders and a shareable 90-day work plan."/>
+
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <script src="/scripts/year-ahead-theme.js"></script>
+    <link rel="stylesheet" href="/styles/base.css">
+    <link rel="stylesheet" href="/styles/living-book-brand.css">
+    <link rel="stylesheet" href="/styles/year-ahead.css">
+    <script type="module" src="/scripts/year-ahead.mjs"></script>
+</head>
+<body class="page-year-ahead">
+
+<!-- Nav (keep links in sync across every page; mark current with class="active") -->
+<nav class="navbar">
+  <a href="/" class="navbar-brand">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 16v-4"></path>
+      <path d="M12 8h.01"></path>
+    </svg>
+    AI.JBHerrera
+  </a>
+  <div class="navbar-links">
+    <a href="/digest"          class="navbar-link">AI Digest</a>
+    <a href="/ai-stack"        class="navbar-link">AI Stack</a>
+    <a href="/skills"          class="navbar-link">Skills</a>
+    <a href="https://higgins.jbherrera.com"        class="navbar-link">Higgins 2.0</a>
+    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
+    <a href="/ai-readiness"    class="navbar-link">AI Readiness</a>
+    <a href="/ai-search-visibility" class="navbar-link">Search Visibility</a>
+    <a href="/growth-pattern-lab" class="navbar-link">Growth Lab</a>
+    <a href="/living-book" class="navbar-link">Living Book</a>
+    <a href="/year-ahead" class="navbar-link active" aria-current="page">Year Ahead</a>
+    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main class="container ya-main">
+  <header class="ya-hero">
+    <div>
+      <div class="ya-kicker"><img src="/living-book-assets/synergi-logo.png" width="82" height="22" alt="Synergi AI"> LEADERSHIP TOOLS</div>
+      <h1 class="text-display">Year Ahead</h1>
+      <p>Review the year you lived. Decide what matters next.</p>
+    </div>
+    <div class="ya-hero-note">
+      <span class="text-eyebrow">Your annual reset</span>
+      <p>A private work-and-life review and a 90-day work plan you can share.</p>
+      <span class="text-caption">About 30 minutes · No sign-in · Browser-only draft</span>
+    </div>
+  </header>
+
+  <noscript><p class="card">Enable JavaScript to use the private workbook. This tool does not send your answers to a server.</p></noscript>
+  <div id="yearAhead" class="ya-layout" hidden>
+    <aside class="ya-sidebar" aria-label="Workbook navigation">
+      <div class="card ya-nav">
+        <div class="ya-nav-top">
+          <span class="text-eyebrow">Your workbook</span>
+          <span id="yaStepCount" class="text-caption"></span>
+        </div>
+        <nav id="yaSteps" aria-label="Review and planning steps"></nav>
+      </div>
+      <div class="card ya-privacy">
+        <p class="text-eyebrow">On this browser only</p>
+        <p class="text-body-sm">Entries save in this browser, with no account or server sync. On a shared device, clear your draft when you finish.</p>
+        <p id="yaSave" class="text-caption" role="status"></p>
+        <button id="yaReset" type="button" class="btn btn-ghost btn-sm">Clear this draft</button>
+      </div>
+    </aside>
+    <section class="card ya-workspace" aria-labelledby="yaHeading">
+      <div id="yaPanel"></div>
+      <div class="ya-controls">
+        <button id="yaBack" type="button" class="btn btn-secondary">Back</button>
+        <button id="yaNext" type="button" class="btn btn-primary">Continue</button>
+      </div>
+    </section>
+  </div>
+  <details class="ya-method">
+    <summary>About the method</summary>
+    <p>Align → Strategize → Execute comes from <a href="https://synergiai.io/mastermind">Synergi’s Insight 360</a>. The review follows Experience → Understand → Judge → Decide, as J.B. Herrera uses Bernard Lonergan’s four levels in <a href="https://collaborativecapitalism.guide/book">Collaborative Capitalism</a>. Here, Evaluate gives you space to compare choices before deciding, and Act turns the decision into a test you can learn from.</p>
+  </details>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">JBHerrera.com</a> &nbsp;·&nbsp; AI tools for the independent professional
+</footer>
+
+<!-- This private workbook deliberately omits the site-wide third-party chat widget. -->
+</body>
+</html>
