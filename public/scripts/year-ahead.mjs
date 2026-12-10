@@ -1,13 +1,15 @@
-import { STORAGE_KEY, MAX_COMMITMENTS, PRIVATE_STEPS, COMMITMENT_FIELDS, blankCommitment, newDraft, readDraft, suggestedReview, workPlanText } from './year-ahead-core.mjs';
+import { STORAGE_KEY, MAX_COMMITMENTS, ROLES, PRIVATE_STEPS, COMMITMENT_FIELDS, blankCommitment, newDraft, readDraft, suggestedReview, workPlanText } from './year-ahead-core.mjs';
 
 const byId = id => document.getElementById(id);
 const panel = byId('yaPanel');
 const stages = [
+  { phase: 'Align', verb: 'Role & scope', title: 'What role are you planning from?', intro: 'Choose the role you’re planning from today. If you wear several hats, pick the one this plan is for. Your choice changes the work prompts, and you can change it anytime.' },
   ...PRIVATE_STEPS,
-  { phase: 'Execute', verb: 'Act', title: 'Build your first 90 days', intro: 'Write up to three work commitments your team can see. Nothing from your private review is copied here.' },
+  { phase: 'Execute', verb: 'Act', title: 'Build your first 90 days', intro: 'Choose up to three work commitments that move you toward your year-end outcome. Start with what you can do or test in 90 days. Nothing from your private review is copied here.' },
   { phase: 'Execute', verb: 'Plan preview', title: 'Review your work plan', intro: 'Only what appears in this preview will be copied or downloaded. Double-check it before sharing.' },
 ];
-const planStep = PRIVATE_STEPS.length;
+const planStep = PRIVATE_STEPS.length + 1;
+const decideStep = planStep - 1;
 const previewStep = planStep + 1;
 let draft = newDraft();
 let canSave = true;
@@ -40,13 +42,19 @@ function button(label, variant, fn) {
   return node;
 }
 
-function field(key, label, hint, value, update, type = 'textarea') {
+function field(key, label, hint, value, update, type = 'textarea', options = []) {
   const node = make('div', 'ya-field');
   const name = make('label', 'label', label);
   name.htmlFor = key;
-  const input = make(type === 'textarea' ? 'textarea' : 'input', type === 'textarea' ? 'textarea' : 'input');
+  const tag = type === 'textarea' || type === 'select' ? type : 'input';
+  const input = make(tag, tag);
   input.id = key;
-  if (type !== 'textarea') input.type = type;
+  if (tag === 'input') input.type = type;
+  for (const [value, label] of options) {
+    const option = make('option', '', label);
+    option.value = value;
+    input.append(option);
+  }
   if (type === 'number') { input.min = '1000'; input.max = '9999'; }
   input.value = value;
   if (type === 'textarea' || type === 'text') input.maxLength = type === 'textarea' ? 8000 : 240;
@@ -60,10 +68,11 @@ function field(key, label, hint, value, update, type = 'textarea') {
   return node;
 }
 
-function go(step) {
+function go(step, fieldId) {
   draft.step = Math.max(0, Math.min(step, previewStep));
   save();
-  render(true);
+  render(!fieldId);
+  if (fieldId) byId(fieldId).focus();
 }
 
 function render(focus = false) {
@@ -84,18 +93,39 @@ function render(focus = false) {
     if (i === index) link.setAttribute('aria-current', 'step');
     group.append(link);
   }
-  byId('yaStepCount').textContent = index === previewStep ? 'Plan preview' : 'Step ' + (index + 1) + ' of 6';
+  byId('yaStepCount').textContent = index === previewStep ? 'Plan preview' : index === 0 ? 'Getting started' : 'Step ' + index + ' of ' + planStep;
   const heading = make('h2', 'text-h1', stage.title);
   heading.id = 'yaHeading';
   heading.tabIndex = -1;
   const badge = make('span', 'ya-step-tag text-eyebrow', stage.phase + ' / ' + stage.verb);
   panel.replaceChildren(badge, heading, make('p', 'ya-intro', stage.intro));
 
-  if (index < planStep) {
-    if (index === 0) panel.append(field('yaYear', 'Year you’re reviewing', '', draft.year, value => { draft.year = value; }, 'number'));
+  const role = ROLES[draft.role];
+  if (role?.prompts[stage.verb]) {
+    const guide = make('aside', 'ya-context');
+    guide.append(
+      make('p', 'text-eyebrow', 'For your role · ' + role.label),
+      make('p', 'text-body-sm', role.prompts[stage.verb])
+    );
+    panel.append(guide);
+  }
+
+  if (draft.authority.trim() && ['Evaluate', 'Decide', 'Act'].includes(stage.verb)) {
+    const scope = make('details', 'ya-scope');
+    scope.append(
+      make('summary', 'text-body-sm', 'Revisit your decision authority · private'),
+      make('p', 'text-body-sm', draft.authority)
+    );
+    panel.append(scope);
+  }
+
+  if (index === 0) {
+    renderIntake();
+  } else if (index < planStep) {
     for (const [key, label, hint] of stage.fields) {
       panel.append(field(key, label, hint, draft.notes[key] || '', value => { draft.notes[key] = value; }));
     }
+    if (index === decideStep) renderAnnualOutcome();
   } else if (index === planStep) {
     renderPlanFields();
   } else {
@@ -114,8 +144,37 @@ function render(focus = false) {
   }
 }
 
+function renderIntake() {
+  panel.append(
+    field('yaRole', 'Leadership role', '', draft.role, value => { draft.role = value; }, 'select',
+      [['', 'Choose a role or use general prompts'], ...Object.entries(ROLES).map(([key, role]) => [key, role.label])]),
+    field('yaAuthority', 'What can you decide directly, and where do you need buy-in?',
+      'Consider decisions about people, priorities, spending, or process. This note is private and not exported.',
+      draft.authority, value => { draft.authority = value; }),
+    field('yaYear', 'Year you’re reviewing', '', draft.year, value => { draft.year = value; }, 'number')
+  );
+}
+
+function renderAnnualOutcome() {
+  const section = make('section', 'ya-commitment ya-annual');
+  section.append(
+    make('h3', 'text-h3', 'What your team can see'),
+    field('yaAnnualOutcome', 'Year-end work outcome',
+      'What result would tell you the year was a success? This field appears in the shareable plan. Leave it blank if you want to share only the first 90 days.',
+      draft.work.annualOutcome, value => { draft.work.annualOutcome = value; }, 'text')
+  );
+  panel.append(section);
+}
+
 function renderPlanFields() {
   const work = draft.work;
+  const annual = make('section', 'ya-context');
+  annual.append(
+    make('h3', 'text-eyebrow', 'Year-end work outcome'),
+    make('p', 'text-body-sm', work.annualOutcome.trim() || 'No year-end work outcome added yet.'),
+    button(work.annualOutcome.trim() ? 'Edit year-end outcome' : 'Add year-end outcome', 'ghost', () => go(decideStep, 'yaAnnualOutcome'))
+  );
+  panel.append(annual);
   const schedule = make('div', 'ya-fields-grid');
   schedule.append(
     field('yaStart', 'Plan start date', '', work.start, value => {
@@ -198,8 +257,8 @@ function renderPreview() {
   }
   const checkIn = make('section', 'ya-checkin');
   checkIn.append(
-    make('h3', 'text-h3', 'When you check in'),
-    field('yaCheckIn', 'Private check-in notes', 'What happened? What did it teach you? What will you keep, change, or revisit? These notes are not exported.', draft.checkIn,
+    make('h3', 'text-h3', 'At your 90-day review'),
+    field('yaCheckIn', 'Private check-in notes', 'What happened, and what did it teach you? Is the year-end outcome still right? What will you keep, change, or test in the next 90 days? These notes are not exported.', draft.checkIn,
       value => { draft.checkIn = value; })
   );
   panel.append(checkIn);

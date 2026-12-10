@@ -81,3 +81,19 @@
   .ya-main { padding-block: var(--space-4); }
   .ya-fields-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
 }
+
+.ya-context {
+  margin-bottom: var(--space-5);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--ya-blue);
+  color: var(--ya-ink);
+  overflow-wrap: anywhere;
+}
+.ya-context > * + *, .ya-annual h3 { margin-bottom: var(--space-2); }
+.ya-context > p:first-of-type + p, .ya-context > h3 + p { margin-top: var(--space-1); }
+.ya-context .btn { color: var(--ya-accent); text-decoration: underline; margin-bottom: 0; padding-inline: var(--space-2); }
+.ya-field .select { background: var(--color-bg-secondary); }
+.ya-scope { margin-bottom: var(--space-5); }
+.ya-scope summary { cursor: pointer; width: fit-content; }
+.ya-scope p { margin-top: var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; }

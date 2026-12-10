@@ -1,5 +1,54 @@
 export const STORAGE_KEY = 'synergi-year-ahead:v1';
 export const MAX_COMMITMENTS = 3;
+export const ROLES = {
+  executive: {
+    label: 'Executive or owner',
+    prompts: {
+      Experience: 'Which company results, resource decisions, or client outcomes differed most from what you expected?',
+      Understand: 'Which results depended on you personally? What might that tell you about how decisions move through the business?',
+      Judge: 'Which operating data or feedback from your team supports your explanation? What would point to a different cause?',
+      Evaluate: 'Which choice would best use the business’s cash, time, and leadership attention? What would it ask of your team?',
+      Decide: 'Which year-end outcome matters most to the business, and which decisions genuinely need to stay with you?',
+      Act: 'What can someone else own? Name the decisions they can make, when to escalate, and what you’ll review together.',
+    },
+  },
+  director: {
+    label: 'Director',
+    prompts: {
+      Experience: 'Which department outcomes or cross-team handoffs differed most from expectations?',
+      Understand: 'Where do priorities, incentives, or dependencies between teams seem to be driving the result?',
+      Judge: 'What do partner-team feedback and shared metrics confirm? Where does another team see it differently?',
+      Evaluate: 'Which option needs cross-team agreement, a budget decision, or executive sponsorship?',
+      Decide: 'Which department outcome would contribute most to the wider strategy? What will you need from other teams?',
+      Act: 'Name the teams whose cooperation matters, who can commit for each, and when you’ll check those dependencies.',
+    },
+  },
+  manager: {
+    label: 'Manager',
+    prompts: {
+      Experience: 'What changed in your team’s delivery, workload, or development? Where did results differ from your expectations?',
+      Understand: 'Does a recurring problem look like a process, capacity, or coaching issue? What pattern makes you think so?',
+      Judge: 'What do delivery records and conversations with team members support? Where do they tell a different story?',
+      Evaluate: 'What can your team change without taking on unsustainable work? What needs approval from your manager?',
+      Decide: 'What result can your team own by year-end? Where will you need support to keep that commitment?',
+      Act: 'Make team ownership and capacity explicit. Who needs coaching, and what should you escalate?',
+    },
+  },
+  contributor: {
+    label: 'Individual contributor',
+    prompts: {
+      Experience: 'Which deliverables, contributions, or feedback best show where your work made a difference?',
+      Understand: 'What conditions helped you do your best work? Which recurring dependencies slowed you down?',
+      Judge: 'Which outcomes or feedback show your contribution? What might be explained by things outside your control?',
+      Evaluate: 'Which option can you try directly, and which needs a manager’s support or a partner’s agreement?',
+      Decide: 'What year-end contribution can you own or influence? What support or skill would make it possible?',
+      Act: 'Name one action you can take yourself and any agreement, feedback, or support you need to move forward.',
+    },
+  },
+};
+
+export const isRole = value => typeof value === 'string' && Object.hasOwn(ROLES, value);
+
 export const PRIVATE_STEPS = [
   {
     phase: 'Align', verb: 'Experience', title: 'What actually happened?',
@@ -35,9 +84,10 @@ export const PRIVATE_STEPS = [
   },
   {
     phase: 'Strategize', verb: 'Decide', title: 'What will you commit to?',
-    intro: 'Choose up to three priorities across work and life. You do not need a goal in every area. Some things just need protecting.',
+    intro: 'Decide what you want to be true by the end of next year. Choose up to three priorities across work and life. The first 90 days will move you toward those outcomes.',
     fields: [
-      ['priorities', 'Your work and life priorities', 'What will get your attention, and why? For a personal priority, what first action will make it real?'],
+      ['priorities', 'Private priorities and reasoning', 'What will get your attention, and why? Keep any work or life context that you don’t want to share here.'],
+      ['lifeOutcome', 'Personal year-end outcome', 'What do you want to be true outside work by year-end? What first action will make it real?'],
       ['stop', 'What will you stop, delegate, or defer?', 'Free real capacity. Name the activity and what you’ll do about it.'],
     ],
   },
@@ -52,11 +102,15 @@ export const COMMITMENT_FIELDS = [
 ];
 
 const text = value => typeof value === 'string' ? value : '';
-const maxStep = PRIVATE_STEPS.length + 1;
+const schemaVersion = 2;
+const maxStep = PRIVATE_STEPS.length + 2;
 export const blankCommitment = () => Object.fromEntries(COMMITMENT_FIELDS.map(([key]) => [key, '']));
 
 export function newDraft(year = new Date().getFullYear()) {
-  return { year: String(year), step: 0, notes: {}, work: { start: '', review: '', cadence: '', commitments: [blankCommitment()] }, checkIn: '' };
+  return {
+    version: schemaVersion, year: String(year), step: 0, role: '', authority: '', notes: {}, checkIn: '',
+    work: { annualOutcome: '', start: '', review: '', cadence: '', commitments: [blankCommitment()] },
+  };
 }
 
 export function readDraft(serialized, year) {
@@ -65,14 +119,20 @@ export function readDraft(serialized, year) {
     const data = JSON.parse(serialized);
     if (!data || typeof data !== 'object') return draft;
     if (/^\d{4}$/.test(text(data.year))) draft.year = data.year;
-    if (Number.isInteger(data.step)) draft.step = Math.max(0, Math.min(data.step, maxStep));
+    if (isRole(data.role)) draft.role = data.role;
+    draft.authority = text(data.authority);
+    if (Number.isInteger(data.step)) {
+      // The role intake was inserted before Experience. Existing drafts keep their place.
+      const step = data.version === undefined ? Math.min(data.step, maxStep - 1) + 1 : data.step;
+      draft.step = Math.max(0, Math.min(step, maxStep));
+    }
     for (const { fields } of PRIVATE_STEPS) {
       for (const [key] of fields) draft.notes[key] = text(data.notes?.[key]);
     }
     draft.checkIn = text(data.checkIn);
     const work = data.work;
     if (work && typeof work === 'object') {
-      for (const key of ['start', 'review', 'cadence']) draft.work[key] = text(work[key]);
+      for (const key of ['annualOutcome', 'start', 'review', 'cadence']) draft.work[key] = text(work[key]);
       if (Array.isArray(work.commitments) && work.commitments.length) {
         draft.work.commitments = work.commitments.slice(0, MAX_COMMITMENTS).map(item =>
           Object.fromEntries(COMMITMENT_FIELDS.map(([key]) => [key, text(item?.[key])]))
@@ -102,6 +162,7 @@ export function workPlanText(work) {
   const list = work.commitments.filter(item => COMMITMENT_FIELDS.some(([key]) => item[key].trim()));
   if (!list.length) return '';
   const lines = ['# 90-day work plan', '', 'Synergi Year Ahead'];
+  if (work.annualOutcome.trim()) lines.push('Year-end work outcome: ' + work.annualOutcome.trim());
   for (const [label, value] of [['Start', dateLabel(work.start)], ['90-day review', dateLabel(work.review)], ['Check-in cadence', work.cadence.trim()]]) {
     if (value) lines.push(label + ': ' + value);
   }
