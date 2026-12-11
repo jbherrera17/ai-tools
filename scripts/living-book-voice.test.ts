@@ -142,3 +142,10 @@ test('Vercel Gateway activation permits request-scoped OIDC without an environme
   delete process.env.VERCEL;
   assert.equal(voiceConfig().available,false);
 }));
+
+test('voice grounds each selected principle and rejects unknown session IDs',()=>{
+ const faith=sessionSetup({bookId:'think-and-grow-rich',sessionId:'faith',guide:'hill',questionId:'goal'},voiceConfig());
+ const prompt=faith.systemInstruction.parts[0].text;
+ assert.match(prompt,/the Faith session only/);assert.match(prompt,/FAITH is a state of mind/);assert.ok(!prompt.includes('First. Fix in your mind'));
+ assert.throws(()=>sessionSetup({bookId:'think-and-grow-rich',sessionId:'unpublished',guide:'hill'},voiceConfig()),/Unsupported/);
+});

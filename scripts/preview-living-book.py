@@ -14,7 +14,7 @@ class Handler(SimpleHTTPRequestHandler):
         path = urlsplit(self.path).path.rstrip("/") or "/"
         for rule in REWRITES:
             source = rule["source"]
-            if source == path or (source == "/living-book/:book" and path.startswith("/living-book/") and path.count("/") == 2):
+            if source == path or (source == "/living-book/sites/:book" and path.startswith("/living-book/sites/") and path.count("/") == 3) or (source == "/living-book/:book" and path.startswith("/living-book/") and path.count("/") == 2):
                 self.path = rule["destination"]
                 break
         super().do_GET()

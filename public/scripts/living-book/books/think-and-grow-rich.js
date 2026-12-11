@@ -1,4 +1,5 @@
 import { source, passage } from './think-and-grow-rich-source.js';
+import additionalSessions from './think-and-grow-rich-sessions.js';
 import { preface } from './think-and-grow-rich-preface.js';
 /** Book-specific content lives here; the session engine has no Hill-specific logic. */
 const book = {
@@ -113,4 +114,5 @@ book.session.question.guidance.quote = passage('desire-wishing');
 book.session.question.guidance.author = passage('desire-wishing').text;
 book.session.source.document = source;
 book.session.takeaway = passage('desire-fourth').text;
+book.sessions = [book.session, ...additionalSessions];
 export default book;

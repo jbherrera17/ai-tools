@@ -153,3 +153,12 @@ scenario('sign-out uses the exact app origin and clears only Digest cookies', as
   assert.equal(values.length, 2);
   assert.ok(values.every(cookie => cookie.includes('Max-Age=0') && cookie.startsWith('__Host-digest_')));
 });
+
+scenario('Studio sign-in keeps only its allowlisted return destination',async()=>{
+ const result=response();const req=call('POST',{}, {origin:settings.DAILY_DIGEST_APP_ORIGIN});req.body={returnTo:'/living-book/studio'};
+ await auth(req,result.res);const raw=readDigestCookie(String(result.state.headers['Set-Cookie']).split(';')[0],DIGEST_FLOW_COOKIE)!;
+ assert.equal(JSON.parse(Buffer.from(raw,'base64url').toString()).destination,'/living-book/studio');
+ const rejected=response();req.body={returnTo:'https://attacker.invalid'};await auth(req,rejected.res);
+ const safe=readDigestCookie(String(rejected.state.headers['Set-Cookie']).split(';')[0],DIGEST_FLOW_COOKIE)!;
+ assert.equal(JSON.parse(Buffer.from(safe,'base64url').toString()).destination,'/admin?section=daily-digest');
+});
