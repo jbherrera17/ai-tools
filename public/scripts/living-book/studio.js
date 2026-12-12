@@ -13,7 +13,8 @@ let csrf = "",
   paused = false,
   outlineDirty = false,
   draftDirty = false,
-  sessionDirty = false;
+  sessionDirty = false,
+  signingIn = false;
 const status = (message) => ($("studio-status").textContent = message);
 async function api(action, body = {}) {
   const response = await fetch(
@@ -35,7 +36,10 @@ async function api(action, body = {}) {
     $("studio-auth").hidden = false;
     $("studio-workspace").hidden = true;
   }
-  if (!response.ok) throw new Error(data.error || "Studio is unavailable.");
+  if (!response.ok) {
+    if(response.status===401 && new URLSearchParams(location.search).get('error')==='signin')throw new Error('Google sign-in did not complete with an authorized owner account. Try again with the Google account configured for Studio.');
+    throw new Error(data.error || "Studio is unavailable.");
+  }
   if (data.csrf) csrf = data.csrf;
   return data;
 }
@@ -56,7 +60,7 @@ async function list() {
 }
 function setBusy(value) {
   document.querySelectorAll("button,input,textarea,select").forEach((b) => {
-    if (b.id !== "studio-pause") b.disabled = value;
+    if (b.id !== "studio-pause" && !b.closest("#studio-signin-form")) b.disabled = value;
   });
   $("studio-editor").setAttribute("aria-busy", String(value));
 }
@@ -363,18 +367,6 @@ $("studio-create").onsubmit = (event) => {
     status("PDF uploaded privately. Extract it to begin.");
   });
 };
-$("studio-login").onclick = () =>
-  guard(async () => {
-    const response = await fetch("/api/digest-auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ returnTo: "/living-book/studio" }),
-    });
-    const data = await response.json();
-    if (!response.ok)
-      throw new Error(data.error || "Google sign-in unavailable.");
-    location.assign(data.url);
-  });
 $("studio-signout").onclick = () =>
   guard(async () => {
     await fetch("/api/digest-auth", { method: "DELETE" });
@@ -384,8 +376,9 @@ $("studio-signout").onclick = () =>
     $("studio-auth").hidden = false;
     status("Signed out.");
   });
+$("studio-signin-form").addEventListener("submit", () => { signingIn = true; });
 window.addEventListener("beforeunload", (event) => {
-  if (draftDirty || outlineDirty || busy) {
+  if (draftDirty || outlineDirty || (busy && !signingIn)) {
     event.preventDefault();
     event.returnValue = "";
   }
