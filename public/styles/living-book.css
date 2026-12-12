@@ -247,3 +247,16 @@
 .lb-session-picker{display:flex;align-items:center;gap:16px;padding:24px 0;border-top:1px solid #d8ded7}.lb-session-picker select{max-width:100%;padding:12px;border:1px solid #9daea4;border-radius:6px;font:inherit;background:var(--color-book-paper);color:inherit}.lb-principles a{color:inherit;text-decoration:none}.lb-principles a:hover{text-decoration:underline}.lb-preview-banner{padding:16px;background:#fff0d0;color:#5d4210}.lb-standalone>.navbar,.lb-standalone>.site-footer{display:none}@media(max-width:600px){.lb-session-picker{align-items:flex-start;flex-direction:column}.lb-session-picker select{width:100%}}
 
 .page-living-book .lb-open-voice[hidden] { display: none !important; }
+
+.page-living-book .lb-cover-image { display:block; width:min(100%, 180px); height:auto; border-radius:3px 9px 9px 3px; box-shadow:var(--shadow-md); margin-inline:auto }
+.page-living-book .lb-cover-stage { display:grid; place-items:center; background:var(--color-book-soft); padding:clamp(24px,4vw,58px); border-radius:4px 32px 4px 4px }
+.page-living-book .lb-cover-stage .lb-cover-image { width:min(100%,270px); max-height:430px; object-fit:contain }
+.page-living-book .lb-cover-stage .lb-cover { width:min(100%,230px); min-height:310px; justify-content:center; overflow-wrap:anywhere }
+.page-living-book .lb-reading-guide { max-width:72ch; line-height:1.7; margin:0 auto 40px; color:var(--color-book-ink) }
+.page-living-book .lb-reading-guide h2 { font: 32px/1.15 Georgia,serif; margin-bottom:14px }
+.page-living-book .lb-reading-guide p { margin-bottom:12px }
+.page-living-book .lb-intro-summary { white-space:pre-line; overflow-wrap:anywhere }
+.page-living-book .lb-back-book { display:inline-block; margin-bottom:18px; color:var(--color-book-ink) }
+.page-living-book .lb-session-picker { font-weight:600; color:var(--color-book-ink); flex-wrap:wrap }
+.page-living-book .lb-session-picker select { min-width:0; max-width:100% }
+@media(max-width:600px){.page-living-book .lb-session-picker select{width:100%}.page-living-book .lb-cover-stage .lb-cover-image{max-height:260px}}

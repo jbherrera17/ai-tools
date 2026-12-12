@@ -115,6 +115,8 @@ export const bookSchema = z
     year: text(30),
     subtitle: text(500),
     description: text(1500),
+    bookSummary: text(1500).optional(),
+    coverImage: z.string().max(160000).regex(/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/).optional(),
     coverLines: z.array(text(40)).min(1).max(6),
     principles: z.array(text(150)).min(1).max(MAX_SECTIONS),
     introduction: z

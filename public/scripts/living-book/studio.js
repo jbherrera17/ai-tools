@@ -1,3 +1,4 @@
+import { bookSummary } from "./book-summary.js";
 const $ = (id) => document.getElementById(id);
 const e = (v) =>
   String(v ?? "").replace(
@@ -58,8 +59,10 @@ async function list() {
     .querySelectorAll("[data-book]")
     .forEach((b) => (b.onclick = () => guard(() => open(b.dataset.book))));
 }
+$("studio-help").onclick = () => $("build-guide").showModal();
 function setBusy(value) {
   document.querySelectorAll("button,input,textarea,select").forEach((b) => {
+    if (b.id === "studio-help" || b.closest("#build-guide")) return;
     if (b.id === "studio-pause") { b.disabled = !value; return; }
     if (!b.closest("#studio-signin-form")) b.disabled = value;
   });
@@ -176,12 +179,43 @@ function sessionMessage(job) {
   const rows = job.outline.sections;
   return `Building session ${job.cursor+1} of ${rows.length} · ${rows[job.cursor].title}…`;
 }
+async function prepareCover(file) {
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024)
+    throw new Error("Choose a JPEG, PNG or WebP image up to 10 MB.");
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) throw new Error("This image could not be read. Try a different file.");
+  try {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    for (const size of [960, 720, 512, 360]) {
+      const scale = Math.min(1, size / Math.max(image.width, image.height));
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const jpeg = canvas.toDataURL("image/jpeg", .84);
+      if (jpeg.startsWith("data:image/jpeg;base64,") && jpeg.length <= 160000) return jpeg;
+    }
+    throw new Error("Try a smaller cover image.");
+  } finally { image.close(); }
+}
 function render() {
   const { book, source, job, revisions } = selected;
   const draft = book.draft,
     sections = draft?.sessions || [];
   $("studio-editor").innerHTML =
-    `<p class="text-eyebrow">PRIVATE DRAFT · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}<br>Build: ${e(job.stage)} · ${job.cursor} / ${job.outline?.sections.length || 0} sessions processed${job.error ? "<br>" + e(job.error) : ""}</p><div class="studio-actions"><span id="studio-activity" hidden></span>${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary><label>Session<select id="studio-session">${sections.map((s, i) => `<option value="${i}">${e(s.number)} · ${e(s.title)}</option>`).join("")}</select></label><div id="studio-session-editor"></div><details><summary>Full book document · advanced editor</summary><p>Includes introduction, preface paragraphs, all sessions, and optional branding: accent (six-digit hex), siteTitle, tagline. Keep source quotations exact. Saving validates the document structure; publishing also checks source pages.</p><textarea id="studio-document" class="studio-json" aria-label="Book document JSON">${e(JSON.stringify(draft, null, 2))}</textarea></details><button id="studio-save" class="btn btn-primary">Save draft</button><button id="studio-preview" class="btn btn-secondary">Preview saved draft ↗</button></details><section><h2>3. Publish a reviewed edition</h2><p>Publishing creates an immutable edition for the library and the book’s own website. Your source PDF and work in progress remain private.</p><label class="studio-check"><input id="studio-review" type="checkbox">I reviewed the complete book experience, source quotations, and teaching notes.</label><label class="studio-check"><input id="studio-rights" type="checkbox">I have the rights to publish this text and its quotations.</label><button id="studio-publish" class="btn btn-primary">Publish edition</button>${book.published_revision_id ? `<button id="studio-unpublish" class="btn btn-secondary">Unpublish edition</button><p><a href="/living-book/${e(book.slug)}" target="_blank" rel="noopener">Library edition ↗</a> · <a href="/living-book/sites/${e(book.slug)}" target="_blank" rel="noopener">Book website ↗</a></p>` : ""}</section>` : ""}${revisions.length ? `<details><summary>Edition history</summary><p>Restore an edition into the private draft, then review and publish it as a new edition.</p>${revisions.map((r) => `<p>Edition ${r.version} · ${e(new Date(r.created_at).toLocaleString())} <button data-restore="${e(r.id)}" class="btn btn-secondary">Restore into draft</button></p>`).join("")}</details>` : ""}`;
+    `<p class="text-eyebrow">PRIVATE DRAFT · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}<br>Build: ${e(job.stage)} · ${job.cursor} / ${job.outline?.sections.length || 0} sessions processed${job.error ? "<br>" + e(job.error) : ""}</p><div class="studio-actions"><span id="studio-activity" hidden></span>${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
+      <h2>Book landing page</h2>
+      <label>Book summary<textarea id="book-summary" maxlength="1500" placeholder="${e(bookSummary(draft))}">${e(draft.bookSummary)}</textarea></label>
+      <p>Leave blank to use the suggested summary. Review it before publishing.</p>
+      <div class="cover-edit">
+        <img id="cover-preview" alt="Book cover preview" ${draft.coverImage ? `src="${e(draft.coverImage)}"` : "hidden"}>
+        <label>Cover image<input id="book-cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button class="btn btn-secondary" id="remove-cover" ${draft.coverImage ? "" : "hidden"}>Remove cover</button>
+      </div>
+      <p>JPEG, PNG or WebP up to 10 MB. A portrait image works best. Save the draft to keep changes.</p>
+      <h2>Guided sessions</h2><label>Session<select id="studio-session">${sections.map((s, i) => `<option value="${i}">${e(s.number)} · ${e(s.title)}</option>`).join("")}</select></label><div id="studio-session-editor"></div><details><summary>Full book document · advanced editor</summary><p>Includes introduction, preface paragraphs, all sessions, and optional branding: accent (six-digit hex), siteTitle, tagline. Keep source quotations exact. Saving validates the document structure; publishing also checks source pages.</p><textarea id="studio-document" class="studio-json" aria-label="Book document JSON">${e(JSON.stringify({...draft, coverImage: undefined, bookSummary: undefined}, null, 2))}</textarea></details><button id="studio-save" class="btn btn-primary">Save draft</button><button id="studio-preview" class="btn btn-secondary">Preview saved draft ↗</button></details><section><h2>3. Publish a reviewed edition</h2><p>Publishing creates an immutable edition for the library and the book’s own website. Your source PDF and work in progress remain private.</p><label class="studio-check"><input id="studio-review" type="checkbox">I reviewed the complete book experience, source quotations, and teaching notes.</label><label class="studio-check"><input id="studio-rights" type="checkbox">I have the rights to publish this text, its quotations and any cover image.</label><button id="studio-publish" class="btn btn-primary">Publish edition</button>${book.published_revision_id ? `<button id="studio-unpublish" class="btn btn-secondary">Unpublish edition</button><p><a href="/living-book/${e(book.slug)}" target="_blank" rel="noopener">Library edition ↗</a> · <a href="/living-book/sites/${e(book.slug)}" target="_blank" rel="noopener">Book website ↗</a></p>` : ""}</section>` : ""}${revisions.length ? `<details><summary>Edition history</summary><p>Restore an edition into the private draft, then review and publish it as a new edition.</p>${revisions.map((r) => `<p>Edition ${r.version} · ${e(new Date(r.created_at).toLocaleString())} <button data-restore="${e(r.id)}" class="btn btn-secondary">Restore into draft</button></p>`).join("")}</details>` : ""}`;
   const bind = (id, fn) => {
     if ($(id)) $(id).onclick = () => guard(fn);
   };
@@ -283,6 +317,28 @@ function render() {
         status("Private PDF uploaded. Extract it to continue.");
       });
   if (draft) {
+    let coverImage = draft.coverImage;
+    const changeCover = image => {
+      coverImage = image;
+      const preview = $("cover-preview");
+      if (image) preview.src = image;
+      else preview.removeAttribute("src");
+      preview.hidden = $("remove-cover").hidden = !image;
+      $("book-cover").value = "";
+      draftDirty = true;
+      status("Cover updated. Save the draft to keep your changes.");
+    };
+    $("book-summary").oninput = () => (draftDirty = true);
+    $("book-cover").onchange = () => guard(async () => {
+      const file = $("book-cover").files[0];
+      if (!file) return;
+      try { changeCover(await prepareCover(file)); }
+      finally { $("book-cover").value = ""; }
+    });
+    $("remove-cover").onclick = () => {
+      changeCover(undefined);
+      $("book-cover").dispatchEvent(new Event("input", { bubbles: true }));
+    };
     $("studio-session").closest("details").addEventListener("input", event => {
       if (event.target === $("studio-session")) return;
       if ($("studio-outline")) {
@@ -302,6 +358,8 @@ function render() {
       if (sessionDirty) $("studio-session-apply").onclick();
       if (sessionDirty) throw new Error("Check session edits before saving.");
       const document = JSON.parse($("studio-document").value);
+      document.coverImage = coverImage;
+      document.bookSummary = $("book-summary").value.trim() || undefined;
       document.session = document.sessions[0];
       document.principles = document.sessions.map((s) => s.title);
       await api("save", {
