@@ -24,10 +24,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.setHeader('Set-Cookie', [clearFlow(), digestCookie(DIGEST_SESSION_COOKIE, '', 0)]);
       return res.status(200).json({ signedOut: true });
     }
+    const nativeForm = req.headers['content-type']?.split(';')[0].trim().toLowerCase() === 'application/x-www-form-urlencoded';
+    const input = nativeForm && typeof req.body === 'string' ? Object.fromEntries(new URLSearchParams(req.body)) : req.body;
     const verifier = randomBytes(32).toString('base64url');
     const state = randomBytes(32).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');
-    const flow = Buffer.from(JSON.stringify({ verifier, state, expires: Date.now() + 600_000, destination: req.body?.returnTo === "/living-book/studio" ? "/living-book/studio" : destination })).toString('base64url');
+    const flow = Buffer.from(JSON.stringify({ verifier, state, expires: Date.now() + 600_000, destination: input?.returnTo === "/living-book/studio" ? "/living-book/studio" : destination })).toString('base64url');
     const callback = new URL('/api/digest-auth', config.origin);
     callback.search = new URLSearchParams({ action: 'callback', state }).toString();
     const target = new URL('/auth/v1/authorize', config.url);
@@ -36,6 +38,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       code_challenge_method: 's256', scopes: 'openid email profile', prompt: 'select_account',
     }).toString();
     res.setHeader('Set-Cookie', digestCookie(DIGEST_FLOW_COOKIE, flow, 600, 'Lax'));
+    if(nativeForm) return res.redirect(303, target.toString());
     return res.status(200).json({ url: target.toString() });
   }
   if (req.method !== 'GET' || req.query.action !== 'callback') {

@@ -162,3 +162,13 @@ scenario('Studio sign-in keeps only its allowlisted return destination',async()=
  const safe=readDigestCookie(String(rejected.state.headers['Set-Cookie']).split(';')[0],DIGEST_FLOW_COOKIE)!;
  assert.equal(JSON.parse(Buffer.from(safe,'base64url').toString()).destination,'/admin?section=daily-digest');
 });
+
+scenario('Studio native form redirects through the existing PKCE flow without a JavaScript fetch',async()=>{
+ for(const body of [{returnTo:'/living-book/studio'},'returnTo=%2Fliving-book%2Fstudio']){
+  const req=call('POST',{}, {origin:settings.DAILY_DIGEST_APP_ORIGIN,'content-type':'application/x-www-form-urlencoded; charset=UTF-8'});req.body=body;
+  const result=response();await auth(req,result.res);assert.equal(result.state.status,303);
+  const target=new URL(result.state.location);assert.equal(target.origin,settings.SUPABASE_URL);assert.equal(target.pathname,'/auth/v1/authorize');assert.equal(target.searchParams.get('code_challenge_method'),'s256');
+  const raw=readDigestCookie(String(result.state.headers['Set-Cookie']).split(';')[0],DIGEST_FLOW_COOKIE)!;assert.equal(JSON.parse(Buffer.from(raw,'base64url').toString()).destination,'/living-book/studio');
+ }
+ const wrong=call('POST',{}, {origin:'https://attacker.invalid','content-type':'application/x-www-form-urlencoded'});wrong.body='returnTo=%2Fliving-book%2Fstudio';const forbidden=response();await auth(wrong,forbidden.res);assert.equal(forbidden.state.status,403);
+});
