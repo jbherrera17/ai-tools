@@ -378,7 +378,7 @@ $("studio-signout").onclick = () =>
   });
 $("studio-signin-form").addEventListener("submit", () => { signingIn = true; });
 window.addEventListener("beforeunload", (event) => {
-  if (!signingIn && (draftDirty || outlineDirty || busy)) {
+  if (draftDirty || outlineDirty || (busy && !signingIn)) {
     event.preventDefault();
     event.returnValue = "";
   }
