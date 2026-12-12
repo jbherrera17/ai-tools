@@ -60,7 +60,8 @@ async function list() {
 }
 function setBusy(value) {
   document.querySelectorAll("button,input,textarea,select").forEach((b) => {
-    if (b.id !== "studio-pause" && !b.closest("#studio-signin-form")) b.disabled = value;
+    if (b.id === "studio-pause") { b.disabled = !value; return; }
+    if (!b.closest("#studio-signin-form")) b.disabled = value;
   });
   $("studio-editor").setAttribute("aria-busy", String(value));
 }
@@ -144,6 +145,7 @@ function render() {
   });
   if ($("studio-pause"))
     $("studio-pause").onclick = () => {
+      if (!busy) return;
       paused = true;
       status("Pausing after the current build step.");
     };

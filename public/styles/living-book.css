@@ -245,3 +245,5 @@
 }
 
 .lb-session-picker{display:flex;align-items:center;gap:16px;padding:24px 0;border-top:1px solid #d8ded7}.lb-session-picker select{max-width:100%;padding:12px;border:1px solid #9daea4;border-radius:6px;font:inherit;background:var(--color-book-paper);color:inherit}.lb-principles a{color:inherit;text-decoration:none}.lb-principles a:hover{text-decoration:underline}.lb-preview-banner{padding:16px;background:#fff0d0;color:#5d4210}.lb-standalone>.navbar,.lb-standalone>.site-footer{display:none}@media(max-width:600px){.lb-session-picker{align-items:flex-start;flex-direction:column}.lb-session-picker select{width:100%}}
+
+.page-living-book .lb-open-voice[hidden] { display: none !important; }
