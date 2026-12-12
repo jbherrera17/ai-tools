@@ -12,7 +12,7 @@ test('pending workspace checks cannot disable or block login; unsaved changes st
  const handlers={},elements=new Map();
  const element=id=>{if(!elements.has(id))elements.set(id,{id,disabled:false,hidden:false,events:{},setAttribute(){},closest(selector){return selector==='#studio-signin-form'&&['studio-login','returnTo'].includes(id)?element('studio-signin-form'):null;},addEventListener(name,fn){this.events[name]=fn;}});return elements.get(id);};
  const context=vm.createContext({document:{getElementById:element,querySelectorAll:()=>[element('studio-login'),element('returnTo'),element('studio-save'),element('studio-pause')]},window:{addEventListener(name,fn){handlers[name]=fn;}},fetch:()=>new Promise(()=>{}),URLSearchParams,location:{search:''},console});
- vm.runInContext(script,context);
+ vm.runInContext(script.replace(/^import .*book-summary\.js";/, ''),context);
  assert.equal(element('studio-pause').disabled,false,'An active build can expose pause');
  assert.equal(element('studio-login').disabled,false);assert.equal(element('returnTo').disabled,false);assert.equal(element('studio-save').disabled,true);
  let prevented=false;const event={preventDefault(){prevented=true;},returnValue:undefined};handlers.beforeunload(event);assert.equal(prevented,true);

@@ -39,6 +39,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         "Cache-Control",
         "public, max-age=30, stale-while-revalidate=60",
       );
+      if (req.query.cover === "1") {
+        if (!book.coverImage) return res.status(404).end();
+        res.setHeader("Content-Type", "image/jpeg");
+        return res.send(Buffer.from(book.coverImage.split(",")[1], "base64"));
+      }
       return res.json({ book });
     }
     const { data, error } = await db()
@@ -80,7 +85,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           title: b.title,
           author: b.author,
           year: b.year,
-          description: b.description,
+          description: b.bookSummary || b.description,
+          hasCover: Boolean(b.coverImage),
           coverLines: b.coverLines,
           version: b.version,
           session: {

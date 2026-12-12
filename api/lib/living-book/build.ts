@@ -236,6 +236,8 @@ export function assembleBook(
       sourceLabel: "Publisher-uploaded source",
       sourceUrl: "",
     },
+    ...(previous?.coverImage ? { coverImage: previous.coverImage } : {}),
+    ...(previous?.bookSummary ? { bookSummary: previous.bookSummary } : {}),
     ...(previous?.preface ? { preface: previous.preface } : {}),
     ...(previous?.branding ? { branding: previous.branding } : {}),
     session: sessions[0],

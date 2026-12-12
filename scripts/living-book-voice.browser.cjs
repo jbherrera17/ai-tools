@@ -32,7 +32,7 @@ const base = process.env.LIVING_BOOK_BASE_URL || 'http://127.0.0.1:3000';
      }
    });
  });
- await page.goto(base+'/living-book/think-and-grow-rich');
+ await page.goto(base+'/living-book/think-and-grow-rich?session=desire');
  assert.equal(requests.length,0);
  await page.getByRole('button',{name:/Talk through Desire/}).click();
  await page.locator('[data-voice=keyboard]:enabled').waitFor();
