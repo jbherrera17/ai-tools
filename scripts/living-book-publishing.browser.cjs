@@ -9,6 +9,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await context.route('https://www.test.i360system.app/**',r=>r.abort());
+ const outlineRequest=Promise.withResolvers();
  let authenticated=false,selected=null,published=false,uploaded=false;
  const sessions=structuredClone(original.sessions.slice(1,3));
  const bookDocument={...structuredClone(original),id:'studio-example',title:'The Example Book',author:'Example Author',description:'A fictional book for testing the publisher workflow.',preface:undefined,sessions,session:sessions[0],principles:sessions.map(s=>s.title),branding:{accent:'#643e54',siteTitle:'The Example Book',tagline:'A reader’s companion'}};
@@ -23,7 +24,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
   if(data.action==='create'){selected={book:{id:'11111111-1111-4111-8111-111111111111',slug:data.book.slug,title:data.book.title,author:data.book.author,year:data.book.year,draft:null,draft_version:0,published_revision_id:null},source:{filename:data.book.filename,bytes:data.book.bytes,pageCount:null},job:{stage:'uploaded',cursor:0,outline:null,outline_reviewed:false},revisions:[]};return json(route,{id:selected.book.id,upload:{url:'https://private-upload.example/source.pdf',origin:'https://private-upload.example',publishableKey:'public-test-key'}});}
   if(data.action==='run'){
    if(!selected.source.pageCount){assert.ok(uploaded);selected.source.pageCount=12;selected.job.stage='outline';return json(route,{stage:'outline',message:'PDF pages extracted.'});}
-   if(!selected.job.outline){selected.job.outline={sections:[{id:'faith',title:'Faith',startPage:1,endPage:5,summary:'First section'},{id:'autosuggestion',title:'Autosuggestion',startPage:6,endPage:12,summary:'Second section'}]};selected.job.stage='sessions';return json(route,{stage:'sessions',message:'Review the outline.'});}
+   if(!selected.job.outline){await outlineRequest.promise;selected.job.outline={sections:[{id:'faith',title:'Faith',startPage:1,endPage:5,summary:'First section'},{id:'autosuggestion',title:'Autosuggestion',startPage:6,endPage:12,summary:'Second section'}]};selected.job.stage='sessions';return json(route,{stage:'sessions',message:'Review the outline.'});}
    assert.equal(selected.job.outline_reviewed,true);selected.job.cursor++;selected.book.draft={...structuredClone(bookDocument),sessions:sessions.slice(0,selected.job.cursor),session:sessions[0]};selected.book.draft_version++;selected.job.stage=selected.job.cursor===2?'ready':'sessions';return json(route,{stage:selected.job.stage});
   }
   if(data.action==='outline'){selected.job.outline=data.outline;selected.job.outline_reviewed=true;return json(route,{saved:true});}
@@ -41,7 +42,24 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  await page.getByLabel('Text-searchable PDF').setInputFiles({name:'example.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-test-only')});
  await page.getByLabel('I have permission').check();await page.getByRole('button',{name:'Create private draft'}).click();
  await page.getByRole('button',{name:'Extract PDF',exact:true}).click();await page.getByRole('button',{name:'Generate outline',exact:true}).click();
- await page.getByLabel('Chapter outline JSON').waitFor();await page.getByRole('button',{name:'Save reviewed outline'}).click();await page.getByRole('button',{name:'Build remaining sessions'}).click();await page.getByText('All sessions built.',{exact:false}).waitFor();
+ await page.getByRole('progressbar',{name:/Generating chapter outline/}).waitFor();
+ outlineRequest.resolve();
+ await page.getByRole('heading',{name:'1. Faith'}).waitFor();
+ assert.equal(await page.getByRole('progressbar').count(),0);
+ assert.equal(await page.getByRole('button',{name:'Build remaining sessions'}).count(),0);
+ await page.getByText('Edit section 1',{exact:true}).click();
+ await page.getByRole('textbox',{name:'Summary'}).fill('Practice with <examples>');
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Download Markdown'}).click();
+ const md=fs.readFileSync(await (await download).path(),'utf8');
+ assert.ok(md.includes('## 1. Faith') && md.includes('**PDF pages 6–12**') && md.includes('Practice with \\<examples\\>'));
+ await page.getByRole('button',{name:'Approve outline'}).click();
+ await page.getByRole('button',{name:'Build next session'}).click();
+ await page.getByText('Build step saved.',{exact:true}).waitFor();
+ assert.equal(selected.job.cursor,1);
+ assert.equal(selected.job.outline.sections[0].summary,'Practice with <examples>');
+ await page.getByRole('button',{name:'Build remaining sessions'}).click();
+ await page.getByText('All sessions built.',{exact:false}).waitFor();
  await page.getByLabel('Session title',{exact:true}).fill('Confidence through practice');await page.getByRole('button',{name:'Save draft',exact:true}).click();
  await page.getByText('Draft saved.',{exact:false}).waitFor();assert.equal(selected.book.draft.sessions[0].title,'Confidence through practice');
  await page.getByRole('button',{name:'Publish edition',exact:true}).click();await page.getByText('Confirm source rights',{exact:false}).waitFor();assert.equal(published,false);
