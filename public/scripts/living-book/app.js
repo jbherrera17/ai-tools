@@ -168,7 +168,7 @@ function startBook(book) {
           document.getElementById('lb-guided-session').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
           break;
         }
-        case 'voice': voice.open(); break;
+        case 'voice': if (previewId) { announce('Voice is available only in a published edition.'); break; } voice.open(); break;
         case 'sources': document.getElementById('lb-source-dialog').showModal(); break;
         case 'reset': document.getElementById('lb-reset-dialog').showModal(); break;
         case 'confirm-reset':
