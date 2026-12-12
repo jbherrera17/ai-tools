@@ -13,7 +13,8 @@ let csrf = "",
   paused = false,
   outlineDirty = false,
   draftDirty = false,
-  sessionDirty = false;
+  sessionDirty = false,
+  signingIn = false;
 const status = (message) => ($("studio-status").textContent = message);
 async function api(action, body = {}) {
   const response = await fetch(
@@ -59,7 +60,7 @@ async function list() {
 }
 function setBusy(value) {
   document.querySelectorAll("button,input,textarea,select").forEach((b) => {
-    if (b.id !== "studio-pause") b.disabled = value;
+    if (b.id !== "studio-pause" && !b.closest("#studio-signin-form")) b.disabled = value;
   });
   $("studio-editor").setAttribute("aria-busy", String(value));
 }
@@ -375,8 +376,9 @@ $("studio-signout").onclick = () =>
     $("studio-auth").hidden = false;
     status("Signed out.");
   });
+$("studio-signin-form").addEventListener("submit", () => { signingIn = true; });
 window.addEventListener("beforeunload", (event) => {
-  if (draftDirty || outlineDirty || busy) {
+  if (!signingIn && (draftDirty || outlineDirty || busy)) {
     event.preventDefault();
     event.returnValue = "";
   }
