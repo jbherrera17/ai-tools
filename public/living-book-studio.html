@@ -10,13 +10,13 @@
       <p>Confirm permission to process the source, then select <b>Create private draft</b> to upload it. If interrupted, <b>Resume upload</b> with the same file. The PDF stays private.</p>
     </details>
     <details><summary>2. Extract pages and approve the outline</summary>
-      <p><b>Extract PDF</b> makes the text searchable for quotation checks. <b>Generate outline</b> sends text samples to Gemini to propose sessions. Wait for the progress bar to clear.</p>
+      <p><b>Extract PDF</b> makes the text searchable for quotation checks. <b>Generate outline</b> sends text samples to your selected provider to propose sessions. Wait for the progress bar to clear.</p>
       <p><b>Open private source PDF</b> creates a temporary link above the workspace. Compare each entry with the PDF viewer’s page numbers. <b>Edit section</b> changes the topic title, first and last pages, and summary that guide generation. Use nonoverlapping ranges of up to 40 pages each. Exclude material such as the index.</p>
       <p><b>Download Markdown</b> gives you a readable review copy. The optional advanced editor lets you add or reorder sections. Existing session IDs keep their saved content. Removing an entry does not delete an existing session.</p>
       <p><b>Approve outline</b> saves the whole plan and unlocks generation. Review changes before approving again.</p>
     </details>
     <details><summary>3. Build one session or the whole book</summary>
-      <p>Choose <b>Build next session</b> to check one example first, or <b>Build remaining sessions</b> to process the entire approved list in order. Gemini uses each section’s pages to draft questions and teaching notes. Keep this tab open.</p>
+      <p>Choose <b>Build next session</b> to check one example first, or <b>Build remaining sessions</b> to process the entire approved list in order. Your selected provider uses each section’s pages to draft questions and teaching notes. Keep this tab open.</p>
       <p><b>Pause after current session</b> stops the batch after the current request finishes. Each completed session saves automatically. Studio retries a quotation mismatch up to twice using passages from the selected PDF pages. If verification still fails, check the highlighted section’s page range, then choose <b>Retry this session</b> or <b>Retry and build remaining sessions</b>. After an interruption, reopen the book and build the remaining sessions to continue.</p>
     </details>
     <details><summary>4. Shape the landing page and lessons</summary>
@@ -44,4 +44,37 @@
   </div>
   <button type="button" id="studio-pause" hidden>Pause after current session</button>
 </aside>
-<p id="studio-status" role="status" aria-live="polite">Sign in to open your private workspace.</p><section id="studio-auth"><h2>Sign in to your workspace</h2><p>Studio is currently reserved for the configured owner Google account. Readers do not need an account.</p><form id="studio-signin-form" method="post" action="/api/digest-auth"><input type="hidden" name="returnTo" value="/living-book/studio"><button id="studio-login" type="submit" class="btn btn-primary">Continue with Google</button></form><p class="text-caption">If Google sign-in does not open in an embedded browser, open this Studio page in Chrome or Safari and sign in there.</p></section><div id="studio-workspace" hidden><button id="studio-signout" class="btn btn-secondary">Sign out</button><div class="studio-grid"><aside><h2>Your books</h2><div id="studio-books"></div><details><summary>Add a book</summary><form id="studio-create"><label class="studio-check"><input name="prototype" id="studio-prototype" type="checkbox">Import the current Think and Grow Rich edition</label><p id="studio-prototype-note" hidden>This keeps the supplied preface and all 13 sessions. Upload the same cited 1937-text PDF reproduction so the page references can be verified.</p><label>Book title<input name="title" required maxlength="180"></label><label>Author<input name="author" required maxlength="180"></label><label>Edition / year<input name="year" required maxlength="30"></label><label>Library address<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" minlength="3" maxlength="80" placeholder="my-book"></label><label>Text-searchable PDF<input name="pdf" type="file" accept="application/pdf,.pdf" required></label><p>Up to 20 MB and 600 pages. Scanned PDFs need OCR first. The source PDF stays private.</p><label class="studio-check"><input name="rights" type="checkbox" required>I have permission to upload and process this book.</label><button class="btn btn-primary">Create private draft</button></form></details></aside><section id="studio-editor"><h2>Start with your source.</h2><p>Select a book or add a PDF to begin.</p><ol><li>Extract the PDF pages.</li><li>Generate and review the chapter outline.</li><li>Build sessions with page-checked quotations.</li><li>Edit, preview, and publish a reviewed edition.</li></ol><p>AI generation sends extracted source text to Google Gemini using your server’s key. Drafts need editorial review. Nothing is published automatically.</p></section></div></div></main></body></html>
+<p id="studio-status" role="status" aria-live="polite">Sign in to open your private workspace.</p><section id="studio-auth"><h2>Sign in to your workspace</h2><p>Studio is currently reserved for the configured owner Google account. Readers do not need an account.</p><form id="studio-signin-form" method="post" action="/api/digest-auth"><input type="hidden" name="returnTo" value="/living-book/studio"><button id="studio-login" type="submit" class="btn btn-primary">Continue with Google</button></form><p class="text-caption">If Google sign-in does not open in an embedded browser, open this Studio page in Chrome or Safari and sign in there.</p></section><div id="studio-workspace" hidden><button id="studio-ai" class="btn btn-primary" aria-haspopup="dialog">AI settings</button>
+<dialog id="ai-panel" aria-labelledby="ai-heading">
+<header><h2 id="ai-heading">AI settings</h2><button type="button" class="btn btn-secondary" id="ai-close">Close</button></header>
+<div class="ai-body">
+<p role="status" id="ai-notice"></p>
+<div id="ai-content" hidden>
+<p>Managed AI uses Living Book’s account. Connect your own key to pay a provider directly. Your settings apply immediately to new requests, including published books.</p>
+<details><summary>Provider keys · workspace</summary>
+<p>Keys are encrypted in Supabase Vault. Saving a replacement affects every book using that provider. Disconnecting removes the stored key here. Revoke it at the provider to disable it elsewhere.</p>
+<label>Provider<select id="ai-provider"><option value="google">Google Gemini</option><option value="openai">OpenAI</option><option value="anthropic">Anthropic Claude</option></select></label>
+<p id="ai-connected"></p>
+<label>API key<input type="password" autocomplete="off" spellcheck="false" id="ai-key" maxlength="512"></label>
+<button id="ai-test" class="btn btn-secondary">Test connection</button>
+<button id="ai-connect" class="btn btn-primary">Connect key</button>
+<button id="ai-remove" class="btn btn-secondary">Disconnect</button>
+</details>
+<label>Settings for<select id="ai-scope"></select></label>
+<p>Workspace defaults apply to every book unless you choose a book above and override them. The built-in demo uses workspace defaults.</p>
+<form id="ai-form">
+<div id="ai-routes"></div>
+<p>Choose a fallback only if you want to send the same text to another model when the first request fails. Managed AI may retry within Gemini. Live voice requires the voice pilot and a compatible Google Live key.</p>
+<div class="ai-grid">
+<label>Monthly estimate limit (USD)<input type="number" id="ai-budget" min="0.01" max="100000" step="0.01" placeholder="No additional limit"></label>
+<label id="ai-rate-label">Reader requests per minute<input id="ai-rate" type="number" min="1" max="100" placeholder="20"></label>
+</div>
+<p>Both workspace and book limits apply. Studio reserves an estimate before each call, including retries. Usage is estimated from token counts when available. Unreported calls retain the reservation. Voice reserves $0.25 per authorized minute. Set provider billing limits separately.</p>
+<button class="btn btn-primary">Save AI settings</button>
+</form>
+<h3>Usage this month · UTC</h3>
+<p id="ai-total"></p>
+<div id="ai-usage"></div>
+<button class="btn btn-secondary" id="ai-refresh">Refresh usage</button>
+</div></div></dialog>
+<button id="studio-signout" class="btn btn-secondary">Sign out</button><div class="studio-grid"><aside><h2>Your books</h2><div id="studio-books"></div><details><summary>Add a book</summary><form id="studio-create"><label class="studio-check"><input name="prototype" id="studio-prototype" type="checkbox">Import the current Think and Grow Rich edition</label><p id="studio-prototype-note" hidden>This keeps the supplied preface and all 13 sessions. Upload the same cited 1937-text PDF reproduction so the page references can be verified.</p><label>Book title<input name="title" required maxlength="180"></label><label>Author<input name="author" required maxlength="180"></label><label>Edition / year<input name="year" required maxlength="30"></label><label>Library address<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" minlength="3" maxlength="80" placeholder="my-book"></label><label>Text-searchable PDF<input name="pdf" type="file" accept="application/pdf,.pdf" required></label><p>Up to 20 MB and 600 pages. Scanned PDFs need OCR first. The source PDF stays private.</p><label class="studio-check"><input name="rights" type="checkbox" required>I have permission to upload and process this book.</label><button class="btn btn-primary">Create private draft</button></form></details></aside><section id="studio-editor"><h2>Start with your source.</h2><p>Select a book or add a PDF to begin.</p><ol><li>Extract the PDF pages.</li><li>Generate and review the chapter outline.</li><li>Build sessions with page-checked quotations.</li><li>Edit, preview, and publish a reviewed edition.</li></ol><p>AI generation sends extracted source text to your selected AI provider. Drafts need editorial review. Nothing is published automatically.</p></section></div></div></main></body></html>
