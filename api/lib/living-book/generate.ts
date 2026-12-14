@@ -67,9 +67,17 @@ export async function jsonCall(prompt: string, signal?: AbortSignal, instruction
       generationConfig: {
         responseMimeType: "application/json",
         maxOutputTokens: instructions ? 4096 : 6500,
-        ...(instructions && /^gemini-3/.test(model)
-          ? {thinkingConfig: {thinkingLevel: "minimal"}}
-          : instructions && /^gemini-2\.5-flash/.test(model) ? {thinkingConfig:{thinkingBudget:0}} : {}),
+        ...(instructions ? {
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              answer: {type:"STRING"},
+              application: {type:"STRING"},
+              sources: {type:"ARRAY", items:{type:"INTEGER"}, maxItems:3}
+            },
+            required:["answer","application","sources"]
+          }
+        } : {}),
         temperature: 0.2,
       },
     }),
