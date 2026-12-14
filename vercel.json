@@ -5,6 +5,7 @@
     { "path": "/api/daily-digest?action=health", "schedule": "0 19 * * *" }
   ],
   "functions": {
+    "api/living-book-conversation.ts": { "maxDuration": 60 },
     "api/living-book-studio.ts": { "maxDuration": 180 },
     "api/daily-digest.ts": {
       "maxDuration": 180

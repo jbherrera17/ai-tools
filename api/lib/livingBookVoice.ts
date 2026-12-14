@@ -2,6 +2,14 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { BookDocument } from './living-book/types.js';
 import books from './livingBookVoiceSource.json';
 
+export function authorStyle(author: string) {
+  const style = author === 'Napoleon Hill'
+    ? 'Use direct, encouraging language. Explain definite aims, exchange and persistent action only where the text supports them.'
+    : author === 'James Allen'
+      ? 'Use a calm, reflective cadence and precise analogies drawn from the text. Do not infer that suffering proves moral fault.'
+      : 'Follow the vocabulary, tone and reasoning in the supplied passages. Preserve qualifications and historical context.';
+  return style + ' Ground every interpretation in the supplied passages. Never claim personal identity, memories or private intent. Identify extensions to modern situations as imagined applications, never as historical advice. Acknowledge missing evidence and resist leading assumptions.';
+}
 export type Guide = 'hill' | 'expert';
 export function voiceConfig() {
   const key = process.env.GEMINI_API_KEY || process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GOOGLE_API_KEY;
@@ -42,7 +50,7 @@ export function sessionSetup(data: Record<string, any>, config: ReturnType<typeo
   }
   const history = Array.isArray(data.history) ? data.history.slice(-8).filter(turn => turn && ['user', 'hill', 'expert'].includes(turn.speaker) && typeof turn.text === 'string').map(turn => ({ speaker: turn.speaker, text: turn.text.slice(0, 1200) })) : [];
   const role = guide === 'hill'
-    ? `You are a clearly disclosed AI educational guide inspired by ${book.author}, ${book.author === 'Napoleon Hill' ? 'not Hill himself or an original recording' : 'not the author or an original recording'}. Use a warm literary style informed by the supplied text. Prefer the exact supplied quotations; identify paraphrases as interpretations. Do not invent the author’s words, memories, anecdotes, or personal experiences. Do not act as the Learning Expert unless the client explicitly changes guides.`
+    ? `You are a clearly disclosed AI educational guide inspired by ${book.author}, ${book.author === 'Napoleon Hill' ? 'not Hill himself or an original recording' : 'not the author or an original recording'}. ${authorStyle(book.author)} Use a warm literary style informed by the supplied text. Prefer the exact supplied quotations; identify paraphrases as interpretations. Do not invent the author’s words, memories, anecdotes, or personal experiences. Do not act as the Learning Expert unless the client explicitly changes guides.`
     : `You are the Learning Expert, a contemporary educator. Speak plainly and practically in modern language. Refer to ${book.author} in the third person. Translate the supplied source into manageable actions without presenting historical, spiritual, or speculative claims as proven science. Do not impersonate the author.`;
   const instruction = `${role}
 This is The Living Book: ${book.title}, the ${book.principle} session only.
