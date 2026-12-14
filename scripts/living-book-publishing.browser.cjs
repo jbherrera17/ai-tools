@@ -22,6 +22,11 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
   if(req.method()==='GET')return json(route,new URL(req.url()).searchParams.has('id')?{...selected,csrf}:{books:selected?[selected.book]:[],csrf,generationAvailable:true});
   assert.equal(req.headers()['x-living-book-csrf'],csrf);
   const data=req.postDataJSON();
+  if(data.action==='ai'){
+    assert.equal(data.scope,'studio-example');
+    if(data.operation==='save')assert.deepEqual(data.config,{author:'openai/gpt-4.1',budget:15});
+    return json(route,{providers:['openai'],models:['managed','openai/gpt-4.1'],settings:data.config,usage:[]});
+  }
   if(data.action==='create'){selected={book:{id:'11111111-1111-4111-8111-111111111111',slug:data.book.slug,title:data.book.title,author:data.book.author,year:data.book.year,draft:null,draft_version:0,published_revision_id:null},source:{filename:data.book.filename,bytes:data.book.bytes,pageCount:null},job:{stage:'uploaded',cursor:0,outline:null,outline_reviewed:false},revisions:[]};return json(route,{id:selected.book.id,upload:{url:'https://private-upload.example/source.pdf',origin:'https://private-upload.example',publishableKey:'public-test-key'}});}
   if(data.action==='run'){
    if(!selected.source.pageCount){assert.ok(uploaded);selected.source.pageCount=12;selected.job.stage='outline';return json(route,{stage:'outline',message:'PDF pages extracted.'});}
@@ -52,6 +57,13 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  await page.getByLabel('Book title',{exact:true}).fill('The Example Book');await page.getByLabel('Author',{exact:true}).fill('Example Author');await page.getByLabel('Edition / year').fill('2026');await page.getByLabel('Library address').fill('studio-example');
  await page.getByLabel('Text-searchable PDF').setInputFiles({name:'example.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-test-only')});
  await page.getByLabel('I have permission').check();await page.getByRole('button',{name:'Create private draft'}).click();
+ await page.getByRole('button',{name:'Extract PDF',exact:true}).waitFor();
+ await page.getByRole('button',{name:'AI settings'}).click();
+ await page.locator('#ai-routes select[name=author]').selectOption('openai/gpt-4.1');
+ await page.locator('#ai-budget').fill('15');
+ await page.getByRole('button',{name:'Save AI settings'}).click();
+ await page.getByText('AI settings saved.').waitFor();
+ await page.locator('#ai-close').click();
  await page.getByRole('button',{name:'Extract PDF',exact:true}).click();await page.getByRole('button',{name:'Generate outline',exact:true}).click();
  await page.getByRole('progressbar',{name:/Generating chapter outline/}).waitFor();
  const banner=page.locator('#studio-activity');

@@ -1,3 +1,4 @@
+import { context, router, studioAI } from "./lib/living-book/providers.js";
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -140,6 +141,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       throw new Error("The edited document is too large.");
     if (!input || typeof input.action !== "string")
       throw new Error("Choose a Studio action.");
+    if (input.action === "ai") {
+      try {return res.json(await studioAI(owner,input));}
+      catch (error) {
+        const message = error instanceof Error && !(error instanceof z.ZodError) &&
+          /^(Change all routes|Could not list models|Could not read the provider|Connect the selected provider|AI settings are unavailable)/.test(error.message)
+          ? error.message : "Check the provider, key and AI settings.";
+        return res.status(400).json({error:message});
+      }
+    }
     if (input.action === "create") {
       const data = uploadInput.parse(input.book);
       if (data.seed && data.seed.id !== data.slug)
@@ -398,7 +408,7 @@ async function run(book: StudioBook, res: VercelResponse, expectedSection?: stri
     }
     if (!job.outline) {
       const outline = assertOutline(
-        await generateOutline(source.pages, book.title),
+        await generateOutline(source.pages, book.title, router(await context(book.owner_id,book.slug),"outline")),
         source.pages.length,
       );
       await releaseJob(job, lease, {
@@ -438,6 +448,7 @@ async function run(book: StudioBook, res: VercelResponse, expectedSection?: stri
     const generated = await generateSection(
       sectionPages, section, book.author,
       job.stage === "failed" && !!job.error?.startsWith("A generated quotation did not match"),
+      router(await context(book.owner_id,book.slug),"session"),
     );
     const session = buildSession(
       generated,

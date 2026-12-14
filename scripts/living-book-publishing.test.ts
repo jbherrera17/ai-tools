@@ -338,6 +338,11 @@ test("owner API completes ingestion and publication while rejecting missing CSRF
       return new Response(new Uint8Array(pdf), {
         headers: { "Content-Type": "application/pdf" },
       });
+    if (path === "/rest/v1/rpc/living_ai_control") {
+      const data=JSON.parse(init.body);
+      assert.equal(data.p_owner,ownerId);
+      return Response.json(data.p_action==="reserve"?{id:crypto.randomUUID()}: {});
+    }
     if (path === "/rest/v1/rpc/living_book_publish") {
       const data = JSON.parse(init.body),
         b = tables.living_book_books.find((b) => b.id === data.p_book);

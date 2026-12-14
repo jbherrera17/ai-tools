@@ -15,7 +15,7 @@ export function createConversation(book, root) {
         <label class="chat-share" hidden><input type="checkbox"> Include my current response in this conversation</label>
         <textarea maxlength="1200" rows="2" required placeholder="Ask a question…" aria-label="Your question"></textarea>
         <p role="status"></p>
-        <div class="chat-send"><small>Questions and recent turns go to Google Gemini.</small><button class="btn btn-primary">Send</button></div>
+        <div class="chat-send"><small>Questions and recent turns go to the publisher’s AI provider.</small><button class="btn btn-primary">Send</button></div>
       </form>
     </aside>`;
   document.body.append(host);

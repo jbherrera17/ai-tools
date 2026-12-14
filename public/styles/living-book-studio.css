@@ -75,3 +75,15 @@
 .build-tracker b { font-size:.9rem; color:#315a48 }
 .studio-failure { margin:12px 0; padding:14px; background:#fff3db; border-left:4px solid #ad610f; color:#673709; overflow-wrap:anywhere }
 .studio-book small { margin-top:6px; line-height:1.5 }
+
+#ai-panel {width:min(740px,95vw);max-height:90dvh;overflow:auto;margin:auto;border:0;border-radius:16px;padding:0;background:var(--color-book-paper,#fff);color:var(--color-book-ink,#294f42)}
+#ai-panel::backdrop {background:#132e2599}
+#ai-panel header {display:flex;justify-content:space-between;align-items:center;padding:12px 5%;position:sticky;top:0;background:inherit;z-index:2;border-bottom:1px solid #cbd5cd}
+#ai-panel h2 {font:30px Georgia,serif;margin:0}
+.ai-body {padding:0 5% 22px;line-height:1.55;overflow-wrap:anywhere}
+#ai-notice:not(:empty) {position:sticky;top:80px;background:#eaf0e9;padding:10px;border-radius:6px;z-index:1}
+#ai-routes,.ai-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));column-gap:18px}
+#ai-panel label {min-width:0;margin:10px 0}
+#ai-panel p {font-size:14px;margin:10px 0}
+#ai-panel h3 {margin-top:24px;font:24px Georgia,serif}
+#ai-usage p {border-bottom:1px solid #cbd5cd;padding-bottom:8px}

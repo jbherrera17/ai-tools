@@ -52,13 +52,19 @@ async function list() {
     data.books
       .map(
         (b) =>
-          `<button class="studio-book" data-book="${e(b.id)}" aria-current="${selected?.book.id === b.id}">${e(b.title)}<small>${publicationLabel(b, b.job)}</small></button>`,
+          `<button class="studio-book" data-book="${e(b.id)}" data-slug="${e(b.slug)}" aria-current="${selected?.book.id === b.id}">${e(b.title)}<small>${publicationLabel(b, b.job)}</small></button>`,
       )
       .join("") || "<p>No books yet.</p>";
   document
     .querySelectorAll("[data-book]")
     .forEach((b) => (b.onclick = () => guard(() => open(b.dataset.book))));
 }
+$("studio-ai").onclick = async () => {
+  try {
+    const {openSettings}=await import("./ai-settings.js");
+    openSettings(api,$,selected?.book.slug);
+  } catch {status("AI settings could not load. Refresh Studio and retry.");}
+};
 $("studio-help").onclick = () => $("build-guide").showModal();
 $("studio-pause").onclick = () => {
   if (!busy || paused) return;
@@ -260,7 +266,7 @@ function render() {
   const draft = book.draft,
     sections = draft?.sessions || [];
   $("studio-editor").innerHTML =
-    `<p class="text-eyebrow">${publicationLabel(book,job)} · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}</p><p>${book.published_revision_id ? "Readers can see the published edition. Draft changes are private." : "Only you can see this draft. It is not in the public library."}</p>${progressView(book,job)}<div class="studio-actions">${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
+    `<p class="text-eyebrow">${publicationLabel(book,job)} · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}</p><p>${book.published_revision_id ? "Readers can see the published edition. Draft changes are private." : "Only you can see this draft. It is not in the public library."}</p>${progressView(book,job)}<div class="studio-actions">${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to your selected AI provider. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
       <h2>Book landing page</h2>
       <label>Book summary<textarea id="book-summary" maxlength="1500" placeholder="${e(bookSummary(draft))}">${e(draft.bookSummary)}</textarea></label>
       <p>Leave blank to use the suggested summary. Review it before publishing.</p>
