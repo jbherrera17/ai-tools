@@ -22,3 +22,11 @@
 .studio .cover-edit input { max-width:100% }
 .studio .cover-edit label { min-width:0; flex:1 1 220px }
 .studio .cover-edit img { width:105px; max-height:165px; object-fit:contain }
+
+.build-tracker { margin: 18px 0; padding: 18px; border:1px solid #cbd5cd; border-radius:10px }
+.build-tracker progress { width:100%; display:block; accent-color:#294f42; margin:8px 0 }
+.build-tracker ol { padding:0; margin:0; max-height:18rem; overflow:auto }
+.build-tracker li { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 16px; border-top:1px solid #cbd5cd; padding:9px 0; overflow-wrap:anywhere }
+.build-tracker b { font-size:.9rem; color:#315a48 }
+.studio-failure { margin:12px 0; padding:14px; background:#fff3db; border-left:4px solid #ad610f; color:#673709; overflow-wrap:anywhere }
+.studio-book small { margin-top:6px; line-height:1.5 }

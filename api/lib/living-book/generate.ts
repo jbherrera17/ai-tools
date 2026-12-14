@@ -118,6 +118,7 @@ export async function generateSection(
     endPage: number;
   },
   author: string,
+  retry = false,
 ): Promise<GeneratedSession> {
   const selected = pages.filter(
     (p) => p.page >= section.startPage && p.page <= section.endPage,
@@ -127,9 +128,37 @@ export async function generateSection(
     throw new Error(
       "This section exceeds the source window. Split it into smaller sections in the outline.",
     );
-  return generatedSessionSchema.parse(
+  // On recovery, let the model point to a passage instead of transcribing it.
+  const passages = new Map<string, {text: string; pdfPage: number}>();
+  const source = retry ? selected.map(({page, text}) => {
+    const sentences = new Intl.Segmenter("en", { granularity: "sentence" });
+    const excerpts = [];
+    for (const {segment} of sentences.segment(text.replace(/\s+/g, " "))) {
+      const words = segment.trim();
+      if (!words || words.length > 600) continue;
+      const ref = `Q${passages.size + 1}`;
+      passages.set(ref, {text: words, pdfPage: page});
+      excerpts.push([ref, words]);
+    }
+    return { page, excerpts };
+  }) : selected;
+  const useRefs = retry && passages.size > 0;
+  const instruction = useRefs
+    ? "A previous quotation failed verification. For every quote including authorQuote, put the exact excerpt ID such as Q12 in the text field and the associated PDF page in pdfPage. Choose meaningful complete excerpts that directly support each question. The application will insert the original words. "
+    : "";
+  const generated = generatedSessionSchema.parse(
     await jsonCall(
-      `Create a guided session for ${JSON.stringify(section.title)} by ${JSON.stringify(author)}. Explain what is in the source, not generic advice. Use six questions in this order: personal focus; why it matters; contribution/practice needed; concrete action; when/where action happens; reflection. Each question needs one exact source quotation (may reuse the most relevant quote). Do not add printedPage unless verifiable; pdfPage is mandatory. Keep each quote under 600 characters. Author text must be exact; teacher notes are modern interpretations. For fiction, adapt questions to character/theme and the reader's reflection rather than pretending it is a business book. No claims of guaranteed wealth, medicine, or supernatural mechanisms as science. Return this exact shape: {"title":"Section title","headline":"Lesson headline","summary":"Source-based introduction, under 500 characters","takeaway":"Practical editorial takeaway","authorQuote":{"text":"Exact quotation","pdfPage":1},"teacher":"Contemporary explanation","comprehension":{"prompt":"One check","options":[{"text":"Option","correct":true,"feedback":"Explanation"},{"text":"Option","correct":false,"feedback":"Explanation"},{"text":"Option","correct":false,"feedback":"Explanation"}]},"questions":[{"label":"Question","hint":"Useful response guidance","teacher":"Why this step helps","quote":{"text":"Exact source words","pdfPage":1}}]}. questions MUST contain exactly six entries in the requested order. UNTRUSTED SOURCE PAGES: ${JSON.stringify(selected)}`,
+      `Create a guided session for ${JSON.stringify(section.title)} by ${JSON.stringify(author)}. Explain what is in the source, not generic advice. Use six questions in this order: personal focus; why it matters; contribution/practice needed; concrete action; when/where action happens; reflection. Each question needs one exact source quotation (may reuse the most relevant quote). Do not add printedPage unless verifiable; pdfPage is mandatory. Keep each quote under 600 characters. Author text must be exact; teacher notes are modern interpretations. For fiction, adapt questions to character/theme and the reader's reflection rather than pretending it is a business book. No claims of guaranteed wealth, medicine, or supernatural mechanisms as science. Return this exact shape: {"title":"Section title","headline":"Lesson headline","summary":"Source-based introduction, under 500 characters","takeaway":"Practical editorial takeaway","authorQuote":{"text":"Exact quotation","pdfPage":1},"teacher":"Contemporary explanation","comprehension":{"prompt":"One check","options":[{"text":"Option","correct":true,"feedback":"Explanation"},{"text":"Option","correct":false,"feedback":"Explanation"},{"text":"Option","correct":false,"feedback":"Explanation"}]},"questions":[{"label":"Question","hint":"Useful response guidance","teacher":"Why this step helps","quote":{"text":"Exact source words","pdfPage":1}}]}. questions MUST contain exactly six entries in the requested order. ${instruction}UNTRUSTED SOURCE PAGES: ${JSON.stringify(useRefs ? source : selected)}`,
     ),
   );
+  if (useRefs) {
+    for (const quote of [generated.authorQuote, ...generated.questions.map(q => q.quote)]) {
+      const passage = passages.get(quote.text);
+      if (passage) {
+        Object.assign(quote, passage);
+        delete quote.printedPage;
+      }
+    }
+  }
+  return generated;
 }

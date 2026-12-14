@@ -39,7 +39,7 @@ async function api(action, body = {}) {
   }
   if (!response.ok) {
     if(response.status===401 && new URLSearchParams(location.search).get('error')==='signin')throw new Error('Google sign-in did not complete with an authorized owner account. Try again with the Google account configured for Studio.');
-    throw new Error(data.error || "Studio is unavailable.");
+    throw Object.assign(new Error(data.error || "Studio is unavailable."), { code: data.code });
   }
   if (data.csrf) csrf = data.csrf;
   return data;
@@ -52,7 +52,7 @@ async function list() {
     data.books
       .map(
         (b) =>
-          `<button class="studio-book" data-book="${e(b.id)}" aria-current="${selected?.book.id === b.id}">${e(b.title)}<small>${b.published_revision_id ? "Published edition + private draft" : "Private draft"}</small></button>`,
+          `<button class="studio-book" data-book="${e(b.id)}" aria-current="${selected?.book.id === b.id}">${e(b.title)}<small>${publicationLabel(b, b.job)}</small></button>`,
       )
       .join("") || "<p>No books yet.</p>";
   document
@@ -94,7 +94,7 @@ async function open(id) {
   render();
   await list();
   status(
-    "Private draft opened. Public readers see only the last published edition.",
+    publicationLabel(selected.book, selected.job),
   );
 }
 async function refresh() {
@@ -142,8 +142,8 @@ function outlineView(job, source, draft) {
     </details>
     <div id="studio-build-options" ${!approved || complete ? "hidden" : ""}>
       <p>Build one session to review it first, or build all remaining sessions in order. Keep this tab open. Each session saves automatically.</p>
-      <button id="studio-run" class="btn btn-secondary">Build next session</button>
-      <button id="studio-build-all" class="btn btn-primary">Build remaining sessions</button>
+      <button id="studio-run" class="btn btn-secondary">${job.stage === "failed" ? "Retry this session" : "Build next session"}</button>
+      <button id="studio-build-all" class="btn btn-primary">${job.stage === "failed" ? "Retry and build remaining sessions" : "Build remaining sessions"}</button>
       <button id="studio-pause" class="btn btn-secondary">Pause after current session</button>
     </div>`;
 }
@@ -175,6 +175,57 @@ function activity(message) {
   progress.setAttribute("aria-label", message);
   panel.append(progress);
 }
+function publicationLabel(book, job) {
+  const visibility = book.published_revision_id ? "Published · " : "Private · ";
+  if (job?.stage === "failed") return visibility + "Draft needs attention";
+  if (job?.stage === "ready") return visibility + "Draft ready for review";
+  return visibility + "Draft incomplete";
+}
+function progressView(book, job) {
+  const rows = job.outline?.sections || [];
+  const saved = new Set(book.draft?.sessions.map(s => s.id));
+  const count = rows.filter(row => saved.has(row.id)).length;
+  const failed = job.stage === "failed";
+  const current = rows[job.cursor];
+  const error = failed ? `<div class="studio-failure" role="alert">
+    <strong>${current ? `Session ${job.cursor+1} · ${e(current.title)}` : "Build stopped"}</strong>
+    <p>${e(job.error)}</p>
+    ${current ? `<p>Saved sessions are safe. Check PDF pages ${current.startPage}–${current.endPage}, then retry this session or resume the batch.</p>` : ""}
+    </div>` : "";
+  if (!rows.length) return error;
+  return `<section class="build-tracker" aria-label="Session progress">
+    <strong>${count} of ${rows.length} sessions saved</strong>
+    <progress value="${count}" max="${rows.length}" aria-label="Sessions saved"></progress>
+    ${error}
+    <ol>${rows.map((row, i) => {
+      const label = saved.has(row.id) ? "Saved" : !job.outline_reviewed ? "Awaiting approval"
+        : i !== job.cursor ? "Pending" : failed ? "Needs attention" : "Up next";
+      return `<li><span>${i+1}. ${e(row.title)}</span><b id="session-status-${i}">${label}</b></li>`;
+    }).join("")}</ol>
+  </section>`;
+}
+async function buildStep() {
+  const {book, job} = selected;
+  const section = job.outline?.sections[job.cursor];
+  const retries = 2;
+  for (let attempt = 0; ; attempt++) {
+    if (section) {
+      const label = attempt ? `Checking quotations again · retry ${attempt} of ${retries}` : "Building";
+      $("session-status-" + job.cursor).textContent = label;
+      activity(attempt ? `${label} · ${section.title}` : sessionMessage(job));
+    }
+    try {
+      return await api("run", {id: book.id, expectedSection: section?.id});
+    } catch (error) {
+      const mismatch = error.code === "quotation_mismatch" && section;
+      if (mismatch && attempt < retries && !paused) continue;
+      await refresh().catch(() => {});
+      if (mismatch && paused) throw new Error("Paused after a quotation mismatch. Retry when ready.");
+      if (mismatch) throw new Error(`${section.title} still needs review after two retries. Saved sessions are safe.`);
+      throw error;
+    }
+  }
+}
 function sessionMessage(job) {
   const rows = job.outline.sections;
   return `Building session ${job.cursor+1} of ${rows.length} · ${rows[job.cursor].title}…`;
@@ -205,7 +256,7 @@ function render() {
   const draft = book.draft,
     sections = draft?.sessions || [];
   $("studio-editor").innerHTML =
-    `<p class="text-eyebrow">PRIVATE DRAFT · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}<br>Build: ${e(job.stage)} · ${job.cursor} / ${job.outline?.sections.length || 0} sessions processed${job.error ? "<br>" + e(job.error) : ""}</p><div class="studio-actions"><span id="studio-activity" hidden></span>${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
+    `<p class="text-eyebrow">${publicationLabel(book,job)} · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}</p><p>${book.published_revision_id ? "Readers can see the published edition. Draft changes are private." : "Only you can see this draft. It is not in the public library."}</p>${progressView(book,job)}<div class="studio-actions"><span id="studio-activity" hidden></span>${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
       <h2>Book landing page</h2>
       <label>Book summary<textarea id="book-summary" maxlength="1500" placeholder="${e(bookSummary(draft))}">${e(draft.bookSummary)}</textarea></label>
       <p>Leave blank to use the suggested summary. Review it before publishing.</p>
@@ -215,19 +266,18 @@ function render() {
         <button class="btn btn-secondary" id="remove-cover" ${draft.coverImage ? "" : "hidden"}>Remove cover</button>
       </div>
       <p>JPEG, PNG or WebP up to 10 MB. A portrait image works best. Save the draft to keep changes.</p>
-      <h2>Guided sessions</h2><label>Session<select id="studio-session">${sections.map((s, i) => `<option value="${i}">${e(s.number)} · ${e(s.title)}</option>`).join("")}</select></label><div id="studio-session-editor"></div><details><summary>Full book document · advanced editor</summary><p>Includes introduction, preface paragraphs, all sessions, and optional branding: accent (six-digit hex), siteTitle, tagline. Keep source quotations exact. Saving validates the document structure; publishing also checks source pages.</p><textarea id="studio-document" class="studio-json" aria-label="Book document JSON">${e(JSON.stringify({...draft, coverImage: undefined, bookSummary: undefined}, null, 2))}</textarea></details><button id="studio-save" class="btn btn-primary">Save draft</button><button id="studio-preview" class="btn btn-secondary">Preview saved draft ↗</button></details><section><h2>3. Publish a reviewed edition</h2><p>Publishing creates an immutable edition for the library and the book’s own website. Your source PDF and work in progress remain private.</p><label class="studio-check"><input id="studio-review" type="checkbox">I reviewed the complete book experience, source quotations, and teaching notes.</label><label class="studio-check"><input id="studio-rights" type="checkbox">I have the rights to publish this text, its quotations and any cover image.</label><button id="studio-publish" class="btn btn-primary">Publish edition</button>${book.published_revision_id ? `<button id="studio-unpublish" class="btn btn-secondary">Unpublish edition</button><p><a href="/living-book/${e(book.slug)}" target="_blank" rel="noopener">Library edition ↗</a> · <a href="/living-book/sites/${e(book.slug)}" target="_blank" rel="noopener">Book website ↗</a></p>` : ""}</section>` : ""}${revisions.length ? `<details><summary>Edition history</summary><p>Restore an edition into the private draft, then review and publish it as a new edition.</p>${revisions.map((r) => `<p>Edition ${r.version} · ${e(new Date(r.created_at).toLocaleString())} <button data-restore="${e(r.id)}" class="btn btn-secondary">Restore into draft</button></p>`).join("")}</details>` : ""}`;
+      <h2>Guided sessions</h2><label>Session<select id="studio-session">${sections.map((s, i) => `<option value="${i}">${e(s.number)} · ${e(s.title)}</option>`).join("")}</select></label><div id="studio-session-editor"></div><details><summary>Full book document · advanced editor</summary><p>Includes introduction, preface paragraphs, all sessions, and optional branding: accent (six-digit hex), siteTitle, tagline. Keep source quotations exact. Saving validates the document structure; publishing also checks source pages.</p><textarea id="studio-document" class="studio-json" aria-label="Book document JSON">${e(JSON.stringify({...draft, coverImage: undefined, bookSummary: undefined}, null, 2))}</textarea></details><button id="studio-save" class="btn btn-primary">Save draft</button><button id="studio-preview" class="btn btn-secondary">Preview saved draft ↗</button></details><section><h2>3. Publish a reviewed edition</h2>${job.stage !== "ready" ? '<p class="studio-failure">Complete the build before publishing. You can preview saved sessions now.</p>' : `<p>Publishing creates an immutable edition for the library and the book’s own website. Your source PDF and work in progress remain private.</p><label class="studio-check"><input id="studio-review" type="checkbox">I reviewed the complete book experience, source quotations, and teaching notes.</label><label class="studio-check"><input id="studio-rights" type="checkbox">I have the rights to publish this text, its quotations and any cover image.</label><button id="studio-publish" class="btn btn-primary">Publish edition</button>`}${book.published_revision_id ? `<button id="studio-unpublish" class="btn btn-secondary">Unpublish edition</button><p><a href="/living-book/${e(book.slug)}" target="_blank" rel="noopener">Library edition ↗</a> · <a href="/living-book/sites/${e(book.slug)}" target="_blank" rel="noopener">Book website ↗</a></p>` : ""}</section>` : ""}${revisions.length ? `<details><summary>Edition history</summary><p>Restore an edition into the private draft, then review and publish it as a new edition.</p>${revisions.map((r) => `<p>Edition ${r.version} · ${e(new Date(r.created_at).toLocaleString())} <button data-restore="${e(r.id)}" class="btn btn-secondary">Restore into draft</button></p>`).join("")}</details>` : ""}`;
   const bind = (id, fn) => {
     if ($(id)) $(id).onclick = () => guard(fn);
   };
   bind("studio-run", async () => {
     if (outlineDirty || draftDirty)
       throw new Error("Save your edits before building.");
-    activity(!source.pageCount ? "Extracting PDF pages…" : !job.outline
-      ? "Generating chapter outline… Keep this tab open."
-      : sessionMessage(job));
+    paused = false;
+    if (!job.outline) activity(!source.pageCount ? "Extracting PDF pages…" : "Generating chapter outline… Keep this tab open.");
     $("studio-run").textContent = !source.pageCount ? "Extracting…" : !job.outline ? "Generating outline…" : "Building session…";
     try {
-      const r = await api("run", { id: book.id });
+      const r = await buildStep();
       await refresh();
       status(r.message || "Build step saved.");
     } finally {
@@ -278,10 +328,9 @@ function render() {
       throw new Error("Save the reviewed outline and draft before building.");
     paused = false;
     while (!paused) {
-      activity(sessionMessage(selected.job));
-      const r = await api("run", { id: book.id });
+      const r = await buildStep();
       await refresh();
-      if (r.stage === "ready" || selected.job.stage === "ready") break;
+      if (r.stage === "ready" || selected.job.stage === "ready") { paused = false; break; }
     }
     status(
       paused

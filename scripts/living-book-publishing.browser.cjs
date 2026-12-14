@@ -10,6 +10,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await context.route('https://www.test.i360system.app/**',r=>r.abort());
  const outlineRequest=Promise.withResolvers();
+ let sessionAttempts=0;
  let authenticated=false,selected=null,published=false,uploaded=false;
  const sessions=structuredClone(original.sessions.slice(1,3));
  const bookDocument={...structuredClone(original),id:'studio-example',title:'The Example Book',author:'Example Author',description:'A fictional book for testing the publisher workflow.',preface:undefined,sessions,session:sessions[0],principles:sessions.map(s=>s.title),branding:{accent:'#643e54',siteTitle:'The Example Book',tagline:'A reader’s companion'}};
@@ -25,6 +26,11 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
   if(data.action==='run'){
    if(!selected.source.pageCount){assert.ok(uploaded);selected.source.pageCount=12;selected.job.stage='outline';return json(route,{stage:'outline',message:'PDF pages extracted.'});}
    if(!selected.job.outline){await outlineRequest.promise;selected.job.outline={sections:[{id:'faith',title:'Faith',startPage:1,endPage:5,summary:'First section'},{id:'autosuggestion',title:'Autosuggestion',startPage:6,endPage:12,summary:'Second section'}]};selected.job.stage='sessions';return json(route,{stage:'sessions',message:'Review the outline.'});}
+   if (selected.job.cursor===1 && ++sessionAttempts<=4) {
+    selected.job.stage='failed';
+    selected.job.error='A generated quotation did not match its PDF page.';
+    return json(route,{code:'quotation_mismatch',error:selected.job.error},422);
+   }
    assert.equal(selected.job.outline_reviewed,true);selected.job.cursor++;selected.book.draft={...structuredClone(bookDocument),sessions:sessions.slice(0,selected.job.cursor),session:sessions[0]};selected.book.draft_version++;selected.job.stage=selected.job.cursor===2?'ready':'sessions';return json(route,{stage:selected.job.stage});
   }
   if(data.action==='outline'){selected.job.outline=data.outline;selected.job.outline_reviewed=true;return json(route,{saved:true});}
@@ -49,7 +55,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  await page.getByRole('progressbar',{name:/Generating chapter outline/}).waitFor();
  outlineRequest.resolve();
  await page.getByRole('heading',{name:'1. Faith'}).waitFor();
- assert.equal(await page.getByRole('progressbar').count(),0);
+ assert.equal(await page.getByRole('progressbar',{name:/Generating chapter outline/}).count(),0);
  assert.equal(await page.getByRole('button',{name:'Build remaining sessions'}).count(),0);
  await page.getByText('Edit section 1',{exact:true}).click();
  await page.getByRole('textbox',{name:'Summary'}).fill('Practice with <examples>');
@@ -63,6 +69,14 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  assert.equal(selected.job.cursor,1);
  assert.equal(selected.job.outline.sections[0].summary,'Practice with <examples>');
  await page.getByRole('button',{name:'Build remaining sessions'}).click();
+ await page.getByText(/still needs review after two retries/).waitFor();
+ assert.equal(sessionAttempts,3);
+ assert.equal(selected.job.cursor,1);
+ assert.equal(await page.getByRole('button',{name:'Publish edition'}).count(),0);
+ await page.getByText('1 of 2 sessions saved').waitFor();
+ await page.getByRole('button',{name:'Retry and build remaining sessions'}).click();
+ await page.getByText('2 of 2 sessions saved').waitFor();
+ assert.equal(sessionAttempts,5);
  await page.getByText('All sessions built.',{exact:false}).waitFor();
  await page.locator('#book-summary').fill('A practical guide to building confidence.');
  const pixels=await page.locator('#studio-help').screenshot();
