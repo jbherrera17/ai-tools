@@ -274,9 +274,10 @@ test("owner API completes ingestion and publication while rejecting missing CSRF
     if (requestUrl.hostname === "generativelanguage.googleapis.com") {
       modelCalls++;
       const prompt = JSON.parse(init.body).contents[0].parts[0].text;
+      const reference = prompt.match(/"(Q\d+)","[^"]*A useful experiment/)?.[1];
       const quote = {
-        text: "A useful experiment has a clear action and a chance to learn.",
-        pdfPage: 2,
+        text: reference || "A made-up quotation.",
+        pdfPage: 1,
       };
       const result = prompt.startsWith("Find the major")
         ? {
@@ -469,12 +470,20 @@ test("owner API completes ingestion and publication while rejecting missing CSRF
     );
     const outline = tables.living_book_jobs[0].outline;
     assert.equal((await post("outline", { id, outline })).code, 200);
-    const built = await post("run", { id });
+    const failure = await post("run", { id });
+    assert.equal(failure.code, 422);
+    assert.equal((failure.body as any).code, "quotation_mismatch");
+    assert.equal(tables.living_book_jobs[0].cursor, 0);
+    assert.equal(tables.living_book_jobs[0].stage, "failed");
+    assert.equal((await post("run", {id, expectedSection:"other"})).code, 400);
+    const built = await post("run", { id, expectedSection:"experiment" });
     assert.equal(built.code, 200, JSON.stringify(built.body));
-    assert.equal(modelCalls, 2);
+    assert.equal(modelCalls, 3);
     assert.equal(tables.living_book_jobs[0].stage, "ready");
     const book = tables.living_book_books[0];
     assert.equal(book.draft.sessions.length, 1);
+    assert.match(book.draft.session.source.document.passages[0].text, /A useful experiment/);
+    assert.equal(book.draft.session.source.document.passages[0].pdfPage, 2);
     assert.equal(book.draft.session.source.document.url, "");
     assert.equal(
       (await post("publish", { id, expectedVersion: book.draft_version })).code,

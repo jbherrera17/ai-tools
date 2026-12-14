@@ -30,6 +30,7 @@ import {
 import {
   extractPdf,
   buildSession,
+  QuotationMismatch,
   assembleBook,
 } from "./lib/living-book/build.js";
 import {
@@ -120,7 +121,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const { data, error } = await db()
         .from("living_book_books")
         .select(
-          "id,slug,title,author,year,draft_version,published_revision_id,updated_at",
+          "id,slug,title,author,year,draft_version,published_revision_id,updated_at,job:living_book_jobs(stage)",
         )
         .eq("owner_id", owner)
         .order("updated_at", { ascending: false })
@@ -226,7 +227,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (error) throw new Error("Source download unavailable.");
       return res.json({ url: data.signedUrl });
     }
-    if (input.action === "run") return await run(book, res);
+    if (input.action === "run") return await run(book, res, input.expectedSection);
     const job = await jobFor(book.id, owner);
     if (job.lease_until && Date.parse(job.lease_until) > Date.now())
       throw new Error(
@@ -322,6 +323,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     throw new Error("Unknown Studio action.");
   } catch (error) {
+    if (error instanceof QuotationMismatch)
+      return res.status(422).json({ code: "quotation_mismatch", error: error.message });
     const message =
       error instanceof z.ZodError
         ? "The content does not match the Living Book schema. Check the editor fields."
@@ -338,10 +341,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       });
   }
 }
-async function run(book: StudioBook, res: VercelResponse) {
+async function run(book: StudioBook, res: VercelResponse, expectedSection?: string) {
   const source = await sourceFor(book.id, book.owner_id),
-    job = await jobFor(book.id, book.owner_id),
-    lease = await claimJob(job);
+    job = await jobFor(book.id, book.owner_id);
+  if (expectedSection && job.outline?.sections[job.cursor]?.id !== expectedSection)
+    throw new Error("Build progress changed. Reopen this book to continue.");
+  const lease = await claimJob(job);
   try {
     if (!source.pages) {
       const { data, error } = await db()
@@ -429,13 +434,17 @@ async function run(book: StudioBook, res: VercelResponse) {
         message: `Retained existing ${section.title} session.`,
       });
     }
-    const generated = await generateSection(source.pages, section, book.author);
+    const sectionPages = source.pages.filter(p => p.page >= section.startPage && p.page <= section.endPage);
+    const generated = await generateSection(
+      sectionPages, section, book.author,
+      job.stage === "failed" && !!job.error?.startsWith("A generated quotation did not match"),
+    );
     const session = buildSession(
       generated,
       section,
       existing.length + 1,
       book,
-      source.pages,
+      sectionPages,
     );
     const draft = assembleBook(
       book,

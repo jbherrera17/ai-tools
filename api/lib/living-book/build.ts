@@ -66,6 +66,11 @@ export async function extractPdf(
     sha256: createHash("sha256").update(new Uint8Array(buffer)).digest("hex"),
   };
 }
+export class QuotationMismatch extends Error {
+  constructor() {
+    super("A generated quotation did not match its PDF page. Check the section’s page range and retry.");
+  }
+}
 export function buildSession(
   raw: GeneratedSession,
   section: { id: string; title: string },
@@ -78,9 +83,7 @@ export function buildSession(
     (q, i) => ({ ...q, id: `${section.id.slice(0, 60)}-source-${i}` }),
   );
   if (qs.some((q) => !quoteMatches(q, pages)))
-    throw new Error(
-      "A generated quotation did not match its PDF page. Review or regenerate this section.",
-    );
+    throw new QuotationMismatch();
   if (data.comprehension.options.filter((o) => o.correct).length !== 1)
     throw new Error("The generated check must have one correct answer.");
   const ids = ["goal", "why", "contribution", "action", "cue", "reflection"];
