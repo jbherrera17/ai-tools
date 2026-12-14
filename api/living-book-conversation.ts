@@ -4,7 +4,7 @@ import { db, publishedBook } from "./lib/living-book/storage.js";
 import { slugSchema } from "./lib/living-book/types.js";
 import { authorStyle, publishedVoiceSource, type VoiceBook } from "./lib/livingBookVoice.js";
 import bundled from "./lib/livingBookVoiceSource.json";
-import { jsonCall } from "./lib/living-book/generate.js";
+import { generationModel, jsonCall } from "./lib/living-book/generate.js";
 
 const guide = z.enum(["author", "book", "expert"]);
 const input = z.object({
@@ -25,8 +25,23 @@ function allowed(ip:string) {
   return true;
 }
 
+async function shortReply(prompt:string, signal?:AbortSignal, instructions?:string) {
+  const primary = await generationModel().catch(() => "gemini-2.5-flash");
+  const models = [...new Set(["gemini-3.5-flash-lite",primary])];
+  for (const model of models) {
+    try {
+      return await jsonCall(prompt, AbortSignal.any([signal!,AbortSignal.timeout(18000)]),instructions,model);
+    } catch(error) {
+      const code = error instanceof Error ? error.message.match(/failed \((\d+)\)/)?.[1] || error.name : "unknown";
+      console.warn("Conversation generation failed", {model,code});
+      if (signal?.aborted || code==="401" || code==="403" || code==="429") throw error;
+    }
+  }
+  throw new Error("No completed reply");
+}
+
 export async function answerQuestion(data:z.infer<typeof input>, sessions:VoiceBook[],
-  generate:typeof jsonCall=jsonCall) {
+  generate:typeof jsonCall=shortReply) {
   const current=sessions.find(s=>s.sessionId===data.sessionId && s.id===data.bookId);
   if(!current) throw new Error("Session unavailable");
   const field=current.questions.find(q=>q.id===data.field);
@@ -40,7 +55,7 @@ export async function answerQuestion(data:z.infer<typeof input>, sessions:VoiceB
     return {score,session:s.principle,text:p.text,pdfPage:p.pdfPage};
   })).sort((a,b)=>b.score-a.score);
   const sources=passages.filter((p,i)=>passages.findIndex(q=>q.text===p.text && q.pdfPage===p.pdfPage)===i)
-    .slice(0,32).map(({session,text,pdfPage},index)=>({index,session,text,pdfPage}));
+    .slice(0,16).map(({session,text,pdfPage},index)=>({index,session,text,pdfPage}));
   const perspective={
     author:`Give a philosophical interpretation inspired by the author. ${authorStyle(current.author)} Explain the principle in the author's idiom without impersonation. Put any present-day extension only in application.`,
     book:"Act as a textual guide. Locate, explain or compare passages in neutral language. No outside information or application.",
@@ -83,7 +98,8 @@ export default async function handler(req:VercelRequest,res:VercelResponse) {
       : !doc && data.bookId==="think-and-grow-rich" ? bundled.filter(s=>s.id===data.bookId) : [];
     if(!sessions.some(s=>s.sessionId===data.sessionId)) return res.status(404).json({error:"Open the current published edition to ask questions."});
     return res.json(await answerQuestion(data,sessions));
-  } catch {
+  } catch (error) {
+    console.error("Conversation request failed",error instanceof Error ? error.name : "unknown");
     return res.status(503).json({error:"The conversation is unavailable right now. Please try again."});
   }
 }
