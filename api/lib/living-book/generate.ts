@@ -50,8 +50,8 @@ export async function generationModel(): Promise<string> {
   cachedModel = { name, expires: Date.now() + 600000 };
   return name;
 }
-export async function jsonCall(prompt: string, signal?: AbortSignal, instructions?: string): Promise<any> {
-  const model = await generationModel();
+export async function jsonCall(prompt: string, signal?: AbortSignal, instructions?: string, preferredModel?: string): Promise<any> {
+  const model = preferredModel || await generationModel();
   const response = await fetch(`${api}/models/${model}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": key(), "Content-Type": "application/json" },
@@ -66,7 +66,10 @@ export async function jsonCall(prompt: string, signal?: AbortSignal, instruction
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         responseMimeType: "application/json",
-        maxOutputTokens: instructions ? 3000 : 6500,
+        maxOutputTokens: instructions ? 4096 : 6500,
+        ...(instructions && /^gemini-3/.test(model)
+          ? {thinkingConfig: {thinkingLevel: "minimal"}}
+          : instructions && /^gemini-2\.5-flash/.test(model) ? {thinkingConfig:{thinkingBudget:0}} : {}),
         temperature: 0.2,
       },
     }),
