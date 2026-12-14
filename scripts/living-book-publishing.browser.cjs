@@ -9,7 +9,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await context.route('https://www.test.i360system.app/**',r=>r.abort());
- const outlineRequest=Promise.withResolvers();
+ const outlineRequest=Promise.withResolvers(), batchRequest=Promise.withResolvers();
  let sessionAttempts=0;
  let authenticated=false,selected=null,published=false,uploaded=false;
  const sessions=structuredClone(original.sessions.slice(1,3));
@@ -27,6 +27,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
    if(!selected.source.pageCount){assert.ok(uploaded);selected.source.pageCount=12;selected.job.stage='outline';return json(route,{stage:'outline',message:'PDF pages extracted.'});}
    if(!selected.job.outline){await outlineRequest.promise;selected.job.outline={sections:[{id:'faith',title:'Faith',startPage:1,endPage:5,summary:'First section'},{id:'autosuggestion',title:'Autosuggestion',startPage:6,endPage:12,summary:'Second section'}]};selected.job.stage='sessions';return json(route,{stage:'sessions',message:'Review the outline.'});}
    if (selected.job.cursor===1 && ++sessionAttempts<=4) {
+    if(sessionAttempts===1) await batchRequest.promise;
     selected.job.stage='failed';
     selected.job.error='A generated quotation did not match its PDF page.';
     return json(route,{code:'quotation_mismatch',error:selected.job.error},422);
@@ -53,6 +54,15 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  await page.getByLabel('I have permission').check();await page.getByRole('button',{name:'Create private draft'}).click();
  await page.getByRole('button',{name:'Extract PDF',exact:true}).click();await page.getByRole('button',{name:'Generate outline',exact:true}).click();
  await page.getByRole('progressbar',{name:/Generating chapter outline/}).waitFor();
+ const banner=page.locator('#studio-activity');
+ assert.equal(await banner.locator('.turning-page').evaluate(el=>getComputedStyle(el).animationName),'none');
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ assert.equal(await banner.locator('.turning-page').evaluate(el=>getComputedStyle(el).animationName),'studio-turn');
+ await page.setViewportSize({width:390,height:740});
+ await page.mouse.wheel(0,1000);
+ const bounds=await banner.boundingBox();
+ assert.ok(bounds.x>=0 && bounds.x+bounds.width<=390 && bounds.y>=0 && bounds.y+bounds.height<=740);
+ await page.setViewportSize({width:1440,height:1000});
  outlineRequest.resolve();
  await page.getByRole('heading',{name:'1. Faith'}).waitFor();
  assert.equal(await page.getByRole('progressbar',{name:/Generating chapter outline/}).count(),0);
@@ -69,7 +79,12 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  assert.equal(selected.job.cursor,1);
  assert.equal(selected.job.outline.sections[0].summary,'Practice with <examples>');
  await page.getByRole('button',{name:'Build remaining sessions'}).click();
+ await banner.getByText(/Building session 2 of 2/).waitFor();
+ assert.equal(await banner.getByRole('button',{name:'Pause after current session'}).isEnabled(),true);
+ await page.screenshot({path:artifacts+'/studio-processing.png'});
+ batchRequest.resolve();
  await page.getByText(/still needs review after two retries/).waitFor();
+ assert.equal(await banner.isVisible(),false);
  assert.equal(sessionAttempts,3);
  assert.equal(selected.job.cursor,1);
  assert.equal(await page.getByRole('button',{name:'Publish edition'}).count(),0);

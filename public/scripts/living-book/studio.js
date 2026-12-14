@@ -60,6 +60,12 @@ async function list() {
     .forEach((b) => (b.onclick = () => guard(() => open(b.dataset.book))));
 }
 $("studio-help").onclick = () => $("build-guide").showModal();
+$("studio-pause").onclick = () => {
+  if (!busy || paused) return;
+  paused = true;
+  $("studio-pause").hidden = true;
+  activity("Pausing after the current session finishes…");
+};
 function setBusy(value) {
   document.querySelectorAll("button,input,textarea,select").forEach((b) => {
     if (b.id === "studio-help" || b.closest("#build-guide")) return;
@@ -79,7 +85,8 @@ async function guard(fn) {
   } finally {
     busy = false;
     setBusy(false);
-    if ($("studio-activity")) $("studio-activity").hidden = true;
+    $("studio-activity").hidden = true;
+    $("studio-pause").hidden = true;
   }
 }
 async function open(id) {
@@ -88,6 +95,7 @@ async function open(id) {
     !confirm("Discard unsaved editor changes?")
   )
     return;
+  activity("Opening your book…");
   selected = await api(null, { id });
   outlineDirty = false;
   draftDirty = false;
@@ -144,7 +152,7 @@ function outlineView(job, source, draft) {
       <p>Build one session to review it first, or build all remaining sessions in order. Keep this tab open. Each session saves automatically.</p>
       <button id="studio-run" class="btn btn-secondary">${job.stage === "failed" ? "Retry this session" : "Build next session"}</button>
       <button id="studio-build-all" class="btn btn-primary">${job.stage === "failed" ? "Retry and build remaining sessions" : "Build remaining sessions"}</button>
-      <button id="studio-pause" class="btn btn-secondary">Pause after current session</button>
+
     </div>`;
 }
 function readOutline(job) {
@@ -168,12 +176,8 @@ function readOutline(job) {
 }
 function activity(message) {
   status(message);
-  const panel = $("studio-activity");
-  panel.hidden = false;
-  panel.textContent = message;
-  const progress = document.createElement("progress");
-  progress.setAttribute("aria-label", message);
-  panel.append(progress);
+  $("activity-message").textContent = message;
+  $("studio-activity").hidden = false;
 }
 function publicationLabel(book, job) {
   const visibility = book.published_revision_id ? "Published · " : "Private · ";
@@ -212,7 +216,7 @@ async function buildStep() {
     if (section) {
       const label = attempt ? `Checking quotations again · retry ${attempt} of ${retries}` : "Building";
       $("session-status-" + job.cursor).textContent = label;
-      activity(attempt ? `${label} · ${section.title}` : sessionMessage(job));
+      activity(attempt ? `Session ${job.cursor+1} of ${job.outline.sections.length} · ${label} · ${section.title}` : sessionMessage(job));
     }
     try {
       return await api("run", {id: book.id, expectedSection: section?.id});
@@ -256,7 +260,7 @@ function render() {
   const draft = book.draft,
     sections = draft?.sessions || [];
   $("studio-editor").innerHTML =
-    `<p class="text-eyebrow">${publicationLabel(book,job)} · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}</p><p>${book.published_revision_id ? "Readers can see the published edition. Draft changes are private." : "Only you can see this draft. It is not in the public library."}</p>${progressView(book,job)}<div class="studio-actions"><span id="studio-activity" hidden></span>${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
+    `<p class="text-eyebrow">${publicationLabel(book,job)} · VERSION ${book.draft_version}</p><h2>${e(book.title)}</h2><p>${e(book.author)} · ${e(book.year)} · <code>/living-book/${e(book.slug)}</code></p><p class="studio-progress">Source: ${e(source.filename)} · ${source.pageCount ? source.pageCount + " PDF pages extracted" : "Upload awaiting extraction"}</p><p>${book.published_revision_id ? "Readers can see the published edition. Draft changes are private." : "Only you can see this draft. It is not in the public library."}</p>${progressView(book,job)}<div class="studio-actions">${!job.outline ? `<button id="studio-run" class="btn btn-primary">${source.pageCount ? "Generate outline" : "Extract PDF"}</button>` : ""}${source.pageCount ? '<button id="studio-source" class="btn btn-secondary">Open private source PDF</button>' : '<label>Resume upload<input id="studio-retry" type="file" accept="application/pdf,.pdf"></label>'}</div><p>Generation sends source text to Google Gemini. Check the outline before building. Every quotation must match its cited PDF page before publication.</p>${job.outline ? outlineView(job, source, draft) : ""}${draft ? `<details open><summary>2. Edit reading experience</summary>
       <h2>Book landing page</h2>
       <label>Book summary<textarea id="book-summary" maxlength="1500" placeholder="${e(bookSummary(draft))}">${e(draft.bookSummary)}</textarea></label>
       <p>Leave blank to use the suggested summary. Review it before publishing.</p>
@@ -286,6 +290,7 @@ function render() {
   });
   bind("studio-outline-save", async () => {
     if (draftDirty) throw new Error("Save the draft before approving the outline.");
+    activity("Saving the approved outline…");
     await api("outline", {
       id: book.id,
       outline: readOutline(job),
@@ -327,6 +332,7 @@ function render() {
     if (!job.outline_reviewed || outlineDirty || draftDirty)
       throw new Error("Save the reviewed outline and draft before building.");
     paused = false;
+    $("studio-pause").hidden = false;
     while (!paused) {
       const r = await buildStep();
       await refresh();
@@ -338,13 +344,8 @@ function render() {
         : "All sessions built. Review each session before publishing.",
     );
   });
-  if ($("studio-pause"))
-    $("studio-pause").onclick = () => {
-      if (!busy) return;
-      paused = true;
-      status("Pausing after the current build step.");
-    };
   bind("studio-source", async () => {
+    activity("Preparing your private PDF link…");
     const r = await api("source", { id: book.id });
     const link = document.createElement("a");
     link.href = r.url;
@@ -357,11 +358,13 @@ function render() {
     $("studio-retry").onchange = () =>
       guard(async () => {
         const file = $("studio-retry").files[0];
+        activity("Preparing the PDF upload…");
         const r = await api("upload", { id: book.id });
         if (file.size !== r.bytes)
           throw new Error(
             "Choose the original PDF with the matching file size.",
           );
+        activity("Uploading your PDF…");
         await upload(r.upload, file);
         status("Private PDF uploaded. Extract it to continue.");
       });
@@ -381,6 +384,7 @@ function render() {
     $("book-cover").onchange = () => guard(async () => {
       const file = $("book-cover").files[0];
       if (!file) return;
+      activity("Preparing your cover image…");
       try { changeCover(await prepareCover(file)); }
       finally { $("book-cover").value = ""; }
     });
@@ -411,6 +415,7 @@ function render() {
       document.bookSummary = $("book-summary").value.trim() || undefined;
       document.session = document.sessions[0];
       document.principles = document.sessions.map((s) => s.title);
+      activity("Saving your private draft…");
       await api("save", {
         id: book.id,
         expectedVersion: book.draft_version,
@@ -433,6 +438,7 @@ function render() {
     bind("studio-publish", async () => {
       if (draftDirty || outlineDirty)
         throw new Error("Save your edits before publishing.");
+      activity("Publishing your edition…");
       const r = await api("publish", {
         id: book.id,
         expectedVersion: book.draft_version,
@@ -443,6 +449,7 @@ function render() {
       status("Published. Library: " + r.url + " · Book website: " + r.siteUrl);
     });
     bind("studio-unpublish", async () => {
+      activity("Removing the edition from the library…");
       await api("unpublish", { id: book.id });
       await refresh();
       status(
@@ -455,6 +462,7 @@ function render() {
     (b) =>
       (b.onclick = () =>
         guard(async () => {
+          activity("Restoring this edition to your draft…");
           await api("restore", { id: book.id, revision: b.dataset.restore });
           await refresh();
           status(
@@ -577,7 +585,7 @@ $("studio-create").onsubmit = (event) => {
   guard(async () => {
     if (file.size > 20 * 1024 * 1024)
       throw new Error("Choose a PDF of 20 MB or less.");
-    status("Creating a private draft and uploading the PDF…");
+    activity("Creating your private draft…");
     const r = await api("create", {
       book: {
         title: form.get("title"),
@@ -592,6 +600,7 @@ $("studio-create").onsubmit = (event) => {
       },
     });
     await list();
+    activity("Uploading your PDF…");
     await upload(r.upload, file);
     await open(r.id);
     status("PDF uploaded privately. Extract it to begin.");
@@ -599,6 +608,7 @@ $("studio-create").onsubmit = (event) => {
 };
 $("studio-signout").onclick = () =>
   guard(async () => {
+    activity("Signing out…");
     await fetch("/api/digest-auth", { method: "DELETE" });
     selected = null;
     csrf = "";
@@ -614,6 +624,7 @@ window.addEventListener("beforeunload", (event) => {
   }
 });
 guard(async () => {
+  activity("Opening Publisher Studio…");
   await list();
   status("Workspace ready. Select a book or add your source PDF.");
 });
