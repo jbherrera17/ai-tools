@@ -92,7 +92,25 @@ export function createConversation(book, root) {
     get(".chat-context").textContent = field?.label || book.session.title;
     get(".chat-share").hidden = !field || field.id === "name";
   }
+  function removeNotice() {
+    log.querySelector(".chat-outage")?.remove();
+    send.textContent = "Send";
+  }
+  function unavailable(source) {
+    status.textContent = "The live guide is unavailable. Your question is still here.";
+    send.textContent = "Retry";
+    const passage = source || book.session.source.document.passages[0];
+    if (!passage) return;
+    log.querySelector(".chat-starters")?.remove();
+    const notice=add(log,"section","");
+    notice.className="chat-outage";
+    add(notice,"h3","While you wait · From the book");
+    add(notice,"blockquote",passage.text);
+    add(notice,"small",(passage.session || book.session.title)+" · PDF page "+passage.pdfPage);
+    log.scrollTop=notice.offsetTop;
+  }
   function clear() {
+    removeNotice();
     controller?.abort();
     controller = null;
     history.length = 0;
@@ -109,6 +127,7 @@ export function createConversation(book, root) {
     const text = question.value.trim(), mode = guide.value;
     if (!text || controller) return;
     const reflection = share.checked && field ? document.getElementById("field-"+field.id)?.value.slice(0,1200) : undefined;
+    removeNotice();
     const request = new AbortController();
     controller = request;
     send.disabled = true;
@@ -123,11 +142,12 @@ export function createConversation(book, root) {
       });
       const data = await response.json();
       if (controller !== request) return;
+      if (response.status>=500) { unavailable(data.sources?.[0]); return; }
       if (!response.ok) { status.textContent = data.error || "Try again shortly."; return; }
       log.querySelector(".chat-starters")?.remove();
       const turn = add(log,"article","");
       add(turn,"p",text).className = "chat-question";
-      add(turn,"h3",mode === "author" ? names.author+" · AI interpretation" : names[mode]);
+      add(turn,"h3",data.kind==="lesson" ? "Session guide · "+book.session.title : mode === "author" ? names.author+" · AI interpretation" : names[mode]);
       add(turn,"p",data.answer);
       if (data.application) {
         add(turn,"h4",mode==="author" ? "Imagined application" : "Try this today");
@@ -145,7 +165,7 @@ export function createConversation(book, root) {
       status.textContent="";
       log.scrollTop = turn.offsetTop;
     } catch {
-      if (controller === request) status.textContent="No reply received. Your question is still here. Please try again.";
+      if (controller === request) unavailable();
     } finally {
       clearTimeout(timer);
       if (controller === request) {controller=null;send.disabled=false;}

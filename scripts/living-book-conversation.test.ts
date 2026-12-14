@@ -30,3 +30,18 @@ test("book mode can cite another session but cannot supply an imagined applicati
   assert.equal(result.sources[0].session,books[1].principle);
   assert.equal(result.application,"");
 });
+
+test("Desire starter works during a provider outage without calling a model",async()=>{
+  let calls=0;
+  const result=await answerQuestion({...request,question:"What principle is at work here?"},books,async()=>{calls++;throw Error("503")});
+  assert.equal(calls,0);
+  assert.match(result.answer,/definite desire/);
+  assert.deepEqual(result.sources.map(p=>p.pdfPage),[35,35,35,36]);
+  for(const ref of result.sources) assert.ok(books[0].source.passages.some(p=>p.text===ref.text && p.pdfPage===ref.pdfPage));
+});
+test("a personalized question never gets a canned answer on failure",async()=>{
+  const result=await answerQuestion({...request,question:"What principle is at work here?",reflection:"personal"},books,async()=>{throw Error("503")});
+  assert.ok("unavailable" in result);
+  assert.equal(result.answer,"");
+  assert.equal(result.sources[0].session,"Desire");
+});

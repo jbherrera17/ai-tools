@@ -6,7 +6,9 @@ const assert=require("node:assert/strict");
   const page=await browser.newPage({viewport:{width:1360,height:900}});
   page.setDefaultTimeout(5000);
   const calls=[];
+  let fail=true;
   await page.route("**/api/living-book-conversation",route=>{
+    if(fail){fail=false;return route.fulfill({status:503,json:{unavailable:true}});}
     calls.push(route.request().postDataJSON());
     return route.fulfill({json:{answer:"A definite aim gives direction.",application:"Pick a measurable goal.",sources:[{session:"Desire",pdfPage:35,text:"Source fixture."}]}});
   });
@@ -17,7 +19,11 @@ const assert=require("node:assert/strict");
   const chat=page.locator("#chat-panel");
   await chat.locator("textarea").fill("Why set an aim?");
   await chat.getByText("Send",{exact:true}).click();
+  await chat.getByText("While you wait · From the book").waitFor();
+  assert.equal(await chat.locator("textarea").inputValue(),"Why set an aim?");
+  await chat.getByRole("button",{name:"Retry"}).click();
   await chat.getByText("Imagined application").waitFor();
+  assert.equal(await chat.locator(".chat-outage").count(),0);
   assert.equal(calls[0].reflection,undefined);
   await chat.locator("summary").click();
   await chat.getByText("Source fixture.").waitFor();
