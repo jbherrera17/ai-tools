@@ -260,3 +260,47 @@
 .page-living-book .lb-session-picker { font-weight:600; color:var(--color-book-ink); flex-wrap:wrap }
 .page-living-book .lb-session-picker select { min-width:0; max-width:100% }
 @media(max-width:600px){.page-living-book .lb-session-picker select{width:100%}.page-living-book .lb-cover-stage .lb-cover-image{max-height:260px}}
+
+.lb-chat [hidden] {display:none!important}
+.lb-chat {position:fixed;right:20px;bottom:20px;z-index:65;color:var(--color-book-ink);font:15px/1.5 system-ui}
+.lb-chat button {cursor:pointer}
+.lb-chat button:disabled {opacity:.6}
+.lb-chat .chat-launch {box-shadow:0 6px 24px #0002;border-radius:30px}
+.lb-chat aside {display:flex;flex-direction:column;width:min(405px,94vw);height:min(760px,92dvh);background:var(--color-book-paper);border:1px solid var(--color-book-rule);border-radius:18px;box-shadow:0 14px 55px #10271e33;overflow:hidden}
+.lb-chat header,.chat-guide,.chat-send,.chat-selection {display:flex;align-items:center;gap:12px}
+.lb-chat header {background:#21483c;color:white;padding:14px 18px}
+.lb-chat h2 {font:25px Georgia,serif;flex:1}
+.lb-chat button:not(.btn) {background:none;color:inherit;border:0;font:inherit;padding:5px}
+.lb-chat button.chat-close {font-size:24px;line-height:1}
+.chat-guide {padding:16px 18px 8px}
+.lb-chat select,.lb-chat textarea {font:inherit;color:inherit;background:transparent;border:1px solid #81998d;padding:9px;border-radius:7px;min-width:0;width:100%}
+.lb-chat textarea {resize:vertical;max-height:120px}
+.chat-detail {margin:0 18px 12px;font-size:13px}
+.chat-log {position:relative;flex:1;overflow:auto;min-height:80px;background:var(--color-book-soft);padding:18px;overflow-wrap:anywhere}
+.chat-log h3,.chat-log h4 {font:600 15px/1.4 system-ui;margin:12px 0 6px}
+.chat-log details,.chat-log blockquote {margin-top:10px}
+.chat-log summary {cursor:pointer;font-size:13px;text-decoration:underline}
+.chat-log blockquote {font:18px/1.5 Georgia,serif}
+.chat-question {padding:12px;background:var(--color-book-paper);border-radius:12px 12px 2px 12px;margin:16px 0 12px 26px}
+.lb-chat .chat-starters button {display:block;text-align:left;padding:12px;border:1px solid #90a99d;border-radius:12px;margin-top:12px}
+.lb-chat form {padding:14px 18px;overflow:auto;max-height:48%;font-size:14px}
+.chat-context,.chat-selection span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
+.chat-share {display:block;font-size:12px;margin-bottom:8px}
+.chat-send {margin-top:6px}
+.chat-send small {flex:1}
+@media(min-width:1100px){
+ .lb-chat-open #living-book-app {margin-right:440px}
+ .lb-chat-open .lb-workspace {grid-template-columns:minmax(0,1fr)}
+ .lb-chat-open .lb-book-sidebar {display:none}
+}
+@media(max-width:1099px){
+ .lb-chat {right:12px;bottom:12px}
+ .lb-chat aside {height:65dvh;width:min(440px,calc(100vw - 24px));overflow:auto}
+ .lb-chat header {padding:8px 14px}
+ .lb-chat .chat-log {flex:1 0 110px}
+ .lb-chat .chat-guide {padding:8px 12px}
+ .lb-chat form {flex-shrink:0;padding:8px 12px}
+ .lb-chat-open .lb-workspace {padding-bottom:70dvh}
+ .lb-chat-open .lb-field input,.lb-chat-open .lb-field textarea {scroll-margin-bottom:68dvh}
+}
+@media print {.lb-chat {display:none!important}}

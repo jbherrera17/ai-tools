@@ -1,3 +1,4 @@
+import { createConversation } from './conversation.js';
 import { bookSummary } from './book-summary.js';
 import { books as bundledBooks, getBook } from './catalog.js';
 import { sessionMarkdown, sessionReportHtml } from './report.js';
@@ -115,6 +116,7 @@ function startBook(book) {
   document.title = `${book.title} · The Living Book`;
   if (!new URLSearchParams(location.search).has('session') && location.hash !== '#lb-guided-session') return landing(book);
   const teacher = createTeacherDialog(book);
+  const conversation = previewId ? null : createConversation(book, root);
   let state = blankSession(book);
   let storageAvailable = true;
   try { state = restoreSession(book, localStorage.getItem(storageKey(book))); } catch { storageAvailable = false; }
@@ -162,6 +164,7 @@ function startBook(book) {
     document.documentElement.style.setProperty('--lb-report-footer', JSON.stringify(`${state.fields.name || 'Reader'} · ${book.session.title}`));
     document.getElementById('lb-session-select').addEventListener('change', async event => { await voice.stop(); location.assign(sessionUrl(event.target.value)); });
     bind();
+    conversation?.follow(step.fields?.[0]?.id);
     teacher.refresh(step);
     voice.mount(document.getElementById('lb-voice-slot'));
     voice.follow(step.fields?.[0]?.id || 'introduction');
@@ -170,7 +173,7 @@ function startBook(book) {
   function go(index) { state.step = index; state.completed = false; errors = {}; save(); render(true); }
   function bind() {
     root.querySelectorAll('[data-teacher-key]').forEach(button => button.addEventListener('click', () => teacher.open(button.dataset.teacherKey, button)));
-    root.querySelectorAll('[id^="field-"]').forEach(input => input.addEventListener('focus', () => { teacher.follow(input.name, input); voice.follow(input.name); }));
+    root.querySelectorAll('[id^="field-"]').forEach(input => input.addEventListener('focus', () => { teacher.follow(input.name, input); voice.follow(input.name); conversation?.follow(input.name); }));
 
     root.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
       const target = Number(button.dataset.step);
@@ -188,6 +191,7 @@ function startBook(book) {
         case 'reset': document.getElementById('lb-reset-dialog').showModal(); break;
         case 'confirm-reset':
           teacher.close();
+          conversation?.clear();
           await voice.reset();
           try { localStorage.removeItem(storageKey(book)); } catch { /* Session still clears in memory. */ }
           state = blankSession(book); errors = {}; render(true); announce('Your session has been cleared.'); break;
