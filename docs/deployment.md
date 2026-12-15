@@ -29,10 +29,10 @@ Defined in `.env` (gitignored). Template in `.env.example`. Required keys:
 | `SUPABASE_SERVICE_KEY` | Service-role key (admin writes) |
 | `USE_DATABASE` | `true` to use Supabase, unset for hardcoded fallback |
 | `ADMIN_API_TOKEN` | Bearer token gating `api/admin/*` endpoints (skipped in dev) |
-| `ANTHROPIC_API_KEY` | Claude for `api/summarize.py` and AI Gateway BYOK |
+| `ANTHROPIC_API_KEY` | Optional AI Gateway BYOK for Claude |
 | `HIGGINS_MODEL` | Higgins chat default (AI Gateway id, catalog). Fallback `anthropic/claude-opus-5` |
 | `DEPT_MODEL` | Dept orchestrator (AI Gateway id, catalog). Fallback `anthropic/claude-sonnet-5` |
-| `DIGEST_MODEL` | Anthropic SDK id for digest. Fallback `claude-sonnet-4-5-20250929` |
+| `DECISION_BRIEF_MODEL` | Optional Gateway model ID for Explore Sources Decision Briefs. Without it, only article-based rules run. |
 | `OPENAI_API_KEY` | Optional. Gateway BYOK for OpenAI models + embeddings |
 | `XAI_API_KEY` | Optional. Gateway BYOK for Grok |
 | `GOOGLE_GENERATIVE_AI_API_KEY` or `GOOGLE_API_KEY` | Optional. Gateway BYOK for Gemini |
@@ -55,7 +55,7 @@ vercel env add <NAME>
 
 In `vercel.json`:
 
-- `api/summarize.py` has a 60-second `maxDuration` (Claude calls can be slow).
+- `api/decision-brief.ts` has a 35-second `maxDuration`.
 - All other functions use the platform default (300s on current Vercel).
 
 ## Pre-flight before pushing
