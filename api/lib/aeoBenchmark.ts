@@ -8,8 +8,8 @@ export type Evidence = {
   policy: string; bots: Record<string, boolean | null>; canonical: string; heading: string;
   description: boolean | null; directives: string[];
 };
-const field = z.string().trim().min(1).max(120);
-const profileSchema = z.object({
+const field = z.string().trim().min(1).max(120).regex(/^[^<>\r\n]+$/);
+export const profileSchema = z.object({
   name: field, topic: field, audience: field, market: field, industry: field,
 });
 type Profile = z.infer<typeof profileSchema>;
@@ -31,16 +31,15 @@ async function structured(system: string, data: unknown, tokens = 600) {
   return JSON.parse(result.text.slice(result.text.indexOf('{'), result.text.lastIndexOf('}') + 1));
 }
 
-export async function profileFor(e: Evidence, topic: string) {
+export async function profileFor(e: Evidence) {
   const host = hostOf(e.url);
   const profile = profileSchema.parse(await structured(
     'Identify the entity on this website. Output {name,topic,audience,market,industry} as short English strings. ' +
     'Use its actual public name. Topic must be a specific generic service, product or subject phrase, no proper names. ' +
     'Audience is a plural buyer or reader group. Market is a short geographic region. Use "Unknown" for missing facts. ' +
     'Never include the entity or website name in audience, market, topic or industry.',
-    { host, title: e.title, text: e.excerpt, focus: topic }));
+    { host, title: e.title, text: e.excerpt }));
   if (profile.name === 'Unknown') profile.name = host;
-  if (topic) profile.topic = topic;
   if (profile.topic === 'Unknown') profile.topic = profile.industry;
   return profile;
 }
@@ -50,6 +49,7 @@ export function questions(p: Profile, host: string): Question[] {
   const audience = p.audience === 'Unknown' ? 'new customers' : p.audience;
   const region = /^(United States|United Kingdom|United Arab Emirates|Netherlands)$/i.test(p.market) ? 'the ' + p.market : p.market;
   const t = p.topic + (p.market === 'Unknown' ? '' : ' in ' + region);
+  const industry = p.industry === 'Unknown' ? '' : ` in the field of ${p.industry}`;
   const groups: [string, string[]][] = [
     ['Recognition', [`What is ${brand} known for?`, `Who does ${brand} serve?`, `What can I find at ${brand}?`]],
     ['Accuracy', [`What specific offerings does ${brand} currently list?`,
@@ -59,14 +59,14 @@ export function questions(p: Profile, host: string): Question[] {
       `Which websites publish useful guides to ${t}?`]],
     ['Recommendations', [`Which three options do you recommend for ${t} and why?`,
       `Where should ${audience} start with ${t}? Recommend specific names.`,
-      `Which trusted experts would you recommend for ${t}?`]],
+      `Which experts${industry} would you recommend for ${t}?`]],
     ['Comparison', [`Compare three leading sources for ${t}.`,
       `What are the best alternatives for ${audience} considering ${t}? Compare their strengths.`,
       `Which options for ${t} have the strongest documented track records? Compare the evidence.`]],
   ];
   const panel = groups.flatMap(([category, queries], i) =>
     queries.map(query => ({ category, query, branded: i < 2 })));
-  if (p.topic === 'Unknown' || panel.some(q => !q.branded &&
+  if (/^unknown$/i.test(p.topic) || panel.some(q => !q.branded &&
     (contains(q.query, p.name) || q.query.toLowerCase().includes(host.toLowerCase())))) {
     throw new Error('topic');
   }

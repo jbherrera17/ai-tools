@@ -38,3 +38,10 @@
 .metrics strong { font-size: 1.55rem; }
 .metrics .aeo-item p { margin: .2rem 0 0 !important; }
 @media (min-width: 800px) { .metrics { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+.page-aeo [hidden] { display: none !important; }
+#profile-fields { border: 0; padding: 0; margin: 1.2rem 0; min-width: 0; grid-template-columns: repeat(2,minmax(0,1fr)); }
+#profile-fields .input { display: block; margin-top: .35rem; width: 100%; }
+#profile-fields input:disabled { opacity: .8; }
+#review-title { scroll-margin-top: 6rem; }
+#example-question { overflow-wrap: anywhere; }
+@media (max-width: 680px) { #profile-fields { grid-template-columns: 1fr; } }

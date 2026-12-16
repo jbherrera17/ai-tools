@@ -55,3 +55,12 @@ test('discrepancies require two verbatim opposing statements and a branded quest
     assert.equal(Boolean(a.discrepancy),q.branded);
   }
 });
+test('reviewed profile controls branded identity and unbranded targeting',()=>{
+  const updated={...p,name:'Example Group',topic:'AI consulting',audience:'shop owners',industry:'retail',market:'Boston'};
+  const edited=questions(updated,host);
+  assert.ok(edited.filter(q=>q.branded).every(q=>q.query.includes(updated.name)));
+  const discovery=edited.filter(q=>!q.branded).map(q=>q.query).join(' ');
+  for (const term of ['AI consulting','shop owners','retail','Boston']) assert.ok(discovery.includes(term));
+  assert.ok(!discovery.includes(updated.name));
+  assert.throws(()=>questions({...updated,industry:'Example Group'},host));
+});

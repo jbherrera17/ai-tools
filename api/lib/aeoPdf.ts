@@ -40,7 +40,8 @@ export async function renderReport(r: Report, e: Evidence) {
   }
   next();
   write(r.profile.name,23,true);
-  write(r.profile.topic + ' | ' + r.profile.audience + ' | ' + r.profile.market);
+  write('Focus: ' + r.profile.topic + ' | Industry: ' + r.profile.industry);
+  write('Audience: ' + r.profile.audience + ' | Market: ' + r.profile.market);
   write('Visibility   ' + (r.score === null ? 'Unscored' : r.score + ' / 100'),20,true);
   write(r.summary,13);
   write(`Completed ${r.measured}/15    |    Branded mentions ${r.recognized}/${r.branded}    |    Unbranded recommendations ${r.reviewed ? r.recommendations+'/'+r.reviewed : 'unmeasured'}`);

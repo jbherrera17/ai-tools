@@ -63,34 +63,66 @@
         <header>
             <span class="aeo-kicker">01 / WEBSITE ASSESSMENT</span>
             <h2 id="technical-title">Analyze a website</h2>
-            <p>We check one public page and run 15 independent AI searches. Get a visibility score, a prioritized action plan and a PDF report.</p>
+            <p>Check a public page, review your business profile, then run 15 independent AI searches for a score and an action plan.</p>
         </header>
         <form id="audit-form">
             <div class="aeo-grid">
                 <label>Website or page URL
                     <input class="input" id="website" required maxlength="2048" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" aria-describedby="url-help">
                 </label>
-                <label>Service or topic (optional)
-                    <input class="input" id="topic" maxlength="100" placeholder="e.g. small business accounting">
-                </label>
             </div>
-            <p class="aeo-status" id="url-help">Use a public address. We share a short excerpt with our AI provider and send generated questions to web search. Leave the topic blank to infer it from your site.</p>
+            <p class="aeo-status" id="url-help">We share a short excerpt of the public page with our AI provider to draft your profile.</p>
             <div class="aeo-actions">
-                <button class="btn btn-primary" id="run-audit" type="submit">Analyze my website</button>
+                <button class="btn btn-primary" id="run-audit" type="submit">Build my profile</button>
                 <button class="btn btn-outline" id="save-report" type="button" disabled>Download JSON</button>
-                <button class="btn btn-secondary" id="pdf" type="button" disabled>Download PDF</button>
             </div>
         </form>
         <p class="aeo-status" id="audit-status" role="status"></p>
-        <progress hidden aria-label="Questions processed" max="15" id="progress"></progress>
-        <div id="profile"></div>
         <details hidden id="technical"><summary>Technical findings</summary><div id="audit-results"></div></details>
+    </section>
+    <section hidden id="review" class="card aeo-section" aria-labelledby="review-title">
+        <header>
+            <span class="aeo-kicker">02 / BUSINESS PROFILE</span>
+            <h2 id="review-title" tabindex="-1">Review your business profile</h2>
+            <p id="review-guide">Edit the details below before starting. Use public information only. Keep your business name in the first field so discovery questions stay unbranded.</p>
+        </header>
+        <form id="profile-form">
+            <fieldset id="profile-fields" class="aeo-grid">
+                <label>Business or personal name
+                    <input class="input" name="name" required maxlength="120" placeholder="e.g. Acme Accounting">
+                </label>
+                <label>Service or topic
+                    <input class="input" name="topic" required maxlength="120" placeholder="e.g. small business bookkeeping">
+                </label>
+                <label>Target audience (optional)
+                    <input class="input" name="audience" maxlength="120" placeholder="e.g. independent retailers">
+                </label>
+                <label>Industry (optional)
+                    <input class="input" name="industry" maxlength="120" placeholder="e.g. accounting">
+                </label>
+                <label>Geographic market (optional)
+                    <input class="input" name="market" maxlength="120" placeholder="e.g. San Diego">
+                </label>
+            </fieldset>
+            <p id="example-question" class="aeo-item"></p>
+            <div class="aeo-actions">
+                <button class="btn btn-primary" id="run-search" type="submit">Run 15 AI searches</button>
+                <button class="btn btn-outline" type="button" id="restore">Restore original profile</button>
+            </div>
+        </form>
+        <p class="aeo-status" id="search-status" role="status"></p>
+        <progress hidden aria-label="Questions processed" max="15" id="progress"></progress>
     </section>
     <section hidden id="benchmark" class="card aeo-section" aria-labelledby="panel-title">
         <header>
-            <span class="aeo-kicker">02 / ANSWER BENCHMARK</span>
+            <span class="aeo-kicker">03 / ANSWER BENCHMARK</span>
             <h2 id="panel-title">Your AI search report</h2>
         </header>
+        <div class="aeo-actions">
+            <button class="btn btn-secondary" id="pdf" type="button" disabled>Download PDF</button>
+            <button class="btn btn-outline" id="edit" type="button">Edit profile</button>
+        </div>
+        <div id="profile"></div>
         <div id="report"></div>
     </section>
     <noscript><p>Turn on JavaScript to run the audit and view the benchmark.</p></noscript>

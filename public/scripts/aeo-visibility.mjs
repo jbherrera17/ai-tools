@@ -117,9 +117,31 @@ function showReport(r) {
     $("benchmark").hidden = false;
 }
 
+const website = $("website"), form = $("profile-form"), searchStatus = $("search-status");
+const fields = $("profile-fields"), searchButton = $("run-search");
+let ticket, original, checkedAt;
+
+function preview() {
+    const topic = form.elements.namedItem("topic").value.trim();
+    const market = form.elements.namedItem("market").value.trim();
+    const article = /^(United States|United Kingdom|United Arab Emirates|Netherlands)$/i.test(market) ? "the " : "";
+    $("example-question").textContent = topic ?
+        "Sample discovery question · Who specializes in " + topic + (market ? " in " + article + market : "") + "?" :
+        "Enter a service to preview a discovery question.";
+}
+function restore() {
+    for (const input of fields.querySelectorAll("input")) {
+        const value = original[input.name];
+        input.value = value && value !== "Unknown" ? value : "";
+    }
+    preview();
+}
+form.addEventListener("input", preview);
+$("restore").addEventListener("click", restore);
+
 function handleEvent(event) {
     if (event.error) throw new Error(event.error);
-    if (event.status) auditStatus.textContent = event.status;
+    if (event.status) searchStatus.textContent = event.status;
     if (event.profile) {
         const p = event.profile;
         $("profile").append(node("h3", p.name), node("p", "Focus · " + p.topic),
@@ -130,7 +152,7 @@ function handleEvent(event) {
     if (event.report) {
         benchmark = event.report;
         showReport(benchmark);
-        auditStatus.textContent = benchmark.measured + " of 15 search answers measured. " +
+        searchStatus.textContent = benchmark.measured + " of 15 search answers measured. " +
             (benchmark.measured < 15 ? "Partial report available." : "Your report is ready.");
     }
     if (event.pdf) {
@@ -139,11 +161,11 @@ function handleEvent(event) {
     }
 }
 
-async function assess(ticket, topic) {
+async function assess(ticket, profile) {
     if (!ticket) throw new Error("AI search is unavailable. Technical results are ready.");
     const response = await fetch("/api/aeo-benchmark", {
         method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({...ticket,topic}), signal:AbortSignal.timeout(295000)
+        body:JSON.stringify({...ticket,action:"search",profile}), signal:AbortSignal.timeout(295000)
     });
     if (!response.ok) throw new Error((await response.json()).error);
     const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -156,40 +178,96 @@ async function assess(ticket, topic) {
         for (const line of lines) if (line.trim()) handleEvent(JSON.parse(line));
     }
     if (!benchmark) throw new Error("Search stopped early. Technical results are ready.");
-    if (!documentData) auditStatus.textContent += " PDF unavailable. Download JSON instead.";
+    if (!documentData) searchStatus.textContent += " PDF unavailable. Download JSON instead.";
+}
+
+function resetReport() {
+    benchmark = documentData = null;
+    pdf.disabled = $("benchmark").hidden = true;
+    $("profile").replaceChildren();
+    $("report").replaceChildren();
+    searchStatus.textContent = "";
+}
+
+function resetWebsite() {
+    resetReport();
+    ticket = original = auditReport = null;
+    $("technical").hidden = $("review").hidden = save.disabled = true;
+    auditResults.replaceChildren();
+    auditStatus.textContent = "";
+}
+website.addEventListener("input", resetWebsite);
+
+async function checkWebsite() {
+    const response = await fetch("/api/aeo-visibility", {
+        method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({url:website.value.trim().split(/[?#]/)[0], benchmark:true}),
+        signal:AbortSignal.timeout(65000)
+    });
+    const {ticket: next, ...report} = await response.json();
+    if (!response.ok) throw new Error(report.error);
+    showAudit(report);
+    auditReport = report;
+    $("technical").hidden = false;
+    $("technical").open = false;
+    if (!next) throw new Error("AI search is unavailable. Technical results are ready.");
+    ticket = next;
+    checkedAt = Date.now();
 }
 
 $("audit-form").addEventListener("submit", async event => {
     event.preventDefault();
     if (run.disabled) return;
-    const website = $("website"), topic = $("topic");
-    run.disabled = website.disabled = topic.disabled = pdf.disabled = save.disabled = true;
-    auditReport = benchmark = documentData = null;
-    $("benchmark").hidden = $("technical").hidden = true;
-    $("progress").hidden = false;
-    $("progress").removeAttribute("value");
-    for (const el of [auditResults, $("profile"), $("report")]) el.replaceChildren();
-    auditStatus.textContent = "Checking the website. Keep this tab open for a few minutes.";
+    resetWebsite();
+    run.disabled = website.disabled = true;
+    auditStatus.textContent = "Checking the website and preparing your profile…";
     try {
-        const response = await fetch("/api/aeo-visibility", {
+        await checkWebsite();
+        const response = await fetch("/api/aeo-benchmark", {
             method:"POST", headers:{"Content-Type":"application/json"},
-            body:JSON.stringify({url:website.value.trim().split(/[?#]/)[0], benchmark:true}),
-            signal:AbortSignal.timeout(65000)
+            body:JSON.stringify({...ticket,action:"profile"}), signal:AbortSignal.timeout(45000)
         });
-        const {ticket, ...report} = await response.json();
-        if (!response.ok) throw new Error(report.error);
-        showAudit(report);
-        auditReport = report;
-        $("technical").hidden = false;
-        $("technical").open = false;
-        await assess(ticket, topic.value.trim());
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        original = data.profile;
+        restore();
+        fields.disabled = $("restore").hidden = searchButton.hidden = $("review").hidden = false;
+        auditStatus.textContent = data.manual ? "We couldn't infer the profile. Fill in your details below." :
+            "Profile ready for review. No AI searches have run yet.";
+        $("review-title").focus();
     } catch (error) {
-        auditStatus.textContent = error.constructor === Error ? error.message :
-            "The assessment was interrupted. Please retry later.";
+        auditStatus.textContent = error.constructor === Error ? error.message : "Could not prepare the profile. Please retry.";
         $("technical").open = true;
     } finally {
-        run.disabled = website.disabled = topic.disabled = false;
+        run.disabled = website.disabled = false;
         save.disabled = !auditReport;
+    }
+});
+
+$("edit").addEventListener("click", () => {
+    fields.disabled = $("restore").hidden = searchButton.hidden = false;
+    searchStatus.textContent = "Your previous report stays below until you run a new search.";
+    $("review-title").focus();
+});
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (fields.disabled || !ticket || run.disabled) return;
+    const profile = Object.fromEntries([...new FormData(form)].map(([k,v]) => [k, v.trim() || "Unknown"]));
+    resetReport();
+    run.disabled = website.disabled = save.disabled = fields.disabled = searchButton.disabled = $("restore").disabled = true;
+    $("progress").hidden = false;
+    $("progress").removeAttribute("value");
+    searchStatus.textContent = "Preparing your searches. Keep this tab open for a few minutes.";
+    auditStatus.textContent = "Website checked.";
+    try {
+        if (Date.now() - checkedAt > 8 * 60 * 1000) await checkWebsite();
+        await assess(ticket,profile);
+    } catch (error) {
+        searchStatus.textContent = error.constructor === Error ? error.message : "Search was interrupted. Please retry.";
+    } finally {
+        run.disabled = website.disabled = save.disabled = searchButton.disabled = $("restore").disabled = false;
+        fields.disabled = $("restore").hidden = searchButton.hidden = !!benchmark;
         $("progress").hidden = true;
     }
 });

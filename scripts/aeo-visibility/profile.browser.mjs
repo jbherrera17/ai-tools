@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { chromium } from 'playwright';
+import { readFile } from 'node:fs/promises';
+
+const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
+try {
+    const page = await browser.newPage({viewport:{width:390,height:850}});
+    const actions = [];
+    const profile = {name:'Example',topic:'accounting',industry:'finance',market:'United States',audience:'owners'};
+    const site = {brand:'example.com',pages:[{page:'https://example.com/',robots_allows:{},notes:[]}]};
+    await page.route('**/*', async route => {
+        const {origin,pathname} = new URL(route.request().url());
+        if (origin !== 'https://test.local') return route.abort();
+        if (pathname === '/api/aeo-visibility') return route.fulfill({json:{ticket:{signature:'test'},sites:[site]}});
+        if (pathname === '/api/aeo-benchmark') {
+            const data = route.request().postDataJSON();
+            actions.push(data.action);
+            if (data.action === 'profile') return route.fulfill({json:{profile}});
+            assert.equal(data.profile.topic,'bookkeeping');
+            assert.equal(data.profile.market,'San Diego');
+            const report = {profile:data.profile,measured:15,score:50,actions:[],domains:[],answers:[]};
+            return route.fulfill({body:[{profile:data.profile},{report},{pdf:'JVBERg=='}]
+                .map(v=>JSON.stringify(v)+'\n').join('')});
+        }
+        if (!/\.(html|mjs|css)$/.test(pathname)) return route.abort();
+        return route.fulfill({body:await readFile('public'+pathname),
+            contentType:pathname.endsWith('mjs')?'application/javascript':pathname.endsWith('css')?'text/css':'text/html'});
+    });
+    await page.goto('https://test.local/ai-search-visibility.html');
+    await page.fill('#website','example.com');
+    await page.click('#run-audit');
+    await page.waitForSelector('#profile-fields');
+    assert.deepEqual(actions,['profile']);
+    assert.equal(await page.inputValue('[name=topic]'),'accounting');
+    await page.fill('[name=topic]','changed');
+    await page.click('#restore');
+    assert.equal(await page.inputValue('[name=topic]'),'accounting');
+    await page.fill('[name=topic]','bookkeeping');
+    await page.fill('[name=market]','San Diego');
+    assert.match(await page.innerText('#example-question'), /bookkeeping in San Diego/);
+    assert.deepEqual(actions,['profile']);
+    await page.click('#run-search');
+    await page.waitForSelector('#benchmark');
+    assert.deepEqual(actions,['profile','search']);
+    assert.match(await page.innerText('#profile'), /bookkeeping/);
+    assert.ok(await page.isEnabled('#pdf'));
+    await page.click('#edit');
+    assert.equal(await page.inputValue('[name=market]'),'San Diego');
+    await page.fill('#website','another.example');
+    assert.ok(await page.isHidden('#review') && await page.isHidden('#benchmark'));
+    console.log('Mobile profile review, restore, confirmation, report and site reset passed');
+} finally {
+    await browser.close();
+}
