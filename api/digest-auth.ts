@@ -6,6 +6,9 @@ import {
 } from './lib/digest/auth.js';
 
 const destination = '/admin?section=daily-digest';
+function returnDestination(path: unknown) {
+  return path === '/skills' || path === '/living-book/studio' ? path : destination;
+}
 const flowValue = /^[A-Za-z0-9_-]{43}$/;
 const clearFlow = () => digestCookie(DIGEST_FLOW_COOKIE, '', 0, 'Lax');
 
@@ -29,7 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const verifier = randomBytes(32).toString('base64url');
     const state = randomBytes(32).toString('base64url');
     const challenge = createHash('sha256').update(verifier).digest('base64url');
-    const flow = Buffer.from(JSON.stringify({ verifier, state, expires: Date.now() + 600_000, destination: input?.returnTo === "/living-book/studio" ? "/living-book/studio" : destination })).toString('base64url');
+    const flow = Buffer.from(JSON.stringify({ verifier, state, expires: Date.now() + 600_000, destination: returnDestination(input?.returnTo) })).toString('base64url');
     const callback = new URL('/api/digest-auth', config.origin);
     callback.search = new URLSearchParams({ action: 'callback', state }).toString();
     const target = new URL('/auth/v1/authorize', config.url);
@@ -57,7 +60,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (typeof flow.verifier !== 'string' || !flowValue.test(flow.verifier) || typeof flow.state !== 'string' ||
         !flowValue.test(flow.state) || !Number.isFinite(flow.expires) || flow.expires < Date.now() ||
         !timingSafeEqual(new TextEncoder().encode(state), new TextEncoder().encode(flow.state))) throw new Error('Invalid sign-in');
-    if (flow.destination === '/living-book/studio') failureDestination = flow.destination;
+    failureDestination = returnDestination(flow.destination);
     const response = await fetch(config.url + '/auth/v1/token?grant_type=pkce', {
       method: 'POST', headers: { apikey: config.key, 'Content-Type': 'application/json' },
       body: JSON.stringify({ auth_code: code, code_verifier: flow.verifier }), signal: AbortSignal.timeout(12_000),
@@ -67,7 +70,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     const duration = typeof token === 'string' ? await verifyDigestSession(token, config) : null;
     if (!duration) throw new Error('Not the configured owner');
     res.setHeader('Set-Cookie', [clearFlow(), digestCookie(DIGEST_SESSION_COOKIE, token, duration)]);
-    return res.redirect(303, config.origin + (flow.destination === "/living-book/studio" ? flow.destination : destination));
+    return res.redirect(303, config.origin + failureDestination);
   } catch {
     return res.redirect(303, config.origin + failureDestination + (failureDestination.includes('?') ? '&' : '?') + 'error=signin');
   }

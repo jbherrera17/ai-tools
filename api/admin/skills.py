@@ -7,6 +7,7 @@ from urllib.parse import urlparse
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+from lib.skills_auth import owner_session_expiry
 from lib.supabase import (
     upsert_skill_sources, upsert_skills, upsert_skill_versions,
     upsert_skill_dependencies, upsert_skill_matches,
@@ -16,43 +17,20 @@ from lib.supabase import (
 from lib.matching import compute_match_suggestions
 
 
-def verify_admin_token(headers):
-    """Verify admin authentication token.
-
-    Short-circuits to True when ADMIN_API_TOKEN is unset (dev / open mode).
-    When the token is set, requires Authorization: Bearer <token> matching exactly.
-    """
-    admin_token = os.environ.get('ADMIN_API_TOKEN', '')
-    if not admin_token:
-        return True  # Dev/open mode — no token configured
-    auth_header = headers.get('Authorization', '')
-    if not auth_header.startswith('Bearer '):
-        return False
-    return auth_header[7:] == admin_token
-
-
 class handler(BaseHTTPRequestHandler):
     def send_json(self, data, status=200):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
+        self.send_header('Cache-Control', 'private, no-store')
+        self.send_header('Vary', 'Cookie')
         self.end_headers()
         self.wfile.write(json.dumps(data).encode())
 
     def send_error_json(self, message, status=400):
         self.send_json({'error': message}, status)
 
-    def do_OPTIONS(self):
-        self.send_response(200)
-        self.send_header('Access-Control-Allow-Origin', '*')
-        self.send_header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS')
-        self.send_header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-        self.end_headers()
-
     def do_POST(self):
-        if not verify_admin_token(self.headers):
+        if not owner_session_expiry(self.headers, write=True):
             self.send_error_json('Unauthorized', 401)
             return
 
@@ -88,7 +66,7 @@ class handler(BaseHTTPRequestHandler):
             self.send_error_json(str(e), 500)
 
     def do_PUT(self):
-        if not verify_admin_token(self.headers):
+        if not owner_session_expiry(self.headers, write=True):
             self.send_error_json('Unauthorized', 401)
             return
 

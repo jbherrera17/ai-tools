@@ -279,7 +279,7 @@ def _add_legacy_skill_aliases(skill):
 
 def get_all_skills(filters=None):
     """Get all skills from registry, optionally filtered. Adds legacy aliases for UI compat."""
-    client = get_public_client()
+    client = get_admin_client()
     query = client.table('skill_registry').select('*').order('department').order('name')
 
     if filters:
@@ -306,14 +306,14 @@ def get_all_skills(filters=None):
 
 def get_skill_sources():
     """Get all skill sources."""
-    client = get_public_client()
+    client = get_admin_client()
     response = client.table('skill_sources').select('*').order('name').execute()
     return response.data
 
 
 def get_skill_matches(status=None):
     """Get skill matches, optionally filtered by review status."""
-    client = get_public_client()
+    client = get_admin_client()
     query = client.table('skill_matches').select(
         '*, candidate:candidate_skill_id(*), matched:matched_skill_id(*)'
     ).order('confidence', desc=True)
@@ -327,7 +327,7 @@ def get_skill_matches(status=None):
 
 def get_unmatched_expert_skills():
     """Get non-Synergi skills with no approved match or adoption record."""
-    client = get_public_client()
+    client = get_admin_client()
     all_external = client.table('skill_registry').select('*').neq('source_type', 'synergi-original').order('name').execute()
     adopted = client.table('skill_adoptions').select('skill_id').execute()
     adopted_ids = {a['skill_id'] for a in adopted.data if a.get('skill_id')}
@@ -338,10 +338,19 @@ def get_unmatched_expert_skills():
     return [_add_legacy_skill_aliases(s) for s in all_external.data if s['id'] not in excluded]
 
 
+def get_skill_summary():
+    client = get_admin_client()
+    summary = client.table('skill_stats').select('total_skills,departments').single().execute().data
+    for category, field in [('skill', 'skill_entries'), ('context-reference', 'context_entries')]:
+        summary[field] = (client.table('skill_registry').select('id', count='exact', head=True)
+                          .eq('category', category).execute().count)
+    return summary
+
+
 def get_skill_stats():
     """Get dashboard stats for skills registry. Reads from v2 views, plus
     category counts and dependency count for the curator surface."""
-    client = get_public_client()
+    client = get_admin_client()
 
     skill_stats = client.table('skill_stats').select('*').execute()
     s = skill_stats.data[0] if skill_stats.data else {}
@@ -597,7 +606,7 @@ def _resolve_skill_id(identifier):
     if _UUID_RE.match(identifier):
         return identifier
 
-    client = get_public_client()
+    client = get_admin_client()
     # Try slug first (most user-facing form)
     lookup = client.table('skill_registry').select('id').eq('slug', identifier).execute()
     if lookup.data:
@@ -618,7 +627,7 @@ def get_skill_dependencies(identifier):
     uuid = _resolve_skill_id(identifier)
     if uuid is None:
         return None
-    client = get_public_client()
+    client = get_admin_client()
     response = client.table('skill_dependency_graph').select('*').eq('skill_id', uuid).execute()
     return response.data
 
@@ -631,7 +640,7 @@ def get_skill_dependents(identifier):
     uuid = _resolve_skill_id(identifier)
     if uuid is None:
         return None
-    client = get_public_client()
+    client = get_admin_client()
     response = client.table('skill_dependency_graph').select('*').eq('depends_on_id', uuid).execute()
     return response.data
 

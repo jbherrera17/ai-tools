@@ -251,7 +251,7 @@ CREATE TRIGGER skill_dependencies_updated_at
 
 -- ============================================
 -- ROW LEVEL SECURITY
--- Public read everything; service role full access for writes.
+-- Only the backend service role can access registry data.
 -- ============================================
 ALTER TABLE skill_sources       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE skill_registry      ENABLE ROW LEVEL SECURITY;
@@ -259,20 +259,6 @@ ALTER TABLE skill_versions      ENABLE ROW LEVEL SECURITY;
 ALTER TABLE skill_matches       ENABLE ROW LEVEL SECURITY;
 ALTER TABLE skill_adoptions     ENABLE ROW LEVEL SECURITY;
 ALTER TABLE skill_dependencies  ENABLE ROW LEVEL SECURITY;
-
-CREATE POLICY "Public read skill_sources"       ON skill_sources       FOR SELECT USING (true);
-CREATE POLICY "Public read skill_registry"      ON skill_registry      FOR SELECT USING (true);
-CREATE POLICY "Public read skill_versions"      ON skill_versions      FOR SELECT USING (true);
-CREATE POLICY "Public read skill_matches"       ON skill_matches       FOR SELECT USING (true);
-CREATE POLICY "Public read skill_adoptions"     ON skill_adoptions     FOR SELECT USING (true);
-CREATE POLICY "Public read skill_dependencies"  ON skill_dependencies  FOR SELECT USING (true);
-
-CREATE POLICY "Service full access skill_sources"       ON skill_sources       FOR ALL USING (true);
-CREATE POLICY "Service full access skill_registry"      ON skill_registry      FOR ALL USING (true);
-CREATE POLICY "Service full access skill_versions"      ON skill_versions      FOR ALL USING (true);
-CREATE POLICY "Service full access skill_matches"       ON skill_matches       FOR ALL USING (true);
-CREATE POLICY "Service full access skill_adoptions"     ON skill_adoptions     FOR ALL USING (true);
-CREATE POLICY "Service full access skill_dependencies"  ON skill_dependencies  FOR ALL USING (true);
 
 -- ============================================
 -- VIEWS
@@ -335,3 +321,9 @@ SELECT
   COUNT(*) AS dependent_count
 FROM skill_dependencies d
 GROUP BY d.depends_on_id;
+
+REVOKE ALL ON public.skill_sources, public.skill_registry, public.skill_versions,
+    public.skill_matches, public.skill_adoptions, public.skill_dependencies,
+    public.skill_stats, public.skill_version_stats, public.skill_match_stats,
+    public.skill_dependency_graph, public.skill_dependent_count
+FROM PUBLIC, anon, authenticated;

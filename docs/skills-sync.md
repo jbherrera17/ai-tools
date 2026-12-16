@@ -4,6 +4,14 @@
 **Mirror:** the `skill_registry` table in Supabase.
 **Direction:** one-way, FS → DB. The DB never feeds back into the filesystem.
 
+## Dashboard and owner access
+
+The public `/skills` page shows an overview and aggregate counts. The browser, reviews, suggestions, sources, dependency graph, detailed statistics and sync require the same verified Google owner as [Daily Digest](daily-digest.md#google-sign-in). Sign-out clears that shared session. No admin token or open development mode grants registry access.
+
+For rollout, verify the Google settings in the linked guide, including `DAILY_DIGEST_AUTH_MODE=google`, and set the server-only `SUPABASE_SERVICE_ROLE_KEY`. Deploy the updated handlers and apply [the registry migration](../supabase/migrations/20261216180000_private_skills.sql) to the existing Supabase project in the same release. The migration removes direct client access to registry tables and views. Do not rerun the destructive schema bootstrap on existing data.
+
+Verify that an anonymous visitor sees the summary, that `GET /api/skills` returns 401, and that the owner can sign in at `/skills` and open the browser. Use Sync Registry for manual JSON uploads. Automated sync should use the CLI below.
+
 ## Why a mirror exists
 
 Skills are authored in the filesystem so any harness — Claude CLI, CoWork, Codex, an IDE plugin — can read and write them directly. The DB exists only so the Vercel-hosted Higgins runtime (`api/chat.ts`) and the skills admin UI can see the same content. Vercel functions can't reach the workspace filesystem, so the content has to be mirrored somewhere they *can* reach.

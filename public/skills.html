@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Skills Registry | AI.JBHerrera</title>
+    <meta name="description" content="See how Insight 360 teams turn business knowledge into reusable AI skills for planning and producing campaigns.">
+    <title>Skill Registry | AI.JBHerrera</title>
 
     <script>
       (function(){
@@ -273,28 +274,35 @@
         .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; margin-top: 1.25rem; }
         .modal h3 { font-size: 18px; margin-bottom: 1rem; font-weight: 600; }
 
-        /* Auth screen */
-        .auth-screen {
-            display: flex; justify-content: center; align-items: center;
-            min-height: calc(100vh - var(--nav-height));
-        }
-        .auth-box {
-            background: var(--color-surface);
+        [hidden] { display: none !important; }
+        .navbar-links { overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
+        .navbar-brand { flex-shrink: 0; margin-right: 1rem; }
+        .overview { max-width: 1120px; margin: auto; padding: 3rem 2rem; }
+        .registry-hero {
+            display: grid; grid-template-columns: 3fr 2fr; gap: 24px; align-items: center;
+            background: radial-gradient(ellipse at right, var(--color-primary-soft), transparent 65%), var(--color-surface);
+            padding: clamp(24px,4vw,56px); border-radius: var(--radius-lg);
             border: 1px solid var(--color-border-subtle);
-            padding: 2rem; border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-md);
-            width: 360px; text-align: center;
         }
-        .auth-box h2 { margin-bottom: 0.4rem; font-size: 22px; font-weight: 600; }
-        .auth-box p  { color: var(--color-text-secondary); font-size: 14px; margin-bottom: 1.25rem; }
-        .auth-box input {
-            width: 100%; padding: 0.7rem;
-            border: 1px solid var(--color-border);
-            border-radius: var(--radius-md);
-            margin-bottom: 1rem; font-size: 14px;
-            background: var(--color-surface); color: var(--color-text);
-            font-family: inherit;
-        }
+        .registry-hero-art { width: 100%; color: var(--color-primary); }
+        .eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 700; color: var(--color-primary-hover); }
+        [data-theme="dark"] .eyebrow { color: var(--color-primary); }
+        .registry-hero h1 { font-size: clamp(36px,5vw,66px); letter-spacing: -.055em; line-height: 1.08; margin: 12px 0 20px; }
+        .overview p { color: var(--color-text-secondary); font-size: 16px; line-height: 1.55; }
+        .registry-hero .lead { color: var(--color-text); font-size: 20px; margin-bottom: 10px; line-height: 1.4; }
+        .registry-hero button { margin-top: 22px; background: var(--gradient-brand); }
+        .registry-hero .access { font-size: 13px; margin-top: 10px; }
+        .figures { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin: 28px 0; }
+        .figures div + div { border-left: 1px solid var(--color-border); }
+        .figures dt { font-size: 14px; color: var(--color-text-secondary); }
+        .figures dd { font-size: 32px; font-weight: 650; letter-spacing: -.04em; }
+        .overview h2 { margin: 40px 0 8px; font-size: 30px; letter-spacing: -.035em; }
+        .workflow { display: grid; grid-template-columns: repeat(3,1fr); list-style: none; gap: 16px; margin-top: 22px; padding: 0; }
+        .workflow li { background: var(--color-surface); border-radius: var(--radius-lg); padding: 24px; border: 1px solid var(--color-border-subtle); }
+        .workflow h3 { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; font-size: 20px; }
+        .workflow span { background: var(--color-primary-soft); padding: 7px 9px; border-radius: var(--radius-md); }
+        .nav-item { width: 100%; background: transparent; border: none; font-family: inherit; }
+        .main { min-width: 0; }
 
         /* Sections */
         .section { display: none; }
@@ -456,7 +464,15 @@
         .match-skill h4.clickable:hover { color: var(--color-primary); }
 
         @media (max-width: 768px) {
-            .skills-sidebar { display: none; }
+            .overview { padding: 20px 16px; }
+            .registry-hero, .workflow { grid-template-columns: 1fr; }
+            .registry-hero-art { display: none; }
+            .figures dt { font-size: 12px; }
+            .app { flex-direction: column; }
+            .skills-sidebar { position: static; width: 100%; height: auto; }
+            .skills-sidebar h1, .skills-sidebar .subtitle { display: none; }
+            .sidebar-nav, .sidebar-footer { display: flex; flex-wrap: wrap; }
+            .nav-item, .sidebar-footer button { width: auto !important; }
             .main { margin-left: 0; padding: 1.25rem; }
             .skill-drawer { width: 100%; max-width: 100%; }
         }
@@ -495,48 +511,86 @@
   </div>
 </nav>
 
-<!-- Auth Screen -->
-<div id="authScreen" class="auth-screen">
-    <div class="auth-box">
-        <h2>Skills Registry</h2>
-        <p>Enter admin token to manage skills</p>
-        <input type="password" id="tokenInput" placeholder="Admin token..." onkeydown="if(event.key==='Enter')authenticate()">
-        <button class="btn btn-primary" style="width:100%" onclick="authenticate()">Sign In</button>
-        <p style="margin-top:1rem;font-size:12px;color:var(--color-text-tertiary)">
-            <a href="#" onclick="skipAuth()" style="color:var(--color-primary)">Browse read-only</a>
-        </p>
-    </div>
-</div>
+<main class="overview" id="overview">
+    <section class="registry-hero">
+        <div>
+            <div class="eyebrow">Executive Summary</div>
+            <h1>Skill Registry</h1>
+            <p class="lead">Capture how your best people work so the whole team can repeat it with AI.</p>
+            <p>A skill gives AI a set of steps for a specific task. The registry tracks each skill’s source, version and supporting material. When a process changes, we can see which skills rely on it and review them together.</p>
+            <button class="btn btn-primary" id="login">Sign in with Google</button>
+            <p class="access" id="loginStatus" role="status">Owner access to Skills Browser, Match Review, Suggestions and Sync Registry.</p>
+        </div>
+        <svg class="registry-hero-art" viewBox="0 0 360 290" fill="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="sheet" x2="1" y2="1">
+                    <stop stop-color="var(--color-primary)"/>
+                    <stop offset="1" stop-color="var(--color-secondary)"/>
+                </linearGradient>
+                <path id="tile" d="M72 88 Q62 82 72 76 L169 25 Q180 19 191 25 L288 76 Q298 82 288 88 L191 139 Q180 145 169 139Z"/>
+            </defs>
+            <g stroke="currentColor" stroke-width="1.5">
+                <path d="M29 100v88l151 80 151-80v-88L180 20Z" opacity=".4" stroke-dasharray="4 5"/>
+                <path d="M29 100v44l151 80 151-80v-44M29 188l151-80 151 80" opacity=".55"/>
+                <g fill="var(--color-surface)" stroke-width="3">
+                    <circle cx="29" cy="100" r="6"/><circle cx="331" cy="100" r="6"/>
+                    <circle cx="29" cy="188" r="6"/><circle cx="331" cy="188" r="6"/>
+                    <circle cx="180" cy="268" r="6"/>
+                </g>
+                <use href="#tile" y="102" fill="currentColor" fill-opacity=".14"/>
+                <use href="#tile" y="68" fill="currentColor" fill-opacity=".3"/>
+                <use href="#tile" y="34" fill="var(--color-surface)"/>
+                <use href="#tile" fill="url(#sheet)" stroke="none"/>
+            </g>
+            <path d="M180 49Q185 78 230 82Q185 86 180 115Q175 86 130 82Q175 78 180 49" fill="white"/>
+        </svg>
+    </section>
+    <dl class="figures" id="figures" hidden>
+        <div><dt>Reusable skills</dt><dd id="skill_entries"></dd></div>
+        <div><dt>Context references</dt><dd id="context_entries"></dd></div>
+        <div><dt>Departments</dt><dd id="departments"></dd></div>
+    </dl>
+    <section>
+        <h2>How we use skills in i360</h2>
+        <p>In Insight 360 (i360), we pair skills with business context. Here’s how a marketing team can take one campaign from a brand brief to a first draft.</p>
+        <ol class="workflow">
+            <li><h3><span class="eyebrow">01</span>Align</h3><p>Use a brand voice skill to turn examples of past writing into guidelines for tone, vocabulary and style.</p></li>
+            <li><h3><span class="eyebrow">02</span>Strategy</h3><p>Give a planning skill the audience profile and campaign goal. It can propose topics and explain why each one matters to that audience.</p></li>
+            <li><h3><span class="eyebrow">03</span>Execute</h3><p>Choose a topic and use a writing skill with the same voice guidelines to draft an article for the team to review.</p></li>
+        </ol>
+    </section>
+</main>
 
 <!-- Main App -->
-<div id="mainApp" class="app" style="display:none">
+<div id="mainApp" class="app" hidden>
     <!-- Sidebar -->
     <aside class="skills-sidebar">
         <h1>Skills Registry</h1>
         <p class="subtitle">Review &amp; Manage Skills</p>
         <div class="sidebar-nav">
-            <div class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
+            <button class="nav-item active" data-section="dashboard" onclick="showSection('dashboard')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
                 Dashboard
-            </div>
-            <div class="nav-item" data-section="skills" onclick="showSection('skills')">
+            </button>
+            <button class="nav-item" data-section="skills" onclick="showSection('skills')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
                 Skills Browser
-            </div>
-            <div class="nav-item" data-section="matches" onclick="showSection('matches')">
+            </button>
+            <button class="nav-item" data-section="matches" onclick="showSection('matches')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><path d="M11 18H8a2 2 0 0 1-2-2V9"/></svg>
                 Match Review
-            </div>
-            <div class="nav-item" data-section="suggestions" onclick="showSection('suggestions')">
+            </button>
+            <button class="nav-item" data-section="suggestions" onclick="showSection('suggestions')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>
                 Suggestions
-            </div>
-            <div class="nav-item" data-section="sources" onclick="showSection('sources')">
+            </button>
+            <button class="nav-item" data-section="sources" onclick="showSection('sources')">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
                 Sources
-            </div>
+            </button>
         </div>
         <div class="sidebar-footer">
+            <button id="logout" class="btn btn-ghost btn-sm" style="width:100%">Sign out</button>
             <button class="btn btn-outline btn-sm" style="width:100%" onclick="openSyncModal()">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
                 Sync Registry
@@ -548,6 +602,7 @@
         <!-- Dashboard -->
         <div id="section-dashboard" class="section active">
             <div class="page-header"><h2>Dashboard</h2></div>
+            <div id="dashboardOverview"></div>
             <div class="stats-grid" id="statsGrid"></div>
             <div class="card">
                 <div class="card-header"><h3>Quick Actions</h3></div>
@@ -742,8 +797,7 @@
     });
 
     // State
-    let authToken = localStorage.getItem('skills_admin_token') || '';
-    let isReadOnly = false;   // toggled true only on a 401 from a write
+    localStorage.removeItem('skills_admin_token');
     let skills = [];
     let matches = [];
     let suggestions = [];
@@ -752,58 +806,92 @@
     let registryJson = null;
     let currentMatchFilter = '';
 
-    function authenticate() {
-        authToken = document.getElementById('tokenInput').value;
-        localStorage.setItem('skills_admin_token', authToken);
-        isReadOnly = false;
-        showApp();
+    const login = document.getElementById('login');
+    const statusMessage = document.getElementById('loginStatus');
+    const overview = document.getElementById('overview');
+    const app = document.getElementById('mainApp');
+    if (new URLSearchParams(location.search).get('error') === 'signin') {
+        statusMessage.textContent = 'Sign-in failed. Try again with the authorized Google account.';
+        history.replaceState(null, '', location.pathname);
     }
 
-    function skipAuth() {
-        isReadOnly = true;
-        showApp();
+    login.onclick = async () => {
+        login.disabled = true;
+        try {
+            const response = await fetch('/api/digest-auth', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ returnTo: '/skills' })
+            });
+            if (!response.ok) throw new Error();
+            location.assign((await response.json()).url);
+        } catch {
+            statusMessage.textContent = 'Google sign-in is unavailable. Please try again later.';
+            login.disabled = false;
+        }
+    };
+
+    document.getElementById('logout').onclick = async () => {
+        try {
+            const response = await fetch('/api/digest-auth', { method: 'DELETE' });
+            if (!response.ok) throw new Error();
+            location.replace('/skills');
+        } catch {
+            showToast('Sign-out failed. Please try again.', 'error');
+        }
+    };
+
+    async function initialize() {
+        try {
+            const response = await fetch('/api/skills/session');
+            if (!response.ok) throw new Error();
+            const { expiresAt } = await response.json();
+            const remaining = expiresAt * 1000 - Date.now();
+            if (remaining > 0) {
+                document.getElementById('dashboardOverview').append(...overview.querySelectorAll('section'));
+                document.getElementById('dashboardOverview').className = 'overview';
+                login.hidden = statusMessage.hidden = true;
+                overview.hidden = true;
+                app.hidden = false;
+                setTimeout(() => location.reload(), Math.min(remaining, 3600000));
+                loadDashboard();
+                return;
+            }
+        } catch {
+            statusMessage.textContent = 'Unable to check your session. Please try signing in again.';
+        }
+        try {
+            const response = await fetch('/api/skills/summary');
+            if (!response.ok) return;
+            const summary = await response.json();
+            for (const field of ['skill_entries', 'context_entries', 'departments']) {
+                if (!Number.isInteger(summary[field])) return;
+                document.getElementById(field).textContent = summary[field].toLocaleString();
+            }
+            document.getElementById('figures').hidden = false;
+        } catch { /* The overview also works without live counts. */ }
     }
+    initialize();
+    window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
 
-    function showApp() {
-        document.getElementById('authScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'flex';
-        loadDashboard();
-    }
-
-    function showAuthScreen() {
-        document.getElementById('mainApp').style.display = 'none';
-        document.getElementById('authScreen').style.display = 'flex';
-    }
-
-    // Production has ADMIN_API_TOKEN unset (open dev mode), so the
-    // gate is unnecessary by default. Auto-enter the app; if any write
-    // returns 401 later, apiAdmin() flips to read-only and surfaces the
-    // gate so the user can drop in a token.
-    showApp();
-
-    async function apiPublic(endpoint) {
-        const response = await fetch(`/api/skills/${endpoint}`);
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error || 'API Error');
-        return data;
-    }
-
-    async function apiAdmin(endpoint, options = {}) {
-        const headers = {
-            'Content-Type': 'application/json',
-            ...options.headers,
-        };
-        if (authToken) headers['Authorization'] = `Bearer ${authToken}`;
-
-        const response = await fetch(`/api/admin/skills/${endpoint}`, { ...options, headers });
+    async function registryRequest(url, options) {
+        const response = await fetch(url, options);
         if (response.status === 401) {
-            isReadOnly = true;
-            showAuthScreen();
-            throw new Error('Auth required — please sign in');
+            location.replace('/skills');
+            throw new Error('Sign in again to continue.');
         }
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || 'API Error');
         return data;
+    }
+
+    function apiRead(endpoint) {
+        return registryRequest('/api/skills/' + endpoint);
+    }
+
+    function apiAdmin(endpoint, options) {
+        return registryRequest('/api/admin/skills/' + endpoint, {
+            ...options, headers: { 'Content-Type': 'application/json' }
+        });
     }
 
     function showSection(name) {
@@ -821,7 +909,7 @@
 
     async function loadDashboard() {
         try {
-            stats = await apiPublic('stats');
+            stats = await apiRead('stats');
             renderStats();
         } catch (e) {
             showToast(e.message, 'error');
@@ -844,7 +932,7 @@
 
     async function loadSkills() {
         try {
-            const data = await apiPublic('');
+            const data = await apiRead('');
             skills = data.skills || [];
             renderSkillsTable(skills);
         } catch (e) { showToast(e.message, 'error'); }
@@ -884,7 +972,7 @@
 
     async function loadMatches() {
         try {
-            const data = await apiPublic(`matches${currentMatchFilter ? '?status=' + currentMatchFilter : ''}`);
+            const data = await apiRead(`matches${currentMatchFilter ? '?status=' + currentMatchFilter : ''}`);
             matches = data.matches || [];
             renderMatchTabs();
             renderMatches();
@@ -963,7 +1051,7 @@
                 </div>
                 ${m.reviewer_notes ? `<div style="margin-top:0.75rem;padding:0.5rem;background:var(--color-bg-secondary);border-radius:var(--radius-md);font-size:12px"><strong>Notes:</strong> ${escapeHtml(m.reviewer_notes)}</div>` : ''}
                 <div class="match-actions">
-                    ${!isReadOnly && m.review_status === 'pending' ? `
+                    ${m.review_status === 'pending' ? `
                         <button class="btn btn-success btn-sm" onclick="reviewMatch('${m.id}','approved')">Approve</button>
                         <button class="btn btn-danger btn-sm"  onclick="reviewMatch('${m.id}','rejected')">Reject</button>
                     ` : ''}
@@ -994,7 +1082,7 @@
 
     async function loadSuggestions() {
         try {
-            const data = await apiPublic('suggestions');
+            const data = await apiRead('suggestions');
             suggestions = data.suggestions || [];
             renderSuggestions();
         } catch (e) { showToast(e.message, 'error'); }
@@ -1019,7 +1107,7 @@
                     <span class="badge badge-gray">${escapeHtml(s.license || '')}</span>
                 </div>
                 <div style="margin-bottom:0.75rem">${(s.keywords || []).slice(0, 5).map(k => `<span class="keyword">${escapeHtml(k)}</span>`).join('')}</div>
-                ${!isReadOnly ? `<button class="btn btn-success btn-sm" onclick="openAdoptModal('${s.id}','${escapeHtml(s.name)}','${s.current_version || '1.0.0'}')">Adopt</button>` : ''}
+                <button class="btn btn-success btn-sm" onclick="openAdoptModal('${s.id}','${escapeHtml(s.name)}','${s.current_version || '1.0.0'}')">Adopt</button>
             </div>
         `).join('');
     }
@@ -1055,7 +1143,7 @@
 
     async function loadSources() {
         try {
-            const data = await apiPublic('sources');
+            const data = await apiRead('sources');
             sources = data.sources || [];
             renderSources();
         } catch (e) { showToast(e.message, 'error'); }
@@ -1082,7 +1170,6 @@
     }
 
     function openSyncModal() {
-        if (isReadOnly) { showToast('Sign in to sync registry', 'error'); return; }
         document.getElementById('syncModal').classList.add('active');
         document.getElementById('syncStatus').style.display = 'none';
         document.getElementById('syncBtn').disabled = true;
@@ -1162,7 +1249,7 @@
         let skill = (skills || []).find(s => s.slug === slug);
         if (!skill) {
             try {
-                const data = await apiPublic('');
+                const data = await apiRead('');
                 skills = data.skills || [];
                 skill = skills.find(s => s.slug === slug);
             } catch (e) { showToast(e.message, 'error'); return; }
@@ -1208,8 +1295,8 @@
         // Edges fetched in parallel — typically returns in well under 200ms.
         try {
             const [depsRes, dependentsRes] = await Promise.all([
-                apiPublic(`${encodeURIComponent(slug)}/dependencies`),
-                apiPublic(`${encodeURIComponent(slug)}/dependents`),
+                apiRead(`${encodeURIComponent(slug)}/dependencies`),
+                apiRead(`${encodeURIComponent(slug)}/dependents`),
             ]);
             renderDrawerEdges('drawerDepsList', 'drawerDepsCount', depsRes.dependencies || [], 'outgoing');
             renderDrawerEdges('drawerDependentsList', 'drawerDependentsCount', dependentsRes.dependents || [], 'incoming');

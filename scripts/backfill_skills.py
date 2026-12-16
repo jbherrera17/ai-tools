@@ -3,14 +3,11 @@
 backfill_skills.py — One-off Phase 1 backfill for REQ-001 (Skills Governance Layer).
 
 Walks AIDevelopment/.agents/skills/, builds a JSON registry in the same shape
-the synergi-skills-updater emits, and writes it to stdout. Pipe the output to
-the /api/admin/skills/sync endpoint to populate the Supabase registry.
+the synergi-skills-updater emits, and writes it to stdout. Upload the output through Sync Registry on /skills.
 
 USAGE
     python3 scripts/backfill_skills.py > /tmp/skills-registry.json
-    vercel curl -X POST -H "Content-Type: application/json" \
-        --data @/tmp/skills-registry.json \
-        https://<deployment-url>/api/admin/skills/sync
+    Sign in at /skills and choose Sync Registry to upload the JSON.
 
 Skips *-shared folders (they hold shared context files, not skills).
 

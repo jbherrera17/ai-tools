@@ -20,8 +20,7 @@ USAGE
     python3 scripts/sync_skills.py --verbose   # print one line per row touched
 
 The sync hits Supabase directly using SUPABASE_SERVICE_ROLE_KEY from .env.local.
-The HTTP POST path via /api/admin/skills/sync remains available for the
-synergi-skills-updater repo (REQ-001 Phase 5) once it goes live.
+The separate /api/admin/skills/sync path requires a signed-in browser session.
 """
 
 import argparse

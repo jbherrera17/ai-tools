@@ -85,4 +85,4 @@ When creating a new skill:
 - [ ] Supporting files (if any) use the standard names from the table above
 - [ ] Links to other skills/contexts use markdown inline format `[text](path)`
 - [ ] No subdirectories, no non-`.md` content that needs versioning
-- [ ] After commit: re-run `scripts/backfill_skills.py` and POST to `/api/admin/skills/sync` to land it in the registry (until Phase 5 cron handles this automatically)
+- [ ] After commit: run `npm run sync-skills` to land it in the registry (until Phase 5 cron handles this automatically)

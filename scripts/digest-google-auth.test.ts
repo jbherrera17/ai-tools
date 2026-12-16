@@ -172,3 +172,20 @@ scenario('Studio native form redirects through the existing PKCE flow without a 
  }
  const wrong=call('POST',{}, {origin:'https://attacker.invalid','content-type':'application/x-www-form-urlencoded'});wrong.body='returnTo=%2Fliving-book%2Fstudio';const forbidden=response();await auth(wrong,forbidden.res);assert.equal(forbidden.state.status,403);
 });
+
+scenario('Google sign-in returns the registry owner to /skills on success or failure', async () => {
+  const req = call('POST', {}, { origin: settings.DAILY_DIGEST_APP_ORIGIN });
+  req.body = { returnTo: '/skills' };
+  const began = response();
+  await auth(req, began.res);
+  const cookie = String(began.state.headers['Set-Cookie']).split(';')[0];
+  const callback = new URL(new URL(String(began.state.body.url)).searchParams.get('redirect_to')!);
+  for (const ok of [true, false]) {
+    globalThis.fetch = async url => String(url).includes('/token')
+      ? Response.json({ access_token: jwt() }) : Response.json(ok ? owner : {});
+    const result = response();
+    await auth(call('GET', { action: 'callback', state: callback.searchParams.get('state'), code: 'test' },
+      { cookie }), result.res);
+    assert.equal(result.state.location, settings.DAILY_DIGEST_APP_ORIGIN + (ok ? '/skills' : '/skills?error=signin'));
+  }
+});
