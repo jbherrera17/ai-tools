@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { generateText } from 'ai';
 import { z } from 'zod';
-import postgres from 'postgres';
+import type postgres from 'postgres';
 import { createHmac } from 'node:crypto';
 import bank from '../public/scripts/gtm-bank.json';
 import { getGatewayProviderOptions } from './lib/gatewayByok.js';
@@ -22,7 +22,8 @@ let sql: ReturnType<typeof postgres> | undefined;
 async function reserve(ip:string) {
   const secret=process.env.GTM_QUOTA_SECRET||process.env.CRON_SECRET;
   if(!secret||!process.env.POSTGRES_URL) throw new Error('Quota unavailable');
-  const db=sql||=postgres(process.env.POSTGRES_URL,{max:1,prepare:false,idle_timeout:10,connect_timeout:8});
+  // Postgres 4 is ESM-only; load it lazily from the Vercel CommonJS function.
+  const db=sql||=(await import('postgres')).default(process.env.POSTGRES_URL,{max:1,prepare:false,idle_timeout:10,connect_timeout:8});
   const bucket=createHmac('sha256',secret).update('gtm:'+ip).digest('hex');
   return db.begin(async tx=>{
     await tx`select pg_advisory_xact_lock(46100381)`;

@@ -61,7 +61,7 @@ function loadCursor(index){cursor=index;const existing=state.answers[state.selec
  }message='';state.stage='questions';save();render();}
 async function api(payload){
  const r=await fetch('/api/gtm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(55000)});
- const data=await r.json();if(!r.ok)throw Error(data.error||'AI unavailable.');return data;
+ let data;try{data=await r.json();}catch{throw Error('AI analysis is temporarily unavailable. Your responses are safe.');}if(!r.ok)throw Error(data.error||'AI unavailable.');return data;
 }
 function record(q,answer,score,rationale,method){
  state.answers[q.id]={answer,score,rationale,method};state.narrative=null;state.method=null;
