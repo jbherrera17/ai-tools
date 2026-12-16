@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Search Visibility — AI.JBHerrera</title>
-    <meta name="description" content="Audit crawler access and benchmark AI search answers about Synergi AI and Collaborative Capitalism."/>
+    <meta name="description" content="Check a public website for AI crawler access, indexing restrictions and readable content, then review AI answers."/>
 
     <!-- Theme: set before paint to avoid light-flash for dark users -->
     <script>
@@ -53,7 +53,7 @@
 <header class="hero">
     <div class="hero-tag">ANSWER ENGINE OPTIMIZATION</div>
     <h1 class="text-display">AI Search Visibility</h1>
-    <p>Check what crawlers can access. Then measure what AI answers actually say.</p>
+    <p>Find out what AI search crawlers can read on your website.</p>
 </header>
 
 <!-- Main content -->
@@ -61,17 +61,28 @@
     <section class="card aeo-section" aria-labelledby="technical-title">
         <header>
             <span class="aeo-kicker">01 / TECHNICAL CHECK</span>
-            <h2 id="technical-title">Can crawlers reach these pages?</h2>
-            <p>Checks the served robots.txt, initial HTML, canonicals and indexing directives on a fixed set of public pages. It does not prove indexing, ranking, or how a named crawler gets through a firewall.</p>
+            <h2 id="technical-title">Check a website</h2>
+            <p>We check one public page over HTTPS, including its crawler rules, indexing directives and initial HTML. Search engines decide which pages to index and cite.</p>
         </header>
-        <div class="aeo-actions">
-            <button class="btn btn-primary" id="run-audit" type="button">Run live audit</button>
-            <button class="btn btn-outline" id="save-report" type="button" disabled>Download report</button>
-        </div>
+        <form id="audit-form">
+            <div class="aeo-grid">
+                <label>Website or page URL
+                    <input class="input" id="website" required maxlength="2048" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" aria-describedby="url-help">
+                </label>
+                <label>Topic for discovery prompts (optional)
+                    <input class="input" id="topic" maxlength="100" placeholder="e.g. small business accounting">
+                </label>
+            </div>
+            <p class="aeo-status" id="url-help">Use a public address. Query parameters and fragments are ignored.</p>
+            <div class="aeo-actions">
+                <button class="btn btn-primary" id="run-audit" type="submit">Run live audit</button>
+                <button class="btn btn-outline" id="save-report" type="button" disabled>Download report</button>
+            </div>
+        </form>
         <p class="aeo-status" id="audit-status" role="status"></p>
         <div id="audit-results"></div>
     </section>
-    <section class="card aeo-section" aria-labelledby="panel-title">
+    <section hidden id="benchmark" class="card aeo-section" aria-labelledby="panel-title">
         <header>
             <span class="aeo-kicker">02 / ANSWER BENCHMARK</span>
             <h2 id="panel-title">What do search-enabled AI answers say?</h2>

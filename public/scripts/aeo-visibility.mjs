@@ -22,12 +22,21 @@ function download(name, content, type) {
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-async function get(suffix = "") {
-    const response = await fetch("/api/aeo-visibility" + suffix, {
-        signal: AbortSignal.timeout(65000)
-    });
-    if (!response.ok) throw new Error("HTTP " + response.status);
-    return response.json();
+function sitePrompts(site, topic) {
+    const brand = site.brand;
+    const questions = [
+        ["branded", "What does " + brand + " offer and who is it for? Cite your sources."],
+        ["branded", "What are the key facts about " + brand + " that its official website confirms? Link each fact to a source."]
+    ];
+    if (topic) {
+        questions.push(
+            ["discovery", "Which websites would you recommend for " + topic + " and why? Include links."],
+            ["discovery", "Where can I find reliable information about " + topic + "? Compare three sources."]
+        );
+    }
+    return questions.map(([mode, query], i) => ({
+        brand, mode, query, id: brand + "-" + (i + 1)
+    }));
 }
 function addPrompt(p) {
     const card = node("article", null, "aeo-item");
@@ -67,6 +76,9 @@ function showAudit(report) {
             card.append(node("p", bots.join(" · ")));
             if ("title" in page) {
                 card.append(node("p", "Title: " + (page.title || "(none)") + " · " + page.visible_words + " initial text words"));
+                card.append(node("p", "Main heading: " + (page.h1.filter(Boolean).join(" · ") || "missing")));
+                card.append(node("p", "Meta description: " + (page.meta_description ? "present" : "missing")));
+                card.append(node("p", "Restrictive directives: " + (page.directive_signals.join(", ") || "none detected")));
                 card.append(node("p", "Canonical: " + (page.canonicals.join(", ") || "missing")));
             }
             if (page.robots_redirect) card.append(node("p", "robots.txt points to: " + page.robots_redirect));
@@ -98,21 +110,51 @@ function showReviews(groups) {
 }
 function canSave() { save.disabled = !auditReport && !reviewed.length; }
 
-run.addEventListener("click", async () => {
-    run.disabled = true;
-    auditStatus.textContent = "Checking public pages. This can take up to a minute.";
+$("audit-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (run.disabled) return;
+    const website = $("website"), topic = $("topic");
+    run.disabled = website.disabled = topic.disabled = true;
+    ++importVersion;
+    auditReport = null;
+    reviewed = [];
+    prompts = [];
+    for (const element of [auditResults, reviewResults, panel, reviewStatus]) element.replaceChildren();
+    $("benchmark").hidden = true;
+    canSave();
+    auditStatus.textContent = "Checking crawler access and page content…";
     try {
-        const report = await get("?view=live");
+        const response = await fetch("/api/aeo-visibility", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: website.value.trim().split(/[?#]/)[0] }),
+            signal: AbortSignal.timeout(65000)
+        });
+        const report = await response.json();
+        if (!response.ok) {
+            auditStatus.textContent = report.error || "Could not check this website.";
+            return;
+        }
         showAudit(report);
         auditReport = report;
-        auditStatus.textContent = "Checked " + new Date(report.created_utc).toLocaleString() +
-            ". Results may be served from a short-lived cache.";
+        const site = report.sites[0], page = site.pages[0];
+        const summary = !("title" in page) ? "Page content could not be verified."
+            : page.notes.length ? "Review the findings below." : "No issues detected in these checks.";
+        auditStatus.textContent = summary + " Checked " + new Date(report.created_utc).toLocaleString() + ".";
+        prompts = sitePrompts(site, topic.value.trim());
+        prompts.forEach(addPrompt);
+        panelStatus.textContent = topic.value.trim() ? "" : "Add a topic and rerun to include unbranded discovery prompts.";
+        $("benchmark").hidden = false;
+        reviewFile.disabled = template.disabled = false;
     } catch {
-        auditStatus.textContent = auditReport ? "Could not refresh. Showing the prior result." : "The audit could not complete. Try again shortly.";
-    } finally { run.disabled = false; canSave(); }
+        auditStatus.textContent = "The audit could not complete. Check the address and try again.";
+    } finally {
+        run.disabled = website.disabled = topic.disabled = false;
+        canSave();
+    }
 });
 save.addEventListener("click", () => download("ai-search-visibility.json",
-    JSON.stringify({ technical_audit: auditReport, reviewed_answers: reviewed }, null, 2), "application/json"));
+    JSON.stringify({ technical_audit: auditReport, prompts, reviewed_answers: reviewed }, null, 2), "application/json"));
 template.addEventListener("click", () => {
     const rows = prompts.map((p) => ["", p.id, "", "consumer", "en-US", "skipped", "", "", "", "", "", "", ""].join(","));
     download("ai-search-visibility-review.csv", [columns.join(","), ...rows].join("\r\n") + "\r\n", "text/csv");
@@ -138,10 +180,3 @@ reviewFile.addEventListener("change", async () => {
         if (version === importVersion) { reviewFile.value = ""; canSave(); }
     }
 });
-panelStatus.textContent = "Loading benchmark prompts…";
-get().then((data) => {
-    prompts = data.prompts;
-    prompts.forEach(addPrompt);
-    panelStatus.textContent = "";
-    reviewFile.disabled = template.disabled = false;
-}).catch(() => { panelStatus.textContent = "Could not load prompts. Reload this page to retry."; });

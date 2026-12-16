@@ -20,3 +20,7 @@
 @media (min-width: 769px) and (max-width: 1000px) {
   .page-aeo .navbar-links .navbar-link { padding-inline: .38rem; font-size: .76rem; }
 }
+#audit-form .aeo-grid { margin: 1.25rem 0 .5rem; }
+#audit-form .input { display: block; width: 100%; margin-top: .35rem; }
+.aeo-group h3, .aeo-item { overflow-wrap: anywhere; }
+#benchmark[hidden] { display: none; }
