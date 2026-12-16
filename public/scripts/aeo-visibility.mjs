@@ -70,6 +70,18 @@ function showAudit(report) {
             card.append(node("h4", page.page));
             card.append(node("p", "Page: " + (page.status || "not verified") +
                 " · robots.txt: " + (page.robots_status || "not verified") + " (" + page.robots_kind + ")"));
+            for (const issue of page.earlier_robots_issues || []) {
+                card.append(node("p", "Before redirecting, " + issue.url + " returned HTML. " + issue.advice));
+            }
+            if (page.robots_url) {
+                const link = node("a", page.robots_url);
+                link.href = page.robots_url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                const check = node("p", "Check ");
+                check.append(link, " in a private window, then rerun the audit after any changes.");
+                card.append(check);
+            }
             const bots = Object.entries(page.robots_allows)
                 .filter(([name]) => name !== "AiToolsVisibilityAudit")
                 .map(([name, allowed]) => name + ": " + (allowed === null ? "unknown" : allowed ? "allowed" : "blocked"));
@@ -87,7 +99,7 @@ function showAudit(report) {
             if (page.notes.length) {
                 const list = node("ul");
                 for (const note of page.notes) list.append(node("li", note));
-                card.append(list);
+                card.append(node("h4", "Recommended next steps"), list);
             }
             grid.append(card);
         }
@@ -138,7 +150,9 @@ $("audit-form").addEventListener("submit", async (event) => {
         showAudit(report);
         auditReport = report;
         const site = report.sites[0], page = site.pages[0];
-        const summary = !("title" in page) ? "Page content could not be verified."
+        const summary = !("title" in page) ? "Partial results. Page content could not be verified."
+            : page.robots_url ? "Partial results. We analyzed the page, but crawler permissions are unknown."
+            : page.partial ? "Partial results. Check the crawler rules on the original domain."
             : page.notes.length ? "Review the findings below." : "No issues detected in these checks.";
         auditStatus.textContent = summary + " Checked " + new Date(report.created_utc).toLocaleString() + ".";
         prompts = sitePrompts(site, topic.value.trim());

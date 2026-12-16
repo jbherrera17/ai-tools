@@ -179,7 +179,24 @@ class Page(HTMLParser):
             self.content["text"].append(data.strip())
 
 
-def audit(site, fetch=request, validate=safe_url):
+def robots_advice(status, kind):
+    if kind == "HTML instead of robots text":
+        return ("Serve /robots.txt as a UTF-8 text/plain file with your intended crawler rules. "
+                "Exclude this path from homepage rewrites and HTML challenge pages.")
+    if kind == "response exceeds byte budget":
+        return "Reduce /robots.txt to under 768 KiB by removing duplicate rules and comments."
+    if status in (401, 403):
+        return "Check whether authentication or a firewall prevents public access to /robots.txt."
+    if status == 429:
+        return "Wait before retrying. Check rate limits for /robots.txt if this persists."
+    if 300 <= status < 400:
+        return "Serve /robots.txt directly on this host or check the redirect destination for loops."
+    if status >= 500:
+        return "Check server and CDN logs for errors serving /robots.txt, then retry when service recovers."
+    return "Check HTTPS connectivity and confirm /robots.txt returns a readable text file, then retry."
+
+
+def audit(site, fetch=request, validate=safe_url, *, allow_html_fallback=False):
     cache = {}
     findings = []
     for url in site["pages"]:
@@ -189,36 +206,49 @@ def audit(site, fetch=request, validate=safe_url):
             status, headers, content, truncated, error = fetch(origin + "/robots.txt")
             prefix = content.removeprefix(b"\xef\xbb\xbf").lstrip()[:1]
             mime = headers.get("Content-Type", "").lower()
-            if status == 200 and ("html" in mime or prefix == b"<"):
+            fallback = False
+            if truncated:
+                groups, robots_kind = None, "response exceeds byte budget"
+            elif status == 200 and ("html" in mime or prefix == b"<"):
                 groups, robots_kind = None, "HTML instead of robots text"
-            elif status == 200 and not truncated:
+                # A homepage rewrite can return HTML with no policy. Never
+                # override possible rules, even when served with the wrong MIME type.
+                fallback = (allow_html_fallback and not re.search(
+                    rb"(?i)\b(?:user-agent|disallow|allow)\s*:", content))
+            elif status == 200:
                 groups = robot_rules(content.decode("utf-8-sig", errors="replace"))
                 robots_kind = "parsed rules" if groups else "no parsed rules"
             elif status in (404, 410):
                 groups, robots_kind = [], "absent (no rules)"
             elif 300 <= status < 400:
                 groups, robots_kind = None, "redirect not followed"
-            elif truncated:
-                groups, robots_kind = None, "response exceeds byte budget"
             else:
                 groups, robots_kind = None, "unverified"
-            cache[origin] = (status, groups, error, robots_kind, headers.get("Location", ""))
-        status, groups, robots_error, robots_kind, robots_redirect = cache[origin]
+            cache[origin] = (status, groups, error, robots_kind, headers.get("Location", ""), fallback)
+        status, groups, robots_error, robots_kind, robots_redirect, fallback = cache[origin]
         policy = {name: None if groups is None else robots_allows(groups, name, u.path)
                   for name in (*BOTS, AUDITOR)}
         row = {"page": url, "robots_status": status, "robots_error": robots_error,
                "robots_kind": robots_kind, "robots_redirect": robots_redirect,
                "robots_allows": policy, "status": None, "notes": []}
         findings.append(row)
-        if policy[AUDITOR] is not True:
-            row["notes"].append("Page not fetched: audit client blocked or robots policy unverified.")
+        if policy[AUDITOR] is False:
+            row["notes"].append("Page not fetched. Review the rule blocking AiToolsVisibilityAudit if unintended.")
             continue
+        if policy[AUDITOR] is None:
+            row["robots_url"] = origin + "/robots.txt"
+            row["notes"].append(robots_advice(status, robots_kind))
+            if not fallback:
+                row["notes"].append("Page not fetched because the crawler policy could not be verified.")
+                continue
         status, headers, content, truncated, error = fetch(url)
         row.update(status=status, error=error)
         if 300 <= status < 400:
             row["redirect_location"] = headers.get("Location", "")
             row["notes"].append("Redirect not followed; check the destination as a separate page.")
         if status != 200:
+            if not 300 <= status < 400:
+                row["notes"].append("Check that the page URL loads publicly over HTTPS and returns HTTP 200.")
             continue
         mime = headers.get("Content-Type", "").lower()
         if truncated or not ("text/html" in mime or "application/xhtml+xml" in mime):

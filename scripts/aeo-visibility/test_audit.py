@@ -63,6 +63,35 @@ Allow: /exact
         self.assertIsNone(row["status"])
         self.assertIsNone(row["robots_allows"]["OAI-SearchBot"])
 
+    def test_partial_html_result_keeps_permissions_unknown(self):
+        def fetch(url):
+            data = (b"<html>Homepage</html>" if url.endswith("robots.txt") else
+                    b"<title>Public</title><body><h1>Welcome</h1>Home</body>")
+            return 200, {"Content-Type": "text/html"}, data, False, ""
+        row = audit(SITE, fetch, allow_html_fallback=True)[0]
+        self.assertEqual(row["title"], "Public")
+        self.assertEqual(row["visible_words"], 2)
+        self.assertEqual(row["robots_url"], URL + "robots.txt")
+        self.assertTrue(all(v is None for v in row["robots_allows"].values()))
+        self.assertIn("text/plain", row["notes"][0])
+
+    def test_fallback_does_not_override_rules_or_errors(self):
+        for status, mime, body, truncated, advice in [
+                (200, "text/html", b"User-agent: *\nDisallow: /", False, "text/plain"),
+                (200, "text/plain", b"User-agent: *\nDisallow: /", False, "blocking"),
+                (200, "text/html", b"<html>", True, "768 KiB"),
+                (403, "", b"", False, "firewall"),
+                (429, "", b"", False, "rate limits"),
+                (503, "", b"", False, "server"),
+                (0, "", b"", False, "HTTPS")]:
+            with self.subTest(status=status, advice=advice):
+                def fetch(url):
+                    self.assertEqual(url, URL + "robots.txt")
+                    return status, {"Content-Type": mime}, body, truncated, ""
+                row = audit(SITE, fetch, allow_html_fallback=True)[0]
+                self.assertIsNone(row["status"])
+                self.assertIn(advice, row["notes"][0])
+
     def test_disallow_prevents_visit_with_auditor(self):
         def fetch(url):
             self.assertEqual(url, URL + "robots.txt")

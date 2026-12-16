@@ -84,13 +84,14 @@ def audit_page(url):
         finally:
             conn.close()
 
-    return audit({"pages": [url]}, fetch, validate)[0]
+    return audit({"pages": [url]}, fetch, validate, allow_html_fallback=True)[0]
 
 
 def public_site(value):
     url = website(value)
     # Allow common www and trailing slash redirects. Recheck policy at each destination.
     visited = set()
+    earlier_issues = []
     for attempt in range(3):
         visited.add(url)
         page = audit_page(url)
@@ -112,8 +113,13 @@ def public_site(value):
             target = "https://" + alias + urlsplit(url).path
         if target in visited:
             break
+        if page.get("robots_url") and not page.get("robots_redirect"):
+            earlier_issues.append({"url": page["robots_url"], "advice": page["notes"][0]})
         url = target
 
+    if earlier_issues:
+        page["earlier_robots_issues"] = earlier_issues
+    page["partial"] = bool(earlier_issues or page.get("robots_url") or "title" not in page)
     if page["robots_allows"]["OAI-SearchBot"] is False:
         page["notes"].append("OAI-SearchBot is blocked. Review this rule if you want ChatGPT search access.")
     if "title" in page and not page["meta_description"]:
