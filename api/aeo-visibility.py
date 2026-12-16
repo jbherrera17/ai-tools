@@ -54,7 +54,7 @@ class handler(BaseHTTPRequestHandler):
             evidence = json.dumps({"time": int(time.time()), "url": page["page"],
                                    "title": page.get("title", ""), "excerpt": excerpt,
                                    "words": page.get("visible_words"), "notes": page["notes"],
-                                   "policy": page["robots_kind"], "bots": page["robots_allows"],
+                                   "rules": page["robots_rules"], "policy": page["robots_kind"], "bots": page["robots_allows"],
                                    "canonical": page.get("canonicals", [""])[0][:300] if page.get("canonicals") else "",
                                    "heading": next(iter(page.get("h1", [])), ""),
                                    "description": page.get("meta_description"),

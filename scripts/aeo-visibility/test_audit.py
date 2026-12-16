@@ -27,6 +27,15 @@ Allow: /exact
         self.assertFalse(robots_allows(rules, "OAI-SearchBot", "/"))
         self.assertFalse(robots_allows(rules, AUDITOR, "/"))
 
+    def test_reports_effective_rule_for_each_crawler(self):
+        def fetch(url):
+            if url.endswith("robots.txt"):
+                return 200, {}, b"User-agent: *\nAllow: /\nUser-agent: OAI-SearchBot\nDisallow: /", False, ""
+            return 200, {"Content-Type": "text/html"}, b"<body>Text</body>", False, ""
+        result = audit(SITE, fetch)[0]
+        self.assertEqual(result["robots_rules"]["OAI-SearchBot"], "Disallow: /")
+        self.assertEqual(result["robots_rules"]["bingbot"], "Allow: /")
+
     def test_literal_query_and_normalized_octets(self):
         groups = robot_rules("User-agent: *\nDisallow: /te%73t$" +
                              "\nDisallow: /search?q=hi\nDisallow: /x%2Fz")

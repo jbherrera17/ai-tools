@@ -64,6 +64,59 @@ function showAudit(report) {
         auditResults.append(group);
     }
 }
+function sourceLink(url) {
+    const a = node("a", url);
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    return a;
+}
+
+function detail(parent, label, value, className) {
+    const line = node("p", null, className);
+    line.append(node("strong", label + " · "), value);
+    parent.append(line);
+}
+
+function showPlan(target, r) {
+    target.append(node("h3", "What the audited page offers"));
+    const services = r.guidance?.services || [];
+    for (const s of services) detail(target, s.offer, "“" + s.quote + "”");
+    if (!services.length) target.append(node("p", "No offering could be matched to an exact page excerpt. Verify the profile and audit the relevant product or service page."));
+    target.append(node("h3", "Priority actions"),
+        node("p", "Start at the top. These suggestions use one page and this sample of answers. Verify the drafts and replace bracketed text before publishing."));
+    for (const [index, step] of r.plan.entries()) {
+        const card = node("article", null, "aeo-item plan-step");
+        card.append(node("h4", (index + 1) + ". " + step.title), node("p", step.reason));
+        if (step.question) {
+            const link = node("a", "See the comparison for question " + step.question);
+            link.href = "#question-" + step.question;
+            link.addEventListener("click", () => { $("question-" + step.question).open = true; });
+            card.append(link);
+        }
+        detail(card, "Where", step.where);
+        for (const url of step.links || []) card.append(sourceLink(url));
+        detail(card, "What to do", step.instruction);
+        if (step.draft) detail(card, "Suggested draft", step.draft, "copy-sample");
+        detail(card, "How to check", step.verify);
+        target.append(card);
+    }
+}
+
+function showComparison(row, a, r) {
+    const c = r.guidance?.comparisons.find(item => item.id === a.id);
+    if (c) {
+        detail(row, "From the answer", "“" + c.example + "”");
+        detail(row, "Why it fits or falls short", c.fit);
+        detail(row, "Compared with your offer", c.contrast);
+        detail(row, "Where to edit", c.placement);
+        detail(row, "Suggested draft", c.draft, "copy-sample");
+    } else {
+        row.append(node("p", "No verified comparison for this answer. Check the named options against your offer and confirm the cited sources before changing your page."));
+    }
+    row.append(node("h4", "Original search answer"));
+}
+
 function showReport(r) {
     const target = $("report");
     const grid = node("div", null, "aeo-grid metrics");
@@ -83,9 +136,7 @@ function showReport(r) {
     target.append(node("p", r.summary), grid, node("p", r.methodology, "aeo-status"),
         node("p", r.compared ? `${r.conflicts} possible factual discrepancies in ${r.compared} branded answers compared with the page excerpt. Verify flagged claims before editing.`
             : "Fact comparison unavailable. Review the source links before acting."));
-    const actions = node("ol");
-    r.actions.forEach(a => actions.append(node("li", a)));
-    target.append(node("h3", "Priority actions"), actions);
+    showPlan(target,r);
     if (r.domains.length) {
         target.append(node("h3","Other sources cited in unbranded answers"),
             node("p", r.domains.map(([domain, n]) => domain + " (" + n + ")").join(" · ")));
@@ -95,9 +146,11 @@ function showReport(r) {
         node("p","Mentions use the detected name or domain. Citation links match web search results. Recommendations and possible discrepancies are AI assessments."));
     for (const a of r.answers) {
         const row = node("details");
+        row.id = "question-" + a.id;
         row.append(node("summary", a.id + ". " + a.category + " · " + a.query));
         if (a.error) row.append(node("p", a.error));
         else {
+            if (!a.branded) showComparison(row, a, r);
             const flag = value => value == null ? "unmeasured" : value ? "yes" : "no";
             row.append(node("strong", "Mention " + flag(a.mentioned) + " · Owned citation " + flag(a.cited) +
                 " · Recommendation " + flag(a.recommended)),

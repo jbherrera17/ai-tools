@@ -18,7 +18,10 @@ try {
             if (data.action === 'profile') return route.fulfill({json:{profile}});
             assert.equal(data.profile.topic,'bookkeeping');
             assert.equal(data.profile.market,'San Diego');
-            const report = {profile:data.profile,measured:15,score:50,actions:[],domains:[],answers:[]};
+            const report = {profile:data.profile,measured:15,score:50,plan:[{
+                title:'Make the offer easy to find',reason:'No citation',where:'Homepage',instruction:'Add an example',draft:'Sample text',verify:'Check the page',question:7}],
+                guidance:{services:[{offer:'Books',quote:'We manage books'}],comparisons:[{id:7,example:'Other provider',fit:'Buyer fit',contrast:'Service gap',placement:'Intro',draft:'Sample copy'}]},
+                domains:[],answers:[{id:7,query:'Who provides bookkeeping?',category:'Discovery',answer:'Other provider',sources:[]}]};
             return route.fulfill({body:[{profile:data.profile},{report},{pdf:'JVBERg=='}]
                 .map(v=>JSON.stringify(v)+'\n').join('')});
         }
@@ -44,6 +47,9 @@ try {
     assert.deepEqual(actions,['profile','search']);
     assert.match(await page.innerText('#profile'), /bookkeeping/);
     assert.ok(await page.isEnabled('#pdf'));
+    await page.click('.plan-step a');
+    assert.match(await page.innerText('#question-7'),/Service gap/);
+    assert.match(await page.innerText('#question-7'),/Sample copy/);
     await page.click('#edit');
     assert.equal(await page.inputValue('[name=market]'),'San Diego');
     await page.fill('#website','another.example');
