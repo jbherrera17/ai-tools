@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
-import {analyze,questions,summarize} from '../../api/lib/aeoBenchmark.js';
+import {analyze,questions,summarize,applyReview} from '../../api/lib/aeoBenchmark.js';
 import {verify} from '../../api/aeo-benchmark.js';
 import {renderReport} from '../../api/lib/aeoPdf.js';
 import {PDFDocument} from 'pdf-lib';
@@ -42,4 +42,16 @@ test('only timely signed audit evidence accepted',()=>{
   assert.equal(verify(value+' ',sign(value)),null);
   const past='{"time":1}';
   assert.equal(verify(past,sign(past)),null);
+});
+test('discrepancies require two verbatim opposing statements and a branded question',()=>{
+  const evidence={...e,excerpt:'Founded in 2010.'};
+  for (const q of [panel[0],panel[8]]) {
+    const a=analyze(q,'J.B. Herrera: Founded in 2012.',[],p.name,host);
+    const check={id:q.id,endorsement:'',contradiction:true,answerQuote:'Founded in 2012',websiteQuote:'not on the page'};
+    applyReview(evidence,a,check);
+    assert.equal(a.discrepancy,undefined);
+    assert.equal(a.recommended,false);
+    applyReview(evidence,a,{...check,websiteQuote:'Founded in 2010'});
+    assert.equal(Boolean(a.discrepancy),q.branded);
+  }
 });

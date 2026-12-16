@@ -81,7 +81,7 @@ function showReport(r) {
         grid.append(item);
     }
     target.append(node("p", r.summary), grid, node("p", r.methodology, "aeo-status"),
-        node("p", r.compared ? `${r.conflicts} possible factual discrepancies in ${r.compared} answers compared with the page excerpt. Verify flagged claims before editing.`
+        node("p", r.compared ? `${r.conflicts} possible factual discrepancies in ${r.compared} branded answers compared with the page excerpt. Verify flagged claims before editing.`
             : "Fact comparison unavailable. Review the source links before acting."));
     const actions = node("ol");
     r.actions.forEach(a => actions.append(node("li", a)));

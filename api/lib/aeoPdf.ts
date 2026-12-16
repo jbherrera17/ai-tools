@@ -44,7 +44,7 @@ export async function renderReport(r: Report, e: Evidence) {
   write('Visibility   ' + (r.score === null ? 'Unscored' : r.score + ' / 100'),20,true);
   write(r.summary,13);
   write(`Completed ${r.measured}/15    |    Branded mentions ${r.recognized}/${r.branded}    |    Unbranded recommendations ${r.reviewed ? r.recommendations+'/'+r.reviewed : 'unmeasured'}`);
-  write(r.compared ? `${r.conflicts} possible discrepancies across ${r.compared} answers compared with the page excerpt. Verify before editing.` : 'Fact comparison unavailable.');
+  write(r.compared ? `${r.conflicts} possible discrepancies across ${r.compared} branded answers compared with the page excerpt. Verify before editing.` : 'Fact comparison unavailable.');
   write(r.methodology,10);
   write('Priority actions',16,true);
   r.actions.forEach((a,i) => write((i+1)+'. '+a));

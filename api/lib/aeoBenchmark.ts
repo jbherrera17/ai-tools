@@ -48,7 +48,8 @@ export async function profileFor(e: Evidence, topic: string) {
 export function questions(p: Profile, host: string): Question[] {
   const brand = p.name === host ? host : p.name + ' (' + host + ')';
   const audience = p.audience === 'Unknown' ? 'new customers' : p.audience;
-  const t = p.topic + (p.market === 'Unknown' ? '' : ' in ' + p.market);
+  const region = /^(United States|United Kingdom|United Arab Emirates|Netherlands)$/i.test(p.market) ? 'the ' + p.market : p.market;
+  const t = p.topic + (p.market === 'Unknown' ? '' : ' in ' + region);
   const groups: [string, string[]][] = [
     ['Recognition', [`What is ${brand} known for?`, `Who does ${brand} serve?`, `What can I find at ${brand}?`]],
     ['Accuracy', [`What specific offerings does ${brand} currently list?`,
@@ -111,22 +112,45 @@ export async function search(q: Question, name: string, host: string): Promise<A
   }
 }
 
+const checkSchema = z.object({
+  id: z.number(), endorsement: z.string(), answerQuote: z.string(), websiteQuote: z.string(),
+  contradiction: z.boolean(),
+});
+
+export function applyReview(e: Evidence, a: Answer, check: z.infer<typeof checkSchema>) {
+  if (!a.answer || a.id !== check.id) return;
+  const quote = (s: string) => s.replace(/\s+/g, ' ').trim();
+  const answer = quote(a.answer);
+  const endorsement = quote(check.endorsement);
+  a.recommended = !!a.mentioned && endorsement.length >= 8 && answer.includes(endorsement);
+  // Only compare statements about this entity. An omission or an alternative
+  // in a discovery answer is never evidence of a contradiction.
+  const claim = quote(check.answerQuote), page = quote(check.websiteQuote);
+  if (a.branded && a.mentioned && check.contradiction && claim.length >= 8 &&
+      page.length >= 8 && normalized(claim) !== normalized(page) &&
+      answer.includes(claim) && quote(e.excerpt).includes(page)) {
+    a.discrepancy = 'Answer: "' + claim + '" / Website: "' + page + '"';
+  }
+}
+
 export async function review(e: Evidence, p: Profile, answers: Answer[]) {
   const measured = answers.filter(a => a.answer);
-  if (!measured.length) return;
+  // The metric requires an explicit mention. No evaluation is needed otherwise.
+  for (const a of measured) if (!a.mentioned) a.recommended = false;
+  const relevant = measured.filter(a => a.mentioned);
+  if (!relevant.length) return;
   const result = await structured(
-    'Review the supplied answers for the named website. Return {"checks":[{"id":1,"recommended":false,"conflict":""}]} for every answer. ' +
-    'Recommended means the answer explicitly endorses that entity, not just a link, list or mention. ' +
-    'Only flag a conflict if the answer directly contradicts a specific statement in the website excerpt. ' +
-    'Quote both sides briefly in conflict, otherwise leave it empty. Omitted or unverified facts are not contradictions.',
+    'Return {"checks":[{"id":1,"endorsement":"","contradiction":false,"answerQuote":"","websiteQuote":""}]} for every answer. ' +
+    'Endorsement must be a short verbatim quote explicitly recommending the named entity. Leave empty for descriptions, citations or mentions. ' +
+    'Consider contradiction only for branded answers. Require mutually exclusive statements about the same fact, e.g. two different founding years. ' +
+    'Missing information, unsupported details, synonyms, omissions and naming other providers are NEVER contradictions. ' +
+    'If and only if contradictory, supply short exact contiguous quotes from the answer and the website excerpt. Otherwise return empty strings and false.',
     { name: p.name, site: e.url, excerpt: e.excerpt,
-      answers: measured.map(({ id, answer }) => ({ id, answer })) }, 2200);
-  const checks = z.array(z.object({id:z.number(), recommended:z.boolean(), conflict:z.string()})).parse(result.checks);
-  for (const a of measured) {
+      answers: relevant.map(({ id, branded, answer }) => ({ id, branded, answer })) }, 2400);
+  const checks = z.array(checkSchema).parse(result.checks);
+  for (const a of relevant) {
     const check = checks.find(c => c.id === a.id);
-    if (!check) continue;
-    a.recommended = !!a.mentioned && check.recommended;
-    if (e.excerpt && check.conflict.trim()) a.discrepancy = check.conflict.slice(0, 400);
+    if (check) applyReview(e,a,check);
   }
 }
 
@@ -158,7 +182,7 @@ export function summarize(e: Evidence, p: Profile, answers: Answer[]) {
   return { profile:p, model, provider:'Vercel AI Gateway · Perplexity Search', created:new Date().toISOString(),
     score, summary, methodology, measured:measured.length, open:open.length, mentions, citations,
     recommendations, reviewed:reviewed.length, branded:branded.length, recognized:branded.filter(a=>a.mentioned).length,
-    compared:e.excerpt ? measured.filter(a=>a.recommended !== undefined).length : 0, conflicts:conflicts.length,
+    compared:e.excerpt ? branded.filter(a=>a.mentioned && a.recommended !== undefined).length : 0, conflicts:conflicts.length,
     domains:[...domains].sort((a,b)=>b[1]-a[1]).slice(0,5), actions, answers };
 }
 export type Report = ReturnType<typeof summarize>;
