@@ -1,9 +1,10 @@
-"""Serve the public benchmark and audit only its predefined public URLs."""
+"""Serve the legacy benchmark and on-demand public website audits."""
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 import json
 
+from api.lib.aeo_public import public_site
 from api.lib.aeo_core import PANEL, audit
 
 PATH = "/api/aeo-visibility"
@@ -22,6 +23,27 @@ def live_report():
 
 
 class handler(BaseHTTPRequestHandler):
+    def do_POST(self):
+        if self.path != PATH:
+            return self._send(404, {"error": "Unknown audit view."}, "")
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if self.headers.get_content_type() != "application/json" or not 0 < length <= 8192:
+                raise ValueError
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError
+        except (ValueError, RecursionError):
+            return self._send(400, {"error": "Send a website URL as JSON."}, "")
+        try:
+            site = public_site(data.get("url"))
+        except ValueError:
+            return self._send(400, {"error": "Enter a public domain or page URL without credentials or a port."}, "")
+        except Exception:
+            return self._send(502, {"error": "Could not check this website. Verify the address and try again."}, "")
+        self._send(200, {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                         "sites": [site]}, "")
+
     def do_GET(self):
         if self.path not in (PATH, PATH + "?view=live"):
             return self._send(404, {"error": "Unknown audit view."}, "")

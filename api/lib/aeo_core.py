@@ -91,6 +91,7 @@ def robots_allows(groups, agent, path):
     # Match path prefixes and supported wildcard/end anchor; longest wins;
     # allow wins ties. Bound work to actual files and selected page paths.
     matches = []
+    candidate = normalized(path)
     for rules in selected:
         for allow, raw in rules:
             token = normalized(raw)
@@ -98,7 +99,6 @@ def robots_allows(groups, agent, path):
             token = token[:-1] if anchored else token
             # A simple ordered wildcard search avoids recursive pattern matching.
             parts = token.split("*")
-            candidate = normalized(path)
             last = parts.pop() if len(parts) > 1 else None
             first = parts.pop(0)
             if not candidate.startswith(first):
@@ -179,11 +179,11 @@ class Page(HTMLParser):
             self.content["text"].append(data.strip())
 
 
-def audit(site, fetch=request):
+def audit(site, fetch=request, validate=safe_url):
     cache = {}
     findings = []
     for url in site["pages"]:
-        u = safe_url(url)
+        u = validate(url)
         origin = f"https://{u.netloc}"
         if origin not in cache:
             status, headers, content, truncated, error = fetch(origin + "/robots.txt")
