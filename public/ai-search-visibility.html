@@ -53,51 +53,44 @@
 <header class="hero">
     <div class="hero-tag">ANSWER ENGINE OPTIMIZATION</div>
     <h1 class="text-display">AI Search Visibility</h1>
-    <p>Find out what AI search crawlers can read on your website.</p>
+    <p>Does AI search recommend your business? See the answers, the sources and what to improve.</p>
 </header>
 
 <!-- Main content -->
 <main class="container section">
     <section class="card aeo-section" aria-labelledby="technical-title">
         <header>
-            <span class="aeo-kicker">01 / TECHNICAL CHECK</span>
-            <h2 id="technical-title">Check a website</h2>
-            <p>We check one public page over HTTPS, including its crawler rules, indexing directives and initial HTML. Search engines decide which pages to index and cite.</p>
+            <span class="aeo-kicker">01 / WEBSITE ASSESSMENT</span>
+            <h2 id="technical-title">Analyze a website</h2>
+            <p>We check one public page and run 15 independent AI searches. Get a visibility score, a prioritized action plan and a PDF report.</p>
         </header>
         <form id="audit-form">
             <div class="aeo-grid">
                 <label>Website or page URL
                     <input class="input" id="website" required maxlength="2048" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" placeholder="example.com" aria-describedby="url-help">
                 </label>
-                <label>Topic for discovery prompts (optional)
+                <label>Service or topic (optional)
                     <input class="input" id="topic" maxlength="100" placeholder="e.g. small business accounting">
                 </label>
             </div>
-            <p class="aeo-status" id="url-help">Use a public address. Query parameters and fragments are ignored.</p>
+            <p class="aeo-status" id="url-help">Use a public address. We share a short excerpt with our AI provider and send generated questions to web search. Leave the topic blank to infer it from your site.</p>
             <div class="aeo-actions">
-                <button class="btn btn-primary" id="run-audit" type="submit">Run live audit</button>
-                <button class="btn btn-outline" id="save-report" type="button" disabled>Download report</button>
+                <button class="btn btn-primary" id="run-audit" type="submit">Analyze my website</button>
+                <button class="btn btn-outline" id="save-report" type="button" disabled>Download JSON</button>
+                <button class="btn btn-secondary" id="pdf" type="button" disabled>Download PDF</button>
             </div>
         </form>
         <p class="aeo-status" id="audit-status" role="status"></p>
-        <div id="audit-results"></div>
+        <progress hidden aria-label="Questions processed" max="15" id="progress"></progress>
+        <div id="profile"></div>
+        <details hidden id="technical"><summary>Technical findings</summary><div id="audit-results"></div></details>
     </section>
     <section hidden id="benchmark" class="card aeo-section" aria-labelledby="panel-title">
         <header>
             <span class="aeo-kicker">02 / ANSWER BENCHMARK</span>
-            <h2 id="panel-title">What do search-enabled AI answers say?</h2>
-            <p>Run these prompts manually in fresh sessions. Keep platform, locale and search mode consistent between runs. Discovery prompts test whether a brand comes up unprompted; branded prompts test whether known facts come back correctly.</p>
+            <h2 id="panel-title">Your AI search report</h2>
         </header>
-        <p class="aeo-status" id="panel-status" role="status"></p>
-        <div class="aeo-grid" id="prompt-panel"></div>
-        <div class="aeo-actions">
-            <button class="btn btn-secondary" id="template-download" type="button" disabled>Download review CSV template</button>
-            <label for="review-file">Import a reviewed CSV</label>
-            <input id="review-file" type="file" accept=".csv,text/csv" disabled aria-describedby="review-help">
-        </div>
-        <p id="review-help">Use <code>ok</code> and <code>yes</code>/<code>no</code> after reviewing a real answer, or use <code>skipped</code> for unmeasured rows. Blank template rows are ignored. Your CSV stays in this browser and is cleared on reload.</p>
-        <p class="aeo-status" id="review-status" role="status"></p>
-        <div id="review-results"></div>
+        <div id="report"></div>
     </section>
     <noscript><p>Turn on JavaScript to run the audit and view the benchmark.</p></noscript>
 </main>

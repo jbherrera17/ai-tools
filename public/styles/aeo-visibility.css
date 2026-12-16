@@ -24,3 +24,17 @@
 #audit-form .input { display: block; width: 100%; margin-top: .35rem; }
 .aeo-group h3, .aeo-item { overflow-wrap: anywhere; }
 #benchmark[hidden] { display: none; }
+.page-aeo progress { width: 100%; accent-color: var(--color-primary); }
+.page-aeo details { padding: .95rem 0; border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.page-aeo summary { font-weight: 600; cursor: pointer; }
+.page-aeo details[open] summary, #report p { margin-bottom: .75rem; }
+.page-aeo details a { display: block; margin: .4rem 0; }
+#profile, #report { overflow-wrap: anywhere; }
+#profile:not(:empty), .metrics { margin: 1.2rem 0; }
+#report h3 { margin: 1.65rem 0 .65rem; }
+#report ol { padding-left: 1.5rem; }
+#report li { padding: .35rem; }
+#report .answer { white-space: pre-line; margin-top: .75rem; }
+.metrics strong { font-size: 1.55rem; }
+.metrics .aeo-item p { margin: .2rem 0 0 !important; }
+@media (min-width: 800px) { .metrics { grid-template-columns: repeat(3,minmax(0,1fr)); } }

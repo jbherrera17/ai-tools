@@ -263,6 +263,8 @@ def audit(site, fetch=request, validate=safe_url, *, allow_html_fallback=False):
             decoded = content.decode("utf-8", errors="replace")
         metadata.feed(decoded)
         metadata.close()
+        if allow_html_fallback:
+            row["_excerpt"] = " ".join(metadata.content["text"])[:5500]
         canonicals = [urljoin(url, value) for value in metadata.canonicals]
         values = headers.get_all("X-Robots-Tag", []) if hasattr(headers, "get_all") else (
             [headers["X-Robots-Tag"]] if "X-Robots-Tag" in headers else [])

@@ -13,6 +13,7 @@
     "api/summarize.py": {
       "maxDuration": 60
     },
+    "api/aeo-benchmark.ts": { "maxDuration": 300 },
     "api/aeo-visibility.py": {
       "maxDuration": 60
     },

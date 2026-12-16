@@ -87,7 +87,7 @@ def audit_page(url):
     return audit({"pages": [url]}, fetch, validate, allow_html_fallback=True)[0]
 
 
-def public_site(value):
+def public_site(value, *, include_excerpt=False):
     url = website(value)
     # Allow common www and trailing slash redirects. Recheck policy at each destination.
     visited = set()
@@ -117,6 +117,8 @@ def public_site(value):
             earlier_issues.append({"url": page["robots_url"], "advice": page["notes"][0]})
         url = target
 
+    if not include_excerpt:
+        page.pop("_excerpt", None)
     if earlier_issues:
         page["earlier_robots_issues"] = earlier_issues
     page["partial"] = bool(earlier_issues or page.get("robots_url") or "title" not in page)

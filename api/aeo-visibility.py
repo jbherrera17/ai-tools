@@ -3,6 +3,9 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler
 import json
+import hmac
+import os
+import time
 
 from api.lib.aeo_public import public_site
 from api.lib.aeo_core import PANEL, audit
@@ -36,13 +39,29 @@ class handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError):
             return self._send(400, {"error": "Send a website URL as JSON."}, "")
         try:
-            site = public_site(data.get("url"))
+            site = public_site(data.get("url"), include_excerpt=True)
         except ValueError:
             return self._send(400, {"error": "Enter a public domain or page URL without credentials or a port."}, "")
         except Exception:
             return self._send(502, {"error": "Could not check this website. Verify the address and try again."}, "")
-        self._send(200, {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                         "sites": [site]}, "")
+        page = site["pages"][0]
+        excerpt = page.pop("_excerpt", "")
+        result = {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                  "sites": [site]}
+        key = os.getenv("AEO_SIGNING_SECRET") or os.getenv("CRON_SECRET")
+        if key and data.get("benchmark") is True:
+            # Only allow paid searches based on a recent server-verified public audit.
+            evidence = json.dumps({"time": int(time.time()), "url": page["page"],
+                                   "title": page.get("title", ""), "excerpt": excerpt,
+                                   "words": page.get("visible_words"), "notes": page["notes"],
+                                   "policy": page["robots_kind"], "bots": page["robots_allows"],
+                                   "canonical": page.get("canonicals", [""])[0][:300] if page.get("canonicals") else "",
+                                   "heading": next(iter(page.get("h1", [])), ""),
+                                   "description": page.get("meta_description"),
+                                   "directives": page.get("directive_signals", [])})
+            signature = hmac.digest(key.encode(), ("aeo-v2:" + evidence).encode(), "sha256").hex()
+            result["ticket"] = {"evidence": evidence, "signature": signature}
+        self._send(200, result, "")
 
     def do_GET(self):
         if self.path not in (PATH, PATH + "?view=live"):
