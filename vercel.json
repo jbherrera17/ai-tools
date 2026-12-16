@@ -5,6 +5,7 @@
     { "path": "/api/daily-digest?action=health", "schedule": "0 19 * * *" }
   ],
   "functions": {
+    "api/gtm.ts": { "maxDuration": 60 },
     "api/living-book-conversation.ts": { "maxDuration": 60 },
     "api/living-book-studio.ts": { "maxDuration": 180 },
     "api/daily-digest.ts": {
@@ -46,6 +47,8 @@
     { "source": "/living-book/studio", "destination": "/living-book-studio.html" },
     { "source": "/living-book/sites/:book", "destination": "/living-book.html" },
     { "source": "/living-book/:book", "destination": "/living-book.html" },
+    { "source": "/gtm", "destination": "/gtm.html" },
+    { "source": "/GTM", "destination": "/gtm.html" },
     { "source": "/", "destination": "/index.html" }
   ]
 }

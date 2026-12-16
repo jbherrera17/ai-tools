@@ -1,0 +1,683 @@
+{
+  "version": 1,
+  "questionsPerZone": 5,
+  "zoneMax": 25,
+  "thresholds": {
+    "green": 21,
+    "yellow": 15
+  },
+  "zones": [
+    {
+      "id": 1,
+      "name": "Executive Leadership",
+      "purpose": "The clearer the vision and mission are and the level of commitment there is from executive management to the GTM function, the level of performance rises exponentially.",
+      "questions": [
+        {
+          "id": "Z1Q1",
+          "text": "Share recent communications specifically with the GTM team about the vision and mission for the company.",
+          "type": "rubric",
+          "rubric": {
+            "5": "Vision and mission shared with concrete examples",
+            "3": "Shared without examples",
+            "1": "Not shared or absent"
+          },
+          "action": "Publish a clear GTM charter with examples"
+        },
+        {
+          "id": "Z1Q2",
+          "text": "Share the KPIs set for the current year. Which KPIs are being used? Are these documented and easily accessible by the team? Please summarize without sharing confidential documents.",
+          "type": "open",
+          "rubric": {
+            "5": "Current GTM KPIs documented and easily accessible",
+            "3": "Some KPIs documented or access uncertain",
+            "1": "No documented accessible KPIs"
+          },
+          "action": "Publish a current shared KPI scorecard"
+        },
+        {
+          "id": "Z1Q3",
+          "text": "Are KPI results kept up-to-date and published internally?",
+          "type": "open",
+          "rubric": {
+            "5": "Results kept current and visible to the team",
+            "3": "Inconsistent updates or access",
+            "1": "Results neither current nor visible"
+          },
+          "action": "Set a regular KPI update and review cadence"
+        },
+        {
+          "id": "Z1Q4",
+          "text": "Explain the typical interactions between management and the team members. Format and tone are what?",
+          "type": "open",
+          "rubric": {
+            "5": "Regular constructive management touchpoints with clear format",
+            "3": "Informal or inconsistent touchpoints",
+            "1": "No regular constructive interaction"
+          },
+          "action": "Create a standard management touchpoint agenda"
+        },
+        {
+          "id": "Z1Q5",
+          "text": "Do you maintain and enforce quotas? What happens when a salesperson misses quota? What if it’s multiple months or quarters consecutively?",
+          "type": "open",
+          "rubric": {
+            "5": "Quotas enforced consistently with clear coaching and escalation",
+            "3": "Quotas exist but follow-through varies",
+            "1": "No quotas or no enforcement"
+          },
+          "action": "Define quota coaching and escalation rules"
+        },
+        {
+          "id": "Z1Q6",
+          "text": "Does executive management get involved in sales cycles? If yes, describe the parameters around when that occurs.",
+          "type": "open",
+          "rubric": {
+            "5": "Executive involvement has clear criteria and supports deals",
+            "3": "Involvement is ad hoc or criteria unclear",
+            "1": "Needed executive support is absent"
+          },
+          "action": "Set criteria for executive deal involvement"
+        },
+        {
+          "id": "Z1Q7",
+          "text": "The GTM function feels what level of support by the executive management on a scale of 1-10...10 being excellent?",
+          "type": "scale",
+          "rubric": {
+            "5": "8–10",
+            "3": "4–7",
+            "1": "1–3"
+          },
+          "action": "Ask GTM staff where leadership support is missing"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Marketing & Demand Generation",
+      "purpose": "In today’s tech world, having complete alignment of messaging and execution across the entire GTM org is key. It all starts with brand awareness and how you generate demand.",
+      "questions": [
+        {
+          "id": "Z2Q1",
+          "text": "Who is in charge of your marketing?",
+          "type": "rubric",
+          "rubric": {
+            "5": "Distinct GTM alignment overseer and marketing task owner",
+            "3": "Combined VP Sales and Marketing role",
+            "1": "No specific marketing leader; reports to CEO/founder"
+          },
+          "action": "Clarify responsibility for marketing execution and GTM alignment"
+        },
+        {
+          "id": "Z2Q2",
+          "text": "Describe how you go-to-market today?",
+          "type": "open",
+          "rubric": {
+            "5": "Defined GTM strategy with aligned messaging and execution",
+            "3": "Some strategy but inconsistently executed",
+            "1": "No clear GTM strategy"
+          },
+          "action": "Document the GTM plan and handoffs"
+        },
+        {
+          "id": "Z2Q3",
+          "text": "ICP definition?",
+          "type": "open",
+          "rubric": {
+            "5": "Specific documented ideal customer profile (ICP) used by teams",
+            "3": "ICP is informal or incomplete",
+            "1": "No defined ICP"
+          },
+          "action": "Define and validate the ideal customer profile"
+        },
+        {
+          "id": "Z2Q4",
+          "text": "What is your value proposition?",
+          "type": "open",
+          "rubric": {
+            "5": "Clear differentiated value proposition tied to customer needs",
+            "3": "Broad or inconsistent value proposition",
+            "1": "No clear value proposition"
+          },
+          "action": "Test a differentiated value proposition with customers"
+        },
+        {
+          "id": "Z2Q5",
+          "text": "On a scale of 1-10, 10 being excellent, rate your website versus your market. Explain.",
+          "type": "scale",
+          "rubric": {
+            "5": "8–10",
+            "3": "4–7",
+            "1": "1–3"
+          },
+          "action": "Audit website effectiveness against competitors"
+        },
+        {
+          "id": "Z2Q6",
+          "text": "Does your website function well on handheld devices?",
+          "type": "open",
+          "rubric": {
+            "5": "Website works well on mobile devices",
+            "3": "Some issues or uncertain",
+            "1": "Does not work well on mobile"
+          },
+          "action": "Test and fix the mobile buying journey"
+        },
+        {
+          "id": "Z2Q7",
+          "text": "How easy is it for a customer to get initial information? How does a prospective customer gather the initial information on your product?",
+          "type": "open",
+          "rubric": {
+            "5": "Prospects can quickly find clear initial product information",
+            "3": "Some information is difficult to find",
+            "1": "Information is inaccessible or unclear"
+          },
+          "action": "Remove friction from the prospect information journey"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Lead Generation Efficiency",
+      "purpose": "Most organizations are lost today with their top-of-funnel strategy. Stop exhausting resources and your prospective clients’ patience. Understand your skill level and learn how to improve.",
+      "questions": [
+        {
+          "id": "Z3Q1",
+          "text": "Who is responsible for lead generation? (i.e. Sales or Marketing)",
+          "type": "rubric",
+          "rubric": {
+            "5": "Sales owns lead generation",
+            "3": "Marketing owns lead generation",
+            "1": "Another department or person owns it"
+          },
+          "action": "Assign lead-generation ownership and handoffs"
+        },
+        {
+          "id": "Z3Q2",
+          "text": "Are there distinct functions and roles between Marketing Reps, BDRs, and Sales Executives?",
+          "type": "open",
+          "rubric": {
+            "5": "Clear distinct roles and handoffs",
+            "3": "Some role overlap or uncertainty",
+            "1": "Roles are not defined"
+          },
+          "action": "Document role boundaries and handoffs"
+        },
+        {
+          "id": "Z3Q3",
+          "text": "Tell me about your outbound lead generation practices. What methods are included? Which channels seem most effective?",
+          "type": "open",
+          "rubric": {
+            "5": "Consistent outbound methods with identified effective channels",
+            "3": "Some outbound activity without clear effectiveness",
+            "1": "No systematic outbound practice"
+          },
+          "action": "Measure outbound channel effectiveness"
+        },
+        {
+          "id": "Z3Q4",
+          "text": "What KPIs do you track to measure the success of your lead generation activities (e.g., number of leads, cost per lead, lead quality, conversion rates)?",
+          "type": "open",
+          "rubric": {
+            "5": "Lead volume, cost, quality and conversion KPIs tracked and reviewed",
+            "3": "Some KPIs tracked inconsistently",
+            "1": "No meaningful lead generation KPIs"
+          },
+          "action": "Build a lead-generation KPI dashboard"
+        },
+        {
+          "id": "Z3Q5",
+          "text": "Does lead scoring exist? If yes, please provide the details of that score card.",
+          "type": "open",
+          "rubric": {
+            "5": "Defined lead scoring model used consistently",
+            "3": "Informal or uncertain lead scoring",
+            "1": "No lead scoring"
+          },
+          "action": "Define and test lead scoring criteria"
+        },
+        {
+          "id": "Z3Q6",
+          "text": "What percentage of MQLs become SQLs? Are these designations part of your team's dialogue?",
+          "type": "open",
+          "rubric": {
+            "5": "MQL-to-SQL conversion measured and definitions shared",
+            "3": "Conversion or definitions are partly known",
+            "1": "Neither conversion nor definitions are known"
+          },
+          "action": "Measure MQL-to-SQL conversions with shared definitions"
+        },
+        {
+          "id": "Z3Q7",
+          "text": "Does your lead generation strategy align with the overall marketing and sales objectives for acquiring customers? Explain.",
+          "type": "open",
+          "rubric": {
+            "5": "Lead strategy aligned with shared marketing and sales goals",
+            "3": "Partial alignment or inconsistent execution",
+            "1": "No alignment"
+          },
+          "action": "Align lead targets with customer acquisition goals"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Proven & Repeatable Processes",
+      "purpose": "Shift from a talent based, artistic sales system to a scientific, process-driven system where all reasonably-talented salespeople can excel AND we achieve standardization across the team.",
+      "questions": [
+        {
+          "id": "Z4Q1",
+          "text": "Who is responsible for sales process success or failure? Are they held accountable? By whom?",
+          "type": "rubric",
+          "rubric": {
+            "5": "CRO, VP Sales or Head of Sales accountable",
+            "3": "CEO/founder in small business or Sales Operations in mid-size business",
+            "1": "Individual salespeople or another role"
+          },
+          "action": "Assign accountability for the sales process"
+        },
+        {
+          "id": "Z4Q2",
+          "text": "KPIs - what data exists to prove whether your sales processes are proven and repeatable across the team?",
+          "type": "open",
+          "rubric": {
+            "5": "KPIs show reproducible sales results across reps",
+            "3": "Some evidence but repeatability unproven",
+            "1": "No data to assess repeatability"
+          },
+          "action": "Measure repeatability across reps and stages"
+        },
+        {
+          "id": "Z4Q3",
+          "text": "Are your sales processes flowcharted and accessible for you (and anyone) on the team, at any time? If yes, is this via an online playbook or what form?",
+          "type": "open",
+          "rubric": {
+            "5": "Sales process mapped and accessible to all reps",
+            "3": "Partial documentation or access",
+            "1": "No accessible process map"
+          },
+          "action": "Publish an accessible sales process map"
+        },
+        {
+          "id": "Z4Q4",
+          "text": "If there are bottlenecks in your process, how are they exposed? Who is responsible for fixing them? How do they communicate the problem, the solution, and monitor those changes going forward to the rest of the team?",
+          "type": "open",
+          "rubric": {
+            "5": "Bottlenecks identified, owned, communicated and monitored",
+            "3": "Informal fixes or incomplete monitoring",
+            "1": "No systematic bottleneck management"
+          },
+          "action": "Maintain a bottleneck log with owners and follow-up"
+        },
+        {
+          "id": "Z4Q5",
+          "text": "If I start as a new salesperson today, can you demonstrate how to sell your product/service? Would I get the same answers from others on the team?",
+          "type": "open",
+          "rubric": {
+            "5": "New reps receive consistent demonstrable sales guidance",
+            "3": "Guidance varies by salesperson",
+            "1": "No repeatable selling guidance"
+          },
+          "action": "Create a consistent sales playbook and practice it"
+        },
+        {
+          "id": "Z4Q6",
+          "text": "Do all of the salespeople adhere to the sales processes?",
+          "type": "open",
+          "rubric": {
+            "5": "All reps follow defined sales processes",
+            "3": "Adherence varies or is unverified",
+            "1": "No shared adherence"
+          },
+          "action": "Review adoption of the process with reps"
+        },
+        {
+          "id": "Z4Q7",
+          "text": "Is there an onboarding and training process at your company for a new sales rep? What about ongoing reps, what training do they get over the years? Is the training for your team provided via external or internal resources?",
+          "type": "open",
+          "rubric": {
+            "5": "Structured onboarding and ongoing training",
+            "3": "Onboarding or training is inconsistent",
+            "1": "No structured training"
+          },
+          "action": "Build onboarding and ongoing practice plans"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Leverage Technology",
+      "purpose": "Fully leverage the power of AI, ML, and countless market-ready applications to gain process efficiencies, leaving your competitors in the dust.",
+      "questions": [
+        {
+          "id": "Z5Q1",
+          "text": "How is GTM (sales and marketing) technology viewed at your company?",
+          "type": "rubric",
+          "rubric": {
+            "5": "Actively embraces and tests new technology",
+            "3": "Uses technology cautiously and often holds back",
+            "1": "Avoids technology in favor of old-school methods"
+          },
+          "action": "Evaluate technology against measurable GTM outcomes"
+        },
+        {
+          "id": "Z5Q2",
+          "text": "Please share all of the different technologies being used today and why.",
+          "type": "open",
+          "rubric": {
+            "5": "Stack inventory with defined business purpose for each tool",
+            "3": "Some tools known but their purpose or adoption is unclear",
+            "1": "No coherent view of GTM technology"
+          },
+          "action": "Audit the GTM stack for gaps and duplication"
+        },
+        {
+          "id": "Z5Q3",
+          "text": "How do you know the pricing you’ve set is optimized to your market? Could you potentially be leaving money on the table? OR are you losing deals you should have won if your pricing had been better aligned with the client’s requirements?",
+          "type": "open",
+          "rubric": {
+            "5": "Pricing regularly validated against market and deal evidence",
+            "3": "Occasional pricing reviews with limited evidence",
+            "1": "Pricing not validated"
+          },
+          "action": "Validate pricing against market evidence and deal outcomes"
+        },
+        {
+          "id": "Z5Q4",
+          "text": "How much of a focus is AI and automation from your Sales Ops team today? What examples can you share?",
+          "type": "open",
+          "rubric": {
+            "5": "AI and automation actively used with concrete examples",
+            "3": "Experimenting or limited use",
+            "1": "No AI or automation focus"
+          },
+          "action": "Pilot one measurable AI or automation use case"
+        },
+        {
+          "id": "Z5Q5",
+          "text": "Data collection and transparent communications are critical today. How do you ensure the customer's (prospective or otherwise) voice is known and digested so you can working from reliable evidence?",
+          "type": "open",
+          "rubric": {
+            "5": "Customer voice captured, shared and used to guide decisions",
+            "3": "Feedback captured inconsistently or siloed",
+            "1": "No systematic customer voice"
+          },
+          "action": "Create a shared customer feedback loop"
+        },
+        {
+          "id": "Z5Q6",
+          "text": "Do you track web statistics? If yes, which metrics are meaningful? And how often are they discussed with executive management?",
+          "type": "open",
+          "rubric": {
+            "5": "Meaningful web statistics regularly reviewed with leadership",
+            "3": "Metrics tracked but reviewed inconsistently",
+            "1": "No meaningful web statistics"
+          },
+          "action": "Review meaningful website metrics with leadership"
+        },
+        {
+          "id": "Z5Q7",
+          "text": "Whether inside or field sales is meeting with a client (prospective or otherwise) how are their meeting notes recorded and shared with the rest of the company?",
+          "type": "open",
+          "rubric": {
+            "5": "Meeting notes consistently recorded and shared in an accessible system",
+            "3": "Notes recorded inconsistently or siloed",
+            "1": "No shared recording process"
+          },
+          "action": "Standardize meeting-note capture and access"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Modifying Salesperson Behaviors",
+      "purpose": "Assess and improve individual salesperson skills and create a compensation model that encourages the right behaviors while lowering the cost of sales.",
+      "questions": [
+        {
+          "id": "Z6Q1",
+          "text": "Is there a sales methodology that your team or leadership subscribe to? How is it maintained and trained on throughout the year?",
+          "type": "rubric",
+          "rubric": {
+            "5": "Named sales methodology reinforced through discussion and training",
+            "3": "Methodology exists but rarely reinforced",
+            "1": "No methodology"
+          },
+          "action": "Reinforce a shared sales methodology in training"
+        },
+        {
+          "id": "Z6Q2",
+          "text": "Are there regular 1:1s between manager and rep? How often? What is discussed? Who leads that call?",
+          "type": "open",
+          "rubric": {
+            "5": "Regular structured manager-rep one-to-ones with clear ownership",
+            "3": "Occasional or inconsistent coaching",
+            "1": "No regular one-to-ones"
+          },
+          "action": "Standardize manager-rep coaching agendas"
+        },
+        {
+          "id": "Z6Q3",
+          "text": "Which KPIs are critical this year? Are these “constant” from year to year or do they change with pressures of the day?",
+          "type": "open",
+          "rubric": {
+            "5": "Critical sales KPIs clear, stable where appropriate and reviewed",
+            "3": "Some KPIs or changing priorities without clarity",
+            "1": "No defined critical KPIs"
+          },
+          "action": "Agree on critical KPIs and review cadence"
+        },
+        {
+          "id": "Z6Q4",
+          "text": "On a scale of 1-10, 10 being excellent, how effectively can your sales members state the details of your ICP and your Value Proposition?",
+          "type": "scale",
+          "rubric": {
+            "5": "8–10",
+            "3": "4–7",
+            "1": "1–3"
+          },
+          "action": "Practice and test ICP and value proposition fluency"
+        },
+        {
+          "id": "Z6Q5",
+          "text": "Describe the importance of documenting client interactions. How is this done? Where or in what applications? Who is copied?",
+          "type": "open",
+          "rubric": {
+            "5": "Client interactions documented consistently and shared with appropriate roles",
+            "3": "Documentation is inconsistent or siloed",
+            "1": "No meaningful documentation"
+          },
+          "action": "Standardize client interaction documentation"
+        },
+        {
+          "id": "Z6Q6",
+          "text": "Who are the most successful reps in your company? What makes them stand-out as “successful”? Are these characteristics shared with the rest of the team regularly in trainings?",
+          "type": "open",
+          "rubric": {
+            "5": "Success behaviors identified and regularly shared in training",
+            "3": "Top reps known but learning is informal",
+            "1": "No systematic sharing of success behaviors"
+          },
+          "action": "Turn high-performer practices into team training"
+        },
+        {
+          "id": "Z6Q7",
+          "text": "Explain the primary sales reports and dashboards? How often are they reviewed with the individual reps?",
+          "type": "open",
+          "rubric": {
+            "5": "Dashboards regularly reviewed with individual reps",
+            "3": "Reports exist but individual review is inconsistent",
+            "1": "No useful dashboards or reviews"
+          },
+          "action": "Review sales dashboards in one-to-ones"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Partnership Programs",
+      "purpose": "Focus on monetary results. Partners can take many forms, but if they don’t generate revenues for you, they aren’t worth investing more of your most limited resource…time.",
+      "questions": [
+        {
+          "id": "Z7Q1",
+          "text": "Does your company have an external partnership program? If yes, who is responsible for it's success?",
+          "type": "rubric",
+          "rubric": {
+            "5": "Partnering programs critical to success",
+            "3": "Partnership strategy exists but no defined leader",
+            "1": "No partnering program"
+          },
+          "action": "Clarify whether partnerships are viable and assign an owner"
+        },
+        {
+          "id": "Z7Q2",
+          "text": "What strategies do you employ to prevent channel conflict and ensure a collaborative environment between your direct sales team and your partners in the SMB market?",
+          "type": "open",
+          "rubric": {
+            "5": "Clear channel-conflict rules and collaboration practices",
+            "3": "Informal or incomplete conflict management",
+            "1": "No conflict-management approach"
+          },
+          "action": "Define rules of engagement and channel conflict resolution"
+        },
+        {
+          "id": "Z7Q3",
+          "text": "What are the primary goals and objectives of your channel partnership program?",
+          "type": "open",
+          "rubric": {
+            "5": "Defined channel goals tied to business outcomes",
+            "3": "Broad or informal channel goals",
+            "1": "No defined goals"
+          },
+          "action": "Set measurable channel program goals"
+        },
+        {
+          "id": "Z7Q4",
+          "text": "What are your key performance indicators (KPIs) for measuring the success of your channel partnerships (e.g., partner-sourced revenue, customer acquisition cost through partners, partner satisfaction)?",
+          "type": "open",
+          "rubric": {
+            "5": "Channel contribution, cost and satisfaction KPIs monitored",
+            "3": "Some channel KPIs tracked inconsistently",
+            "1": "No channel KPIs"
+          },
+          "action": "Publish a partner KPI scorecard"
+        },
+        {
+          "id": "Z7Q5",
+          "text": "What is your process for identifying, recruiting, and onboarding new channel partners that are effective in the SMB B2B space?",
+          "type": "open",
+          "rubric": {
+            "5": "Defined process to identify, recruit and onboard aligned partners",
+            "3": "Informal recruiting or partial onboarding",
+            "1": "No partner acquisition process"
+          },
+          "action": "Create a partner qualification and onboarding process"
+        },
+        {
+          "id": "Z7Q6",
+          "text": "How do you track the performance of individual channel partners and identify those who are most and least effective? What actions do you take based on this data?",
+          "type": "open",
+          "rubric": {
+            "5": "Partner performance tracked individually and acted upon",
+            "3": "Some tracking but limited action",
+            "1": "No individual partner performance tracking"
+          },
+          "action": "Review partner performance and agree on next actions"
+        },
+        {
+          "id": "Z7Q7",
+          "text": "What are the biggest challenges you currently face in managing and growing your channel partnerships in the SMB B2B market, and what strategies are you implementing to overcome them?",
+          "type": "open",
+          "rubric": {
+            "5": "Key challenges identified with specific strategies in use",
+            "3": "Challenges known but response informal",
+            "1": "No understanding or response to challenges"
+          },
+          "action": "Prioritize channel challenges by revenue impact"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Customer Success",
+      "purpose": "Let’s talk about proactive value realization to thrive in the face of your clients AND keep the competitors out of the business you’ve earned.",
+      "questions": [
+        {
+          "id": "Z8Q1",
+          "text": "Provide the KPIs that are used in your customer success team. Are they tracked, monitored, and analyzed for improvement? Are they visible to the team?",
+          "type": "rubric",
+          "rubric": {
+            "5": "Separate customer success team and KPIs part of daily operations",
+            "3": "Separate CS/AM team reporting to sales AEs",
+            "1": "No separate CS team; sales AEs handle customers"
+          },
+          "action": "Define ownership and visible customer-success KPIs"
+        },
+        {
+          "id": "Z8Q2",
+          "text": "How do you measure and ensure consistency and quality in the customer experience delivered by your team?",
+          "type": "open",
+          "rubric": {
+            "5": "Customer experience measured and consistently improved",
+            "3": "Some measures or inconsistent quality process",
+            "1": "No measures or quality process"
+          },
+          "action": "Measure and review customer experience quality"
+        },
+        {
+          "id": "Z8Q3",
+          "text": "What are your target customer retention and churn rates, and how are you tracking progress against these goals?",
+          "type": "open",
+          "rubric": {
+            "5": "Retention and churn targets defined and tracked",
+            "3": "Some targets or inconsistent tracking",
+            "1": "No retention or churn targets tracked"
+          },
+          "action": "Set retention and churn targets and review progress"
+        },
+        {
+          "id": "Z8Q4",
+          "text": "What tools and technologies do you leverage to track customer health, engagement, and identify opportunities for growth?",
+          "type": "open",
+          "rubric": {
+            "5": "Tools track account health, engagement and growth opportunities",
+            "3": "Partial tracking or siloed tools",
+            "1": "No systematic account health tracking"
+          },
+          "action": "Build a customer-health and expansion view"
+        },
+        {
+          "id": "Z8Q5",
+          "text": "How do you ensure your CSMs have the necessary skills, knowledge, and resources to effectively support your customers?",
+          "type": "open",
+          "rubric": {
+            "5": "CSMs have structured skills development and adequate resources",
+            "3": "Some training or resources but gaps",
+            "1": "No structured support for CSMs"
+          },
+          "action": "Assess CSM training and resource needs"
+        },
+        {
+          "id": "Z8Q6",
+          "text": "How do you gather and utilize customer feedback (both positive and negative) to improve your processes and the overall customer experience?",
+          "type": "open",
+          "rubric": {
+            "5": "Positive and negative feedback systematically informs improvements",
+            "3": "Feedback collected but inconsistently acted on",
+            "1": "No systematic feedback loop"
+          },
+          "action": "Create a closed-loop customer feedback process"
+        },
+        {
+          "id": "Z8Q7",
+          "text": "What percent of total sales comes from recurring or long-time clients?",
+          "type": "open",
+          "rubric": {
+            "5": "Recurring or long-term revenue percentage tracked and understood",
+            "3": "Estimate only or inconsistent tracking",
+            "1": "Share of long-term revenue unknown"
+          },
+          "action": "Measure recurring and long-term client revenue"
+        }
+      ]
+    }
+  ]
+}
