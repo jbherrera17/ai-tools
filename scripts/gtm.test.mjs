@@ -28,3 +28,20 @@ test('scores recomputed, quick excludes unassessed zones, report includes questi
  answers[selected[0]].score=1;result=results(bank,{selected,answers});assert.equal(result.score,71);
  const md=reportMarkdown(result,fallbackNarrative(result.matrix),'Test Company','quick','Standard');assert.match(md,/71\/75/);assert.match(md,/other zones not assessed/);assert.match(md,/Scoring Details/);assert.match(md,/Green \/ Yellow \/ Red Matrix/);assert.match(md,/Confirmed/);
 });
+test('uncertainty remains uncertainty even if a model supplies overconfident recommendations',()=>{
+ const selected=selectQuestions(bank,[1,2,3],()=>.5),answers={};
+ for(const id of selected)answers[id]={answer:'Not sure',score:3,rationale:'Respondent was unsure; the framework assigns 3 points.',method:'Not sure'};
+ answers[selected[0]]={answer:'Documented fact',score:5,rationale:'Reported strong practice',method:'AI'};
+ answers[selected[1]]={answer:"I don't know.",score:3,rationale:'Uncertain',method:'AI'};
+ const r=results(bank,{selected,answers});
+ const n=fallbackNarrative(r.matrix,[{id:1,recommendations:['Maintain the confirmed practice.']},{id:2,recommendations:['Invented absence of marketing.']}]);
+ assert.equal(r.score,47);
+ assert.match(n.executiveSummary,/14 of 15 answers were uncertain/);
+ assert.match(n.executiveSummary,/does not establish a practice or a gap/);
+ assert.equal(n.zones[1].findings.length,5);
+ assert(n.zones[1].findings.every(v=>v.startsWith('Evidence not established')));
+ assert(n.zones[1].recommendations.every(v=>v.startsWith('Verify current practice')));
+ assert(!JSON.stringify(n).includes('Invented absence'));
+ assert.equal(n.zones[0].recommendations.length,5);
+ assert.match(n.conclusion,/First confirm the uncertain answers/);
+});

@@ -38,21 +38,32 @@ export function results(bank, state) {
   });
   return { rows, matrix, score:matrix.reduce((sum,z)=>sum+z.score,0), max:state.selected.length*5, complete:rows.length===state.selected.length };
 }
-export function fallbackNarrative(matrix) {
-  const green = matrix.filter(z => z.status === 'Green');
-  const red = matrix.filter(z => z.status === 'Red');
-  const yellow = matrix.filter(z => z.status === 'Yellow');
+export function isUnknown(row) {
+  return row.method === 'Not sure' || (row.score === 3 && /^(?:i (?:am not sure|don['’]t know|do not know)|not sure|unknown|unsure|no idea|unclear|can't say|cannot say)[.!?\s]*$/i.test(row.answer.trim()));
+}
+export function fallbackNarrative(matrix, aiZones = []) {
   const list = items => items.map(z=>z.name).join(', ');
+  const unknownCount = matrix.reduce((sum,z)=>sum+z.rows.filter(isUnknown).length,0);
+  const statuses = ['Green','Yellow','Red'].map(status=>{
+    const zones=matrix.filter(z=>z.status===status);
+    return status+' scoring zones: '+(zones.length?list(zones):'none')+'. ';
+  }).join('');
+  const incomplete = matrix.filter(z=>z.rows.some(isUnknown));
   return {
-    executiveSummary: 'Confused buyers don’t buy. They stall. ' +
-      (green.length ? 'Reported strengths: '+list(green)+'. ' : 'No assessed zone reached green. ') +
-      (red.length ? 'Priority gaps: '+list(red)+'. ' : 'No assessed zone fell in red. ') +
-      (yellow.length ? 'Areas to strengthen: '+list(yellow)+'. ' : '') +
-      'Coordination is critical. Validate these self-reported results with your team before committing resources.',
-    zones:matrix.map(z=>({id:z.id,
-      findings:z.rows.map(r=>r.rationale+' ('+r.id+')'),
-      recommendations:z.rows.filter(r=>r.score<5).map(r=>r.action).concat(z.rows.every(r=>r.score===5)?['Maintain these practices and validate results at quarterly GTM reviews.']:[])})),
-    conclusion:'Start with the lowest-scoring assessed zone. Assign an owner, agree on a measure of success, and review progress in 30 days. Keep stronger practices in place while aligning the rest of your GTM motion.'
+    executiveSummary: 'Confused buyers don’t buy. They stall. '+statuses+
+      (unknownCount ? unknownCount+' of '+matrix.reduce((sum,z)=>sum+z.rows.length,0)+' answers were uncertain. Each receives 3 points under the framework; this does not establish a practice or a gap. Confirm the missing evidence in '+list(incomplete)+'. ' : '')+
+      'Review the reported strengths and gaps below. Validate these self-reported results with your team before committing resources.',
+    zones:matrix.map(z=>{
+      const known=z.rows.filter(r=>!isUnknown(r)),unknown=z.rows.filter(isUnknown);
+      const suggestions=known.length?aiZones.find(a=>a.id===z.id)?.recommendations:undefined;
+      const actions=known.filter(r=>r.score<5).map(r=>r.action);
+      return {id:z.id,
+        findings:z.rows.map(r=>isUnknown(r)?'Evidence not established; respondent was unsure. ('+r.id+')':r.rationale+' ('+r.id+')'),
+        recommendations:[...(suggestions?.length ? suggestions : actions.length ? actions : known.length?['Maintain reported strong practices and validate results at quarterly GTM reviews.']:[]),
+          ...unknown.map(r=>'Verify current practice before making changes ('+r.id+'): '+r.text)]};
+    }),
+    conclusion:(unknownCount?'First confirm the uncertain answers with the relevant process owners. Then prioritize the lowest-scoring validated gaps. ':'Start with the lowest-scoring assessed zone. ')+
+      'Assign an owner, agree on a measure of success, and review progress in 30 days. Keep stronger practices in place while aligning the rest of your GTM motion.'
   };
 }
 export function reportMarkdown(result, narrative, company, mode, method) {

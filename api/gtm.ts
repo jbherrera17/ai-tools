@@ -14,10 +14,12 @@ const input = z.discriminatedUnion('action',[
   z.object({action:z.literal('report'),company:z.string().max(120),answers:z.array(entry).min(15).max(40)}).strict()
 ]);
 const assessment = z.object({score,rationale:z.string().trim().min(1).max(400)});
-const narrative = z.object({executiveSummary:z.string().min(1).max(1800),zones:z.array(z.object({
-  id:z.number().int(),findings:z.array(z.string().min(1).max(400)).min(1).max(6),
-  recommendations:z.array(z.string().min(1).max(500)).min(1).max(6)
-})).min(3).max(8),conclusion:z.string().min(1).max(1200)});
+const narrative = z.object({zones:z.array(z.object({
+  id:z.number().int(),recommendations:z.array(z.string().min(1).max(500)).min(1).max(6)
+})).min(1).max(8)});
+function isUnknown(a:z.infer<typeof entry>) {
+  return a.method==='Not sure'||(a.score===3&&/^(?:i (?:am not sure|don['’]t know|do not know)|not sure|unknown|unsure|no idea|unclear|can't say|cannot say)[.!?\s]*$/i.test(a.answer.trim()));
+}
 let sql: ReturnType<typeof postgres> | undefined;
 async function reserve(ip:string) {
   const secret=process.env.GTM_QUOTA_SECRET||process.env.CRON_SECRET;
@@ -67,12 +69,19 @@ export default async function handler(req:VercelRequest,res:VercelResponse) {
     const ip=String(req.headers['x-vercel-forwarded-for']||req.headers['x-real-ip']||req.socket.remoteAddress||'unknown').split(',')[0];
     if(!await reserve(ip))return res.status(429).json({error:'Daily AI usage limit reached. Use self-rating or the standard report.'});
     if(data.action==='score'){
-      const value=assessment.parse(await structured('Assign only 5, 3, or 1 using the exact question-specific rubric. 5 requires clear evidence of the strong practice, 3 means partial or uncertain, 1 means clearly absent or weak. A denial such as "not documented" is not strong evidence. If evidence is missing or contradictory, do not assume strong practice. Use 3 for unknown as required by the framework. Give a factual rationale in at most 20 words. Return {"score":3,"rationale":"..."}',{question:q,answer:data.answer},300));
+      const value=assessment.parse(await structured('Assign only 5, 3, or 1 using the exact question-specific rubric. 5 requires clear evidence of the strong practice, 3 means partial or uncertain, 1 means clearly absent or weak. A denial such as "not documented" is not strong evidence. If evidence is missing or contradictory, do not assume strong practice. Use 3 for unknown as required by the framework. Give a factual rationale in at most 20 words. Qualify findings as reported; absence of documentation alone does not prove the practice is absent. Never introduce facts or certainty beyond the answer. Return {"score":3,"rationale":"..."}',{question:q,answer:data.answer},300));
       return res.status(200).json(value);
     }
-    const zones=[...groups].map(([id,answers])=>{const total=answers.reduce((s,a)=>s+a.score,0);return {id,name:bank.zones.find(z=>z.id===id)!.name,score:total,status:total>=21?'Green':total>=15?'Yellow':'Red',answers:answers.map(a=>({...a,question:questionMap.get(a.id)!.text}))}});
-    const report=narrative.parse(await structured('Write the RevGen Stoplight Report narrative, using only the supplied scored responses. Do not rescore. Distinguish uncertainty from absence. Do not claim facts about unassessed zones. Start the executive summary with "Confused buyers don’t buy. They stall." Identify evidenced strengths and priority gaps. Use three to six specific findings and recommendations per zone where evidence supports them, with suggested owner and timeline. Tie related gaps together. End with a concise prioritized conclusion. Return {"executiveSummary":"...","zones":[{"id":1,"findings":["..."],"recommendations":["..."]}],"conclusion":"..."}. Include every assessed zone exactly once and no others.',{company:data.company,zones},4800));
-    if(report.zones.length!==groups.size||new Set(report.zones.map(z=>z.id)).size!==groups.size||report.zones.some(z=>!groups.has(z.id)))throw new Error('Invalid report scope');
+    // Explicit unknowns are never sent to the model for interpretation.
+    // The client computes the stoplights, findings and evidence limitations.
+    const zones=[...groups].map(([id,answers])=>({
+      id,name:bank.zones.find(z=>z.id===id)!.name,
+      answers:answers.filter(a=>!isUnknown(a)).map(a=>({...a,question:questionMap.get(a.id)!.text}))
+    })).filter(z=>z.answers.length);
+    if(!zones.length)return res.status(200).json({zones:[]});
+    const report=narrative.parse(await structured('Create ONLY suggested actions for the explicitly reported practices in each provided zone. For each zone, give practical, conditional recommendations with suggested role owner and timeline. A reported partial practice needs verification and improvement, not an assertion of absence. Use only the evidence explicitly provided; no inference about company identity, industry, unlisted questions, other zones, or business performance. Recommendations are proposals, not statements of current fact. When no gap is evidenced, suggest maintaining and validating the reported practice. Include every supplied zone exactly once, and no others. Return {"zones":[{"id":1,"recommendations":["..."]}]}.',{zones},4200));
+    const knownIds=new Set(zones.map(z=>z.id));
+    if(report.zones.length!==knownIds.size||new Set(report.zones.map(z=>z.id)).size!==knownIds.size||report.zones.some(z=>!knownIds.has(z.id)))throw new Error('Invalid report scope');
     return res.status(200).json(report);
   }catch(error){
     console.warn('GTM AI unavailable',error instanceof Error?error.name:'unknown');

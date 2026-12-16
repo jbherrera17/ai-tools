@@ -1,4 +1,4 @@
-import { selectQuestions, questionFor, scaleScore, results, fallbackNarrative, reportMarkdown } from './gtm-core.mjs';
+import { selectQuestions, questionFor, scaleScore, results, isUnknown, fallbackNarrative, reportMarkdown } from './gtm-core.mjs';
 const root=document.querySelector('#gtm-app');
 const KEY='revgen-gtm-session-v1';
 let bank, state, mode='full', selectedZones=[1,2,3], company='', useAI=false, cursor=0, busy=false, message='', draft='', selectedRating=null, manual=false;
@@ -116,7 +116,7 @@ async function finalize(ai){
  const result=results(bank,state);if(!result.complete)return;
  if(ai){
   busy=true;message='RevGen is preparing your findings and recommendations…';render();
-  try{state.narrative=await api({action:'report',company:state.company,answers:result.rows.map(r=>({id:r.id,answer:r.answer,score:r.score,rationale:r.rationale,method:r.method}))});state.method='AI-assisted narrative';}
+  try{if(result.rows.every(isUnknown)){state.narrative=fallbackNarrative(result.matrix);state.method='Standard evidence-based summary (no confirmed responses)';}else{const response=await api({action:'report',company:state.company,answers:result.rows.map(r=>({id:r.id,answer:r.answer,score:r.score,rationale:r.rationale,method:r.method}))});state.narrative=fallbackNarrative(result.matrix,response.zones);state.method='AI-assisted narrative';}}
   catch(e){busy=false;message=e.message+' Retry or generate a standard report.';render();return;}
  }else{state.narrative=fallbackNarrative(result.matrix);state.method='Standard evidence-based summary';}
  busy=false;message='';state.stage='report';save();render();root.scrollIntoView({behavior:'smooth'});
