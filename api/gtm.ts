@@ -1,5 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { generateText } from 'ai';
+import { generateText, Output } from 'ai';
 import { z } from 'zod';
 import type postgres from 'postgres';
 import { createHmac } from 'node:crypto';
@@ -79,12 +79,12 @@ export default async function handler(req:VercelRequest,res:VercelResponse) {
       answers:answers.filter(a=>!isUnknown(a)).map(a=>({...a,question:questionMap.get(a.id)!.text}))
     })).filter(z=>z.answers.length);
     if(!zones.length)return res.status(200).json({zones:[]});
-    const report=narrative.parse(await structured('Create ONLY suggested actions for the explicitly reported practices in each provided zone. For each zone, give practical, conditional recommendations with suggested role owner and timeline. A reported partial practice needs verification and improvement, not an assertion of absence. Use only the evidence explicitly provided; no inference about company identity, industry, unlisted questions, other zones, or business performance. Recommendations are proposals, not statements of current fact. When no gap is evidenced, suggest maintaining and validating the reported practice. Include every supplied zone exactly once, and no others. Return {"zones":[{"id":1,"recommendations":["..."]}]}.',{zones},4200));
+    const {output:report}=await generateText({model:process.env.GTM_MODEL||'anthropic/claude-haiku-4.5',providerOptions:getGatewayProviderOptions(),maxRetries:0,maxOutputTokens:4200,abortSignal:AbortSignal.timeout(45000),output:Output.object({schema:narrative}),system:voice+' '+'Create ONLY suggested actions for the explicitly reported practices in each provided zone. For each zone, give practical, conditional recommendations with suggested role owner and timeline. A reported partial practice needs verification and improvement, not an assertion of absence. Use only the evidence explicitly provided; no inference about company identity, industry, unlisted questions, other zones, or business performance. Recommendations are proposals, not statements of current fact. When no gap is evidenced, suggest maintaining and validating the reported practice. Include every supplied zone exactly once, and no others. Return {"zones":[{"id":1,"recommendations":["..."]}]}.',prompt:JSON.stringify({zones})});
     const knownIds=new Set(zones.map(z=>z.id));
     if(report.zones.length!==knownIds.size||new Set(report.zones.map(z=>z.id)).size!==knownIds.size||report.zones.some(z=>!knownIds.has(z.id)))throw new Error('Invalid report scope');
     return res.status(200).json(report);
   }catch(error){
-    console.warn('GTM AI unavailable',error instanceof Error?error.name:'unknown');
+    console.warn('GTM AI unavailable',error instanceof Error?error.name:'unknown',error instanceof z.ZodError?error.issues.map(i=>({code:i.code,path:i.path})):undefined);
     return res.status(503).json({error:'AI analysis is temporarily unavailable. Your responses are safe in this browser session; use the standard assessment or retry.'});
   }
 }
