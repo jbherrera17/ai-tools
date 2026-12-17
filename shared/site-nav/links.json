@@ -1,0 +1,17 @@
+[
+  {
+    "id": "toolkit",
+    "label": "Toolkit",
+    "href": "https://ai.jbherrera.com/#toolkit"
+  },
+  {
+    "id": "digest",
+    "label": "AI Digest",
+    "href": "https://ai.jbherrera.com/digest"
+  },
+  {
+    "id": "higgins",
+    "label": "Higgins 2.0",
+    "href": "https://higgins.jbherrera.com"
+  }
+]

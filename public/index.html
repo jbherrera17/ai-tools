@@ -16,11 +16,12 @@
     </script>
 
     <link rel="stylesheet" href="/styles/base.css"/>
+    <link rel="stylesheet" href="/styles/site-nav.css"/>
 
     <style>
         /* Page-specific layout for / */
 
-        #toolkit { scroll-margin-top: calc(var(--nav-height) + var(--space-4)); }
+        #toolkit { scroll-margin-top: calc(var(--site-nav-height) + var(--space-4)); }
         .toolkit-group + .toolkit-group { margin-top: var(--space-10); }
         .toolkit-group-title {
             margin-bottom: var(--space-4);
@@ -137,38 +138,26 @@
         @media (max-width: 768px) {
             .apps-grid { grid-template-columns: 1fr; }
         }
-        @media (max-width: 640px) {
-            .homepage-nav {
-                flex-wrap: wrap;
-                height: auto;
-                padding-top: var(--space-2);
-                padding-bottom: var(--space-2);
-            }
-            .homepage-nav .navbar-links {
-                width: 100%;
-                justify-content: space-between;
-            }
-            .homepage-nav .navbar-links .navbar-link { display: inline-flex; }
-            #toolkit { scroll-margin-top: calc(var(--nav-height) + var(--space-10)); }
-        }
     </style>
 </head>
 <body>
 
 <!-- Nav -->
-<nav class="navbar homepage-nav" aria-label="Primary">
-  <a href="/" class="navbar-brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<nav class="site-nav" aria-label="Primary">
+  <a href="/" class="site-nav-brand">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"></circle>
       <path d="M12 16v-4"></path>
       <path d="M12 8h.01"></path>
     </svg>
     AI.JBHerrera
   </a>
-  <div class="navbar-links">
-    <a href="/#toolkit" class="navbar-link">Toolkit</a>
-    <a href="/digest" class="navbar-link">AI Digest</a>
-    <a href="https://higgins.jbherrera.com" class="navbar-link">Higgins 2.0</a>
+  <div class="site-nav-links">
+    <!-- BEGIN:site-nav-links -->
+    <a href="https://ai.jbherrera.com/#toolkit" class="site-nav-link">Toolkit</a>
+    <a href="https://ai.jbherrera.com/digest" class="site-nav-link">AI Digest</a>
+    <a href="https://higgins.jbherrera.com" class="site-nav-link">Higgins 2.0</a>
+    <!-- END:site-nav-links -->
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>

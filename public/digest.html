@@ -14,6 +14,7 @@
     </script>
 
     <link rel="stylesheet" href="/styles/base.css"/>
+    <link rel="stylesheet" href="/styles/site-nav.css"/>
     <link rel="stylesheet" href="/styles/daily-digest.css"/>
 
     <style>
@@ -403,29 +404,21 @@
 <body>
 
 <!-- Nav -->
-<nav class="navbar">
-  <a href="/" class="navbar-brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<nav class="site-nav" aria-label="Primary">
+  <a href="/" class="site-nav-brand">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"></circle>
       <path d="M12 16v-4"></path>
       <path d="M12 8h.01"></path>
     </svg>
     AI.JBHerrera
   </a>
-  <div class="navbar-links">
-    <a href="/digest"   class="navbar-link active">AI Digest</a>
-    <a href="/ai-stack" class="navbar-link">AI Stack</a>
-    <a href="/skills"   class="navbar-link">Skills</a>
-    <a href="https://higgins.jbherrera.com" class="navbar-link">Higgins 2.0</a>
-    <a href="/admin"    class="navbar-link">Admin</a>
-    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
-    <a href="/ai-readiness" class="navbar-link">AI Readiness</a>
-    <a href="/ai-search-visibility" class="navbar-link">Search Visibility</a>
-    <a href="/growth-pattern-lab" class="navbar-link">Growth Lab</a>
-    <a href="/living-book" class="navbar-link">Living Book</a>
-    <a href="/year-ahead" class="navbar-link">Year Ahead</a>
-    <a href="/gtm" class="navbar-link">GTM</a>
-    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
+  <div class="site-nav-links">
+    <!-- BEGIN:site-nav-links -->
+    <a href="https://ai.jbherrera.com/#toolkit" class="site-nav-link">Toolkit</a>
+    <a href="https://ai.jbherrera.com/digest" class="site-nav-link" aria-current="page">AI Digest</a>
+    <a href="https://higgins.jbherrera.com" class="site-nav-link">Higgins 2.0</a>
+    <!-- END:site-nav-links -->
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -560,7 +553,9 @@
     </div>
 </div>
 
-<footer class="site-footer">Built for Synergi AI / Insight Driven Business</footer>
+<footer class="site-footer">
+    Built for Synergi AI / Insight Driven Business &nbsp;·&nbsp; <a href="/admin">Digest admin</a>
+</footer>
 
 <script>
     document.getElementById('themeToggle').addEventListener('click', function(){
