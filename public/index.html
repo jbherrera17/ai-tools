@@ -20,6 +20,14 @@
     <style>
         /* Page-specific layout for / */
 
+        #toolkit { scroll-margin-top: calc(var(--nav-height) + var(--space-4)); }
+        .toolkit-group + .toolkit-group { margin-top: var(--space-10); }
+        .toolkit-group-title {
+            margin-bottom: var(--space-4);
+            font-size: 22px;
+            font-weight: 600;
+        }
+
         /* Apps grid */
         .apps-grid {
             display: grid;
@@ -62,7 +70,7 @@
         .app-icon.readiness { background: linear-gradient(135deg, #14b8a6, #6366f1); }
         .app-icon.mediakit { background: var(--color-secondary); }
 
-        .app-card h3 {
+        .app-card h4 {
             font-size: 18px; font-weight: 600;
             line-height: 1.3; letter-spacing: -0.01em;
             margin-bottom: var(--space-2);
@@ -129,12 +137,26 @@
         @media (max-width: 768px) {
             .apps-grid { grid-template-columns: 1fr; }
         }
+        @media (max-width: 640px) {
+            .homepage-nav {
+                flex-wrap: wrap;
+                height: auto;
+                padding-top: var(--space-2);
+                padding-bottom: var(--space-2);
+            }
+            .homepage-nav .navbar-links {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .homepage-nav .navbar-links .navbar-link { display: inline-flex; }
+            #toolkit { scroll-margin-top: calc(var(--nav-height) + var(--space-10)); }
+        }
     </style>
 </head>
 <body>
 
 <!-- Nav -->
-<nav class="navbar">
+<nav class="navbar homepage-nav" aria-label="Primary">
   <a href="/" class="navbar-brand">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"></circle>
@@ -144,18 +166,9 @@
     AI.JBHerrera
   </a>
   <div class="navbar-links">
-    <a href="/digest"   class="navbar-link">AI Digest</a>
-    <a href="/ai-stack" class="navbar-link">AI Stack</a>
-    <a href="/skills"   class="navbar-link">Skills</a>
+    <a href="/#toolkit" class="navbar-link">Toolkit</a>
+    <a href="/digest" class="navbar-link">AI Digest</a>
     <a href="https://higgins.jbherrera.com" class="navbar-link">Higgins 2.0</a>
-    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
-    <a href="/ai-readiness" class="navbar-link">AI Readiness</a>
-    <a href="/ai-search-visibility" class="navbar-link">Search Visibility</a>
-    <a href="/growth-pattern-lab" class="navbar-link">Growth Lab</a>
-    <a href="/living-book" class="navbar-link">Living Book</a>
-    <a href="/year-ahead" class="navbar-link">Year Ahead</a>
-    <a href="/gtm" class="navbar-link">GTM</a>
-    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -173,199 +186,223 @@
 <!-- Main Content -->
 <main class="container section">
     <div class="section-header">
-        <h2 class="text-h2">Your AI Toolkit</h2>
+        <h2 class="text-h2" id="toolkit">Your AI Toolkit</h2>
         <p class="text-muted">Each tool is designed for independent professionals who need results, not features.</p>
     </div>
 
-    <div class="apps-grid">
-        <a href="/gtm" class="app-card">
-            <div class="app-icon digest" aria-hidden="true" style="display:grid;place-content:center;gap:3px"><span style="display:block;width:11px;height:11px;border-radius:50%;background:var(--color-danger)"></span><span style="display:block;width:11px;height:11px;border-radius:50%;background:var(--color-warning)"></span><span style="display:block;width:11px;height:11px;border-radius:50%;background:var(--color-success)"></span></div>
-            <h3>RevGen GTM Assessment</h3>
-            <p>Find strengths and gaps across eight go-to-market zones. Complete a guided assessment and receive a stoplight report with actionable recommendations.</p>
-            <div class="app-features"><span class="app-feature">8-zone assessment</span><span class="app-feature">AI analysis</span><span class="app-feature">PDF / Markdown</span></div>
-            <span class="app-status prototype"><span class="app-status-dot"></span>Preview</span>
-        </a>
-        <!-- Media Kit Builder - Invitation Only -->
-        <a href="/media-kit-builder" class="app-card">
-            <div class="app-icon mediakit">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-                    <circle cx="8" cy="8" r="2"></circle>
-                    <path d="M5 15v-1a3 3 0 0 1 6 0v1"></path>
-                    <path d="M14 7h4M14 11h4M14 15h4M6 18h12"></path>
-                </svg>
-            </div>
-            <h3>Media Kit Builder</h3>
-            <p>Turn your expertise into a professional media kit with AI-guided writing across twelve sections. Refine your bio, showcase your work, and export a branded one-page PDF.</p>
-            <div class="app-features">
-                <span class="app-feature">Guided Writing</span>
-                <span class="app-feature">12 Sections</span>
-                <span class="app-feature">PDF Export</span>
-            </div>
-            <span class="app-status prototype">
-                <span class="app-status-dot"></span>
-                Invitation Only
-            </span>
-        </a>
+    <section class="toolkit-group" aria-labelledby="research">
+        <h3 class="toolkit-group-title" id="research">Research</h3>
+        <div class="apps-grid">
+            <a href="/ai-stack" class="app-card">
+                <div class="app-icon aistack">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="4" rx="1"></rect>
+                        <rect x="3" y="10" width="18" height="4" rx="1"></rect>
+                        <rect x="3" y="17" width="18" height="4" rx="1"></rect>
+                    </svg>
+                </div>
+                <h4>AI Tech Stack</h4>
+                <p>An interactive visual guide to every layer of an AI system — from GPU clusters to the chat interface. Built for entrepreneurs who want to understand what's under the hood.</p>
+                <div class="app-features">
+                    <span class="app-feature">8 Layers</span>
+                    <span class="app-feature">Interactive</span>
+                    <span class="app-feature">Education</span>
+                </div>
+                <span class="app-status live">
+                    <span class="app-status-dot"></span>
+                    Live
+                </span>
+            </a>
 
-        <a href="/year-ahead" class="app-card">
-            <div class="app-icon digest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h18M6 16a6 6 0 0 1 12 0M12 3v3M4.9 8.9l2.1 2.1m12.1-2.1L17 11M5 20h14"/></svg></div>
-            <h3>Synergi Year Ahead</h3>
-            <p>Review work and life in private. Set a year-end outcome and share the first 90 days of your work plan.</p>
-            <div class="app-features"><span class="app-feature">Private review</span><span class="app-feature">90-day plan</span><span class="app-feature">No sign-in</span></div>
-            <span class="app-status live"><span class="app-status-dot"></span>Live</span>
-        </a>
-        <a href="/living-book" class="app-card">
-            <div class="app-icon digest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg></div>
-            <h3>The Living Book</h3>
-            <p>Turn a book’s ideas into action. Explore Desire from Think and Grow Rich, reflect on your goal, and leave with a personal plan.</p>
-            <div class="app-features"><span class="app-feature">Guided learning</span><span class="app-feature">Personal action plan</span><span class="app-feature">No sign-in</span></div>
-            <span class="app-status prototype"><span class="app-status-dot"></span>Public demo</span>
-        </a>
-        <!-- AI Digest - Live -->
-        <a href="/digest" class="app-card">
-            <div class="app-icon digest">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 11a9 9 0 0 1 9 9"></path>
-                    <path d="M4 4a16 16 0 0 1 16 16"></path>
-                    <circle cx="5" cy="19" r="1"></circle>
-                </svg>
-            </div>
-            <h3>AI Digest</h3>
-            <p>Stay informed with AI news from 50+ sources, filtered through your business lens. Get ICP-aware insights and content ideas for trending topics.</p>
-            <div class="app-features">
-                <span class="app-feature">50+ Sources</span>
-                <span class="app-feature">ICP Analysis</span>
-                <span class="app-feature">Content Ideas</span>
-            </div>
-            <span class="app-status live">
-                <span class="app-status-dot"></span>
-                Live
-            </span>
-        </a>
+            <a href="https://ballotlens.jbherrera.com" class="app-card">
+                <div class="app-icon ballotlens">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="13" width="16" height="8" rx="2"></rect>
+                        <path d="M9 17h6"></path>
+                        <path d="m7 7 5-5 5 5-5 5z"></path>
+                    </svg>
+                </div>
+                <h4>Ballot Lens</h4>
+                <p>Understand California ballot measures with plain-language explanations, campaign finance context, and evidence you can check. Explore what changes, who’s affected, and who’s behind each measure.</p>
+                <div class="app-features">
+                    <span class="app-feature">Ballot Measures</span>
+                    <span class="app-feature">Campaign Finance</span>
+                    <span class="app-feature">Sourced Analysis</span>
+                </div>
+                <span class="app-status prototype">
+                    <span class="app-status-dot"></span>
+                    Research Preview
+                </span>
+            </a>
 
-        <!-- AI Tech Stack - Live -->
-        <a href="/ai-stack" class="app-card">
-            <div class="app-icon aistack">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="4" rx="1"></rect>
-                    <rect x="3" y="10" width="18" height="4" rx="1"></rect>
-                    <rect x="3" y="17" width="18" height="4" rx="1"></rect>
-                </svg>
-            </div>
-            <h3>AI Tech Stack</h3>
-            <p>An interactive visual guide to every layer of an AI system — from GPU clusters to the chat interface. Built for entrepreneurs who want to understand what's under the hood.</p>
-            <div class="app-features">
-                <span class="app-feature">8 Layers</span>
-                <span class="app-feature">Interactive</span>
-                <span class="app-feature">Education</span>
-            </div>
-            <span class="app-status live">
-                <span class="app-status-dot"></span>
-                Live
-            </span>
-        </a>
+            <a href="/digest" class="app-card">
+                <div class="app-icon digest">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 11a9 9 0 0 1 9 9"></path>
+                        <path d="M4 4a16 16 0 0 1 16 16"></path>
+                        <circle cx="5" cy="19" r="1"></circle>
+                    </svg>
+                </div>
+                <h4>AI Digest</h4>
+                <p>Stay informed with AI news from 50+ sources, filtered through your business lens. Get ICP-aware insights and content ideas for trending topics.</p>
+                <div class="app-features">
+                    <span class="app-feature">50+ Sources</span>
+                    <span class="app-feature">ICP Analysis</span>
+                    <span class="app-feature">Content Ideas</span>
+                </div>
+                <span class="app-status live">
+                    <span class="app-status-dot"></span>
+                    Live
+                </span>
+            </a>
+        </div>
+    </section>
 
-        <!-- Higgins 2.0 - Prototype -->
-        <a href="https://higgins.jbherrera.com" class="app-card">
-            <div class="app-icon higgins">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 8V4H8"></path>
-                    <rect width="16" height="12" x="4" y="8" rx="2"></rect>
-                    <path d="M2 14h2"></path>
-                    <path d="M20 14h2"></path>
-                    <path d="M15 13v2"></path>
-                    <path d="M9 13v2"></path>
-                </svg>
-            </div>
-            <h3>Higgins 2.0</h3>
-            <p>A voice-first agentic command center for the Insight 360 framework. Floating Higgins card, command palette, and a live workspace canvas with OKR metrics and pinnable artifacts.</p>
-            <div class="app-features">
-                <span class="app-feature">Voice + Text</span>
-                <span class="app-feature">Workspace Canvas</span>
-                <span class="app-feature">Cmd+K Palette</span>
-            </div>
-            <span class="app-status prototype">
-                <span class="app-status-dot"></span>
-                Prototype
-            </span>
-        </a>
+    <section class="toolkit-group" aria-labelledby="plan-assess">
+        <h3 class="toolkit-group-title" id="plan-assess">Plan &amp; assess</h3>
+        <div class="apps-grid">
+            <a href="/ai-readiness" class="app-card">
+                <div class="app-icon readiness">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <circle cx="12" cy="12" r="6"></circle>
+                        <circle cx="12" cy="12" r="2"></circle>
+                    </svg>
+                </div>
+                <h4>AI Readiness Assessment</h4>
+                <p>An 18-question assessment that scores your business across six areas of AI readiness, then hands you a written plan — findings, next steps, an upskilling plan, and suggested AI projects with pricing. Already have a report? Upload the PDF to restore it instantly.</p>
+                <div class="app-features">
+                    <span class="app-feature">18 Questions</span>
+                    <span class="app-feature">Free Score</span>
+                    <span class="app-feature">Restore from PDF</span>
+                </div>
+                <span class="app-status prototype">
+                    <span class="app-status-dot"></span>
+                    Prototype
+                </span>
+            </a>
 
-        <!-- Ballot Lens - Research Preview -->
-        <a href="https://ballotlens.jbherrera.com" class="app-card">
-            <div class="app-icon ballotlens">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="4" y="13" width="16" height="8" rx="2"></rect>
-                    <path d="M9 17h6"></path>
-                    <path d="m7 7 5-5 5 5-5 5z"></path>
-                </svg>
-            </div>
-            <h3>Ballot Lens</h3>
-            <p>Understand California ballot measures with plain-language explanations, campaign finance context, and evidence you can check. Explore what changes, who’s affected, and who’s behind each measure.</p>
-            <div class="app-features">
-                <span class="app-feature">Ballot Measures</span>
-                <span class="app-feature">Campaign Finance</span>
-                <span class="app-feature">Sourced Analysis</span>
-            </div>
-            <span class="app-status prototype">
-                <span class="app-status-dot"></span>
-                Research Preview
-            </span>
-        </a>
+            <a href="/growth-pattern-lab" class="app-card">
+                <div class="app-icon readiness" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 4v16h16M7 15l4-5 4 2 5-6"/><path d="M16 6h4v4"/>
+                    </svg>
+                </div>
+                <h4>Growth Pattern Lab</h4>
+                <p>Study how a product reaches buyers, compare content with its own channel baseline, and design one original 14-day test.</p>
+                <div class="app-features">
+                    <span class="app-feature">Evidence timeline</span>
+                    <span class="app-feature">Experiment brief</span>
+                </div>
+                <span class="app-status prototype"><span class="app-status-dot"></span>Prototype</span>
+            </a>
 
-        <!-- AI Readiness Assessment - Prototype -->
-        <a href="/growth-pattern-lab" class="app-card">
-            <div class="app-icon readiness" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M4 4v16h16M7 15l4-5 4 2 5-6"/><path d="M16 6h4v4"/>
-                </svg>
-            </div>
-            <h3>Growth Pattern Lab</h3>
-            <p>Study how a product reaches buyers, compare content with its own channel baseline, and design one original 14-day test.</p>
-            <div class="app-features">
-                <span class="app-feature">Evidence timeline</span>
-                <span class="app-feature">Experiment brief</span>
-            </div>
-            <span class="app-status prototype"><span class="app-status-dot"></span>Prototype</span>
-        </a>
+            <a href="/year-ahead" class="app-card">
+                <div class="app-icon digest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16h18M6 16a6 6 0 0 1 12 0M12 3v3M4.9 8.9l2.1 2.1m12.1-2.1L17 11M5 20h14"/></svg></div>
+                <h4>Synergi Year Ahead</h4>
+                <p>Review work and life in private. Set a year-end outcome and share the first 90 days of your work plan.</p>
+                <div class="app-features"><span class="app-feature">Private review</span><span class="app-feature">90-day plan</span><span class="app-feature">No sign-in</span></div>
+                <span class="app-status live"><span class="app-status-dot"></span>Live</span>
+            </a>
 
-        <a href="/ai-search-visibility" class="app-card">
-            <div class="app-icon readiness" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>
-                </svg>
-            </div>
-            <h3>AI Search Visibility</h3>
-            <p>See how often AI search mentions and cites your website across 15 questions. Get a PDF with recommended fixes.</p>
-            <div class="app-features">
-                <span class="app-feature">Live crawl checks</span>
-                <span class="app-feature">Automated benchmark</span>
-            </div>
-            <span class="app-status live"><span class="app-status-dot"></span>Live</span>
-        </a>
+            <a href="/gtm" class="app-card">
+                <div class="app-icon digest" aria-hidden="true" style="display:grid;place-content:center;gap:3px"><span style="display:block;width:11px;height:11px;border-radius:50%;background:var(--color-danger)"></span><span style="display:block;width:11px;height:11px;border-radius:50%;background:var(--color-warning)"></span><span style="display:block;width:11px;height:11px;border-radius:50%;background:var(--color-success)"></span></div>
+                <h4>RevGen GTM Assessment</h4>
+                <p>Find strengths and gaps across eight go-to-market zones. Complete a guided assessment and receive a stoplight report with actionable recommendations.</p>
+                <div class="app-features"><span class="app-feature">8-zone assessment</span><span class="app-feature">AI analysis</span><span class="app-feature">PDF / Markdown</span></div>
+                <span class="app-status prototype"><span class="app-status-dot"></span>Preview</span>
+            </a>
+        </div>
+    </section>
 
-        <a href="/ai-readiness" class="app-card">
-            <div class="app-icon readiness">
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <circle cx="12" cy="12" r="6"></circle>
-                    <circle cx="12" cy="12" r="2"></circle>
-                </svg>
-            </div>
-            <h3>AI Readiness Assessment</h3>
-            <p>An 18-question assessment that scores your business across six areas of AI readiness, then hands you a written plan — findings, next steps, an upskilling plan, and suggested AI projects with pricing. Already have a report? Upload the PDF to restore it instantly.</p>
-            <div class="app-features">
-                <span class="app-feature">18 Questions</span>
-                <span class="app-feature">Free Score</span>
-                <span class="app-feature">Restore from PDF</span>
-            </div>
-            <span class="app-status prototype">
-                <span class="app-status-dot"></span>
-                Prototype
-            </span>
-        </a>
+    <section class="toolkit-group" aria-labelledby="build-publish">
+        <h3 class="toolkit-group-title" id="build-publish">Build &amp; publish</h3>
+        <div class="apps-grid">
+            <a href="/media-kit-builder" class="app-card">
+                <div class="app-icon mediakit">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                        <circle cx="8" cy="8" r="2"></circle>
+                        <path d="M5 15v-1a3 3 0 0 1 6 0v1"></path>
+                        <path d="M14 7h4M14 11h4M14 15h4M6 18h12"></path>
+                    </svg>
+                </div>
+                <h4>Media Kit Builder</h4>
+                <p>Turn your expertise into a professional media kit with AI-guided writing across twelve sections. Refine your bio, showcase your work, and export a branded one-page PDF.</p>
+                <div class="app-features">
+                    <span class="app-feature">Guided Writing</span>
+                    <span class="app-feature">12 Sections</span>
+                    <span class="app-feature">PDF Export</span>
+                </div>
+                <span class="app-status prototype">
+                    <span class="app-status-dot"></span>
+                    Invitation Only
+                </span>
+            </a>
 
-    </div>
+            <a href="/ai-search-visibility" class="app-card">
+                <div class="app-icon readiness" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/>
+                    </svg>
+                </div>
+                <h4>AI Search Visibility</h4>
+                <p>See how often AI search mentions and cites your website across 15 questions. Get a PDF with recommended fixes.</p>
+                <div class="app-features">
+                    <span class="app-feature">Live crawl checks</span>
+                    <span class="app-feature">Automated benchmark</span>
+                </div>
+                <span class="app-status live"><span class="app-status-dot"></span>Live</span>
+            </a>
+
+            <a href="https://higgins.jbherrera.com" class="app-card">
+                <div class="app-icon higgins">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 8V4H8"></path>
+                        <rect width="16" height="12" x="4" y="8" rx="2"></rect>
+                        <path d="M2 14h2"></path>
+                        <path d="M20 14h2"></path>
+                        <path d="M15 13v2"></path>
+                        <path d="M9 13v2"></path>
+                    </svg>
+                </div>
+                <h4>Higgins 2.0</h4>
+                <p>A voice-first agentic command center for the Insight 360 framework. Floating Higgins card, command palette, and a live workspace canvas with OKR metrics and pinnable artifacts.</p>
+                <div class="app-features">
+                    <span class="app-feature">Voice + Text</span>
+                    <span class="app-feature">Workspace Canvas</span>
+                    <span class="app-feature">Cmd+K Palette</span>
+                </div>
+                <span class="app-status prototype">
+                    <span class="app-status-dot"></span>
+                    Prototype
+                </span>
+            </a>
+        </div>
+    </section>
+
+    <section class="toolkit-group" aria-labelledby="learn-reference">
+        <h3 class="toolkit-group-title" id="learn-reference">Learn &amp; reference</h3>
+        <div class="apps-grid">
+            <a href="/skills" class="app-card">
+                <div class="app-icon higgins" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1 0-4h14M8 7h8M8 11h5"/>
+                    </svg>
+                </div>
+                <h4>Skills</h4>
+                <p>Explore how Insight 360 teams turn business knowledge into reusable AI skills for planning and producing campaigns.</p>
+            </a>
+
+            <a href="/living-book" class="app-card">
+                <div class="app-icon digest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5v16M3 4c4-1 6 0 9 2 3-2 5-3 9-2v15c-4-1-6 0-9 2-3-2-5-3-9-2z"/></svg></div>
+                <h4>The Living Book</h4>
+                <p>Turn a book’s ideas into action. Explore Desire from Think and Grow Rich, reflect on your goal, and leave with a personal plan.</p>
+                <div class="app-features"><span class="app-feature">Guided learning</span><span class="app-feature">Personal action plan</span><span class="app-feature">No sign-in</span></div>
+                <span class="app-status prototype"><span class="app-status-dot"></span>Public demo</span>
+            </a>
+        </div>
+    </section>
 </main>
 
 <!-- CTA Section -->
@@ -383,7 +420,7 @@
 
 <!-- Footer -->
 <footer class="site-footer">
-    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">JBHerrera.com</a> &nbsp;·&nbsp; AI tools for the independent professional
+    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">Main Site</a> &nbsp;·&nbsp; AI tools for the independent professional
 </footer>
 
 <script>
