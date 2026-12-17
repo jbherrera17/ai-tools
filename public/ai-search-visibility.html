@@ -100,8 +100,13 @@
                 <label>Industry (optional)
                     <input class="input" name="industry" maxlength="120" placeholder="e.g. accounting">
                 </label>
-                <label>Geographic market (optional)
-                    <input class="input" name="market" maxlength="120" placeholder="e.g. San Diego">
+                <label>Business location (optional)
+                    <input class="input" name="location" maxlength="120" placeholder="City and state or region" aria-describedby="base-help">
+                    <small id="base-help">Where you’re based. Use a public city or region only.</small>
+                </label>
+                <label>Target market (optional)
+                    <input class="input" name="market" maxlength="120" placeholder="City, region or country" aria-describedby="market-help">
+                    <small id="market-help">Where you want to reach customers. Leave blank for searches and outreach without a geographic filter.</small>
                 </label>
             </fieldset>
             <p id="example-question" class="aeo-item"></p>

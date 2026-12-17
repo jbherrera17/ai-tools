@@ -198,7 +198,9 @@ function handleEvent(event) {
     if (event.profile) {
         const p = event.profile;
         $("profile").append(node("h3", p.name), node("p", "Focus · " + p.topic),
-            node("p", "Audience · " + p.audience), node("p", "Industry · " + p.industry + " · Market · " + p.market));
+            node("p", "Audience · " + p.audience), node("p", "Industry · " + p.industry),
+            node("p", "Business location · " + (p.location && p.location !== "Unknown" ? p.location : "Not specified")),
+            node("p", "Target market · " + (p.market === "Unknown" ? "No geographic filter" : p.market)));
         $("progress").value = 0;
     }
     if (event.count) $("progress").value = event.count;

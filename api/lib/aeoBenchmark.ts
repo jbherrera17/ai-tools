@@ -11,7 +11,7 @@ export type Evidence = {
 };
 const field = z.string().trim().min(1).max(120).regex(/^[^<>\r\n]+$/);
 export const profileSchema = z.object({
-  name: field, topic: field, audience: field, market: field, industry: field,
+  name: field, topic: field, audience: field, location: field.optional(), market: field, industry: field,
 });
 export type Profile = z.infer<typeof profileSchema>;
 export type Question = { id: number; category: string; query: string; branded: boolean };
@@ -32,17 +32,29 @@ export async function structured(system: string, data: unknown, tokens = 600) {
   return JSON.parse(result.text.slice(result.text.indexOf('{'), result.text.lastIndexOf('}') + 1));
 }
 
-export async function profileFor(e: Evidence) {
-  const host = hostOf(e.url);
-  const profile = profileSchema.parse(await structured(
-    'Identify the entity on this website. Output {name,topic,audience,market,industry} as short English strings. ' +
-    'Use its actual public name. Topic must be a specific generic service, product or subject phrase, no proper names. ' +
-    'Audience is a plural buyer or reader group. Market is a short geographic region. Use "Unknown" for missing facts. ' +
-    'Never include the entity or website name in audience, market, topic or industry.',
-    { host, title: e.title, text: e.excerpt }));
-  if (profile.name === 'Unknown') profile.name = host;
+// The desired service area is the customer's choice. Do not infer it from an office address.
+export function draftProfile(e: Evidence, data: unknown) {
+  const {locationQuote, ...profile} = profileSchema.extend({
+    locationQuote: z.string().nullish(),
+  }).parse({...data as object, market:'Unknown'});
+  const quote = locationQuote?.trim().toLowerCase().replace(/\s+/g,' ');
+  if (!profile.location || !quote || !quote.includes(profile.location.toLowerCase()) ||
+      !e.excerpt.toLowerCase().replace(/\s+/g,' ').includes(quote)) profile.location = 'Unknown';
+  if (profile.name === 'Unknown') profile.name = hostOf(e.url);
   if (profile.topic === 'Unknown') profile.topic = profile.industry;
   return profile;
+}
+
+export async function profileFor(e: Evidence) {
+  const host = hostOf(e.url);
+  return draftProfile(e,await structured(
+    'Identify the entity on this website. Output {name,topic,audience,location,locationQuote,industry} as short English strings. ' +
+    'Use its actual public name. Topic must be a specific generic service, product or subject phrase, no proper names. ' +
+    'Audience is a plural buyer or reader group. Use "Unknown" for missing facts. ' +
+    'Location is the public business base, city and region only, exactly as written. Include a verbatim supporting phrase in locationQuote. ' +
+    'Do not guess from service areas, client examples or events. Never include a street address. Keep geographic targeting out of all other fields. ' +
+    'Never include the entity or website name in audience, location, topic or industry.',
+    { host, title: e.title, text: e.excerpt }));
 }
 
 export function questions(p: Profile, host: string): Question[] {
@@ -179,12 +191,15 @@ export async function guidanceFor(e: Evidence, p: Profile, answers: Answer[]): P
 
 // A separate, unscored search for potential publishers. Never feed these results
 // into the independent visibility questions or count them as endorsements.
-export async function outreachFor(p:Profile, host:string) {
+export function outreachQuery(p:Profile) {
   const market = p.market === 'Unknown' ? '' : ' in '+p.market;
   const audience = p.audience === 'Unknown' ? 'potential customers' : p.audience;
-  const row = await search({id:0,category:'Outreach',branded:false,
-    query:'Find two relevant professional associations, trade publications or public education programs for '+audience+
-      market+' interested in '+p.topic+'. Name the organization, its relevant program and why the audience fits. Cite its official program URL. No commercial vendors. Do not imply they accept submissions.'},p.name,host);
+  return 'Find two relevant professional associations, trade publications or public education programs for '+audience+
+      market+' interested in '+p.topic+'. Name the organization, its relevant program and why the audience fits. Cite its official program URL. No commercial vendors. Do not imply they accept submissions.';
+}
+
+export async function outreachFor(p:Profile, host:string) {
+  const row = await search({id:0,category:'Outreach',branded:false,query:outreachQuery(p)},p.name,host);
   if (!row.answer || !row.sources.length) return;
   const sources = row.sources.filter(url=>hostOf(url)!==host && !hostOf(url).endsWith('.'+host));
   if (!sources.length) return;

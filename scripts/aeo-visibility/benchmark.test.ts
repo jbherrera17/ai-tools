@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {createHmac} from 'node:crypto';
-import {analyze,questions,summarize,applyReview} from '../../api/lib/aeoBenchmark.js';
+import {analyze,questions,summarize,applyReview,draftProfile,outreachQuery} from '../../api/lib/aeoBenchmark.js';
 import {verify} from '../../api/aeo-benchmark.js';
 import {renderReport} from '../../api/lib/aeoPdf.js';
 import {PDFDocument} from 'pdf-lib';
 
-const p={name:'J.B. Herrera',industry:'Consulting',topic:'business coaching',audience:'founders',market:'San Diego'};
+const p={name:'J.B. Herrera',industry:'Consulting',topic:'business coaching',audience:'founders',market:'Northern California'};
 const e={url:'https://jbherrera.com/',title:p.name,excerpt:'Founder coach',words:2,notes:['Check robots.txt'],bots:{bingbot:null},policy:'unknown',canonical:'',heading:p.name,description:true,directives:[]};
 const host='jbherrera.com';
 const panel=questions(p,host);
@@ -96,4 +96,25 @@ test('broad focus gets a separate baseline before editing, outreach does not aff
   assert.deepEqual(report.domains,[]);
   assert.equal(report.measured,15);
   assert.ok(report.plan.some(step=>step.where==='Local workshop'));
+});
+test('base requires page evidence and cannot set the desired market',()=>{
+  const location='Sacramento';
+  const input={...p,location,locationQuote:'Based in Sacramento'};
+  assert.equal(draftProfile(e,input).location,'Unknown');
+  const draft=draftProfile({...e,excerpt:'Based in Sacramento and serving clients online.'},input);
+  assert.equal(draft.location,location);
+  assert.equal(draft.market,'Unknown');
+  assert.ok(!('locationQuote' in draft));
+  assert.doesNotMatch(outreachQuery(draft),/Sacramento|Northern California/);
+  assert.doesNotMatch(questions(draft,host)[6].query,/Sacramento|Northern California/);
+});
+test('changing the business base never changes discovery or outreach targeting',()=>{
+  const profile={...p, location:'Sacramento'};
+  const changed={...profile,location:'Seattle'};
+  assert.deepEqual(questions(profile,host),questions(changed,host));
+  assert.equal(outreachQuery(profile),outreachQuery(changed));
+  for (const q of [...questions(profile,host).filter(q=>!q.branded).map(q=>q.query),outreachQuery(profile)]) {
+    assert.match(q,/Northern California/);
+    assert.doesNotMatch(q,/Sacramento/);
+  }
 });

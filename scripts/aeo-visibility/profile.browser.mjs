@@ -6,7 +6,7 @@ const browser = await chromium.launch({executablePath:process.env.CHROMIUM_PATH}
 try {
     const page = await browser.newPage({viewport:{width:390,height:850}});
     const actions = [];
-    const profile = {name:'Example',topic:'accounting',industry:'finance',market:'United States',audience:'owners'};
+    const profile = {name:'Example',topic:'accounting',industry:'finance',location:'Sacramento',market:'Unknown',audience:'owners'};
     const site = {brand:'example.com',pages:[{page:'https://example.com/',robots_allows:{},notes:[]}]};
     await page.route('**/*', async route => {
         const {origin,pathname} = new URL(route.request().url());
@@ -17,7 +17,8 @@ try {
             actions.push(data.action);
             if (data.action === 'profile') return route.fulfill({json:{profile}});
             assert.equal(data.profile.topic,'bookkeeping');
-            assert.equal(data.profile.market,'San Diego');
+            assert.equal(data.profile.location,'Sacramento, California');
+            assert.equal(data.profile.market,'Northern California');
             const report = {profile:data.profile,measured:15,score:50,plan:[{
                 title:'Make the offer easy to find',reason:'No citation',where:'Homepage',instruction:'Add an example',draft:'Sample text',verify:'Check the page',question:7}],
                 guidance:{services:[{offer:'Books',quote:'We manage books'}],comparisons:[{id:7,example:'Other provider',fit:'Buyer fit',contrast:'Service gap',placement:'Intro',draft:'Sample copy'}]},
@@ -39,19 +40,24 @@ try {
     await page.click('#restore');
     assert.equal(await page.inputValue('[name=topic]'),'accounting');
     await page.fill('[name=topic]','bookkeeping');
-    await page.fill('[name=market]','San Diego');
-    assert.match(await page.innerText('#example-question'), /bookkeeping in San Diego/);
+    assert.equal(await page.inputValue('[name=market]'),'');
+    await page.fill('[name=location]','Sacramento, California');
+    assert.equal(await page.innerText('#example-question'),'Sample discovery question · Who specializes in bookkeeping?');
+    await page.fill('[name=market]','Northern California');
+    assert.match(await page.innerText('#example-question'), /bookkeeping in Northern California/);
     assert.deepEqual(actions,['profile']);
     await page.click('#run-search');
     await page.waitForSelector('#benchmark');
     assert.deepEqual(actions,['profile','search']);
     assert.match(await page.innerText('#profile'), /bookkeeping/);
+    assert.match(await page.innerText('#profile'),/Business location · Sacramento, California/);
+    assert.match(await page.innerText('#profile'),/Target market · Northern California/);
     assert.ok(await page.isEnabled('#pdf'));
     await page.click('.plan-step a');
     assert.match(await page.innerText('#question-7'),/Service gap/);
     assert.match(await page.innerText('#question-7'),/Sample copy/);
     await page.click('#edit');
-    assert.equal(await page.inputValue('[name=market]'),'San Diego');
+    assert.equal(await page.inputValue('[name=market]'),'Northern California');
     await page.fill('#website','another.example');
     assert.ok(await page.isHidden('#review') && await page.isHidden('#benchmark'));
     console.log('Mobile profile review, restore, confirmation, report and site reset passed');

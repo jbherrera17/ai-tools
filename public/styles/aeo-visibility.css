@@ -52,3 +52,4 @@
 #report .copy-sample { padding: .85rem 1rem; border-left: 3px solid var(--color-primary); background: var(--color-bg); white-space: pre-line; color: var(--color-text); }
 #report details { scroll-margin-top: 6rem; }
 #report details h4 { margin: 1.25rem 0 .6rem; }
+#profile-fields small { display: block; margin-top: .4rem; color: var(--color-text-secondary); font-weight: 400; }
