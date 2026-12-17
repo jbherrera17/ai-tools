@@ -26,7 +26,15 @@ async function checkPage(browser, width) {
     if (pathname === '/api/skills/summary') {
       return route.fulfill({ json: { skill_entries: 142, departments: 8, context_entries: 21 } });
     }
+    if (request.method() !== 'GET') errors.push('Unexpected write to ' + pathname);
     if (!signedIn) errors.push('Unexpected signed-out request to ' + pathname);
+    if (pathname === '/api/skills/matches') {
+      const status = new URL(request.url()).searchParams.get('status');
+      const matches = ['approved', 'rejected', 'rejected']
+        .filter(value => !status || value === status)
+        .map((review_status, id) => ({ id, review_status, match_type: 'similar' }));
+      return route.fulfill({ json: { matches } });
+    }
     return route.fulfill({ json: {} });
   });
 
@@ -40,10 +48,55 @@ async function checkPage(browser, width) {
   for (const name of ['skills', 'matches', 'suggestions', 'sources', 'dashboard']) {
     await page.click(`[data-section="${name}"]`);
     await page.waitForSelector('#section-' + name);
+    if (name === 'matches') {
+      for (const [label, count] of [['Pending', 0], ['Rejected', 2], ['Approved', 1], ['All', 3]]) {
+        await page.locator('.status-tab', { hasText: label }).click();
+        await page.locator('.status-tab.active', { hasText: label }).waitFor();
+        assert.equal(await page.locator('.match-card').count(), count);
+        assert.deepEqual(await page.locator('#matchTabs .count').allTextContents(), ['3', '0', '1', '2']);
+      }
+    }
   }
   await page.click('.sidebar-footer button:last-child');
   await page.waitForSelector('#syncModal.active');
-  await page.evaluate(() => closeSyncModal());
+  const choose = (content, name = 'registry.json') => page.setInputFiles('#fileInput', {
+    name, mimeType: 'application/json', buffer: Buffer.from(content),
+  });
+  const valid = JSON.stringify({ skills: [{ name: 'Example' }], sources: [{ name: 'Test' }] });
+  const sync = page.locator('#syncBtn');
+  const status = page.locator('#syncStatus');
+  assert(await sync.isDisabled());
+  await choose(valid);
+  await page.waitForSelector('#syncBtn:enabled');
+  assert.match(await status.innerText(), /registry.json loaded/);
+  await choose('{');
+  await status.getByText('Invalid JSON file').waitFor();
+  assert(await sync.isDisabled());
+  await choose('{}');
+  await status.getByText(/non-empty skills/).waitFor();
+  assert(await sync.isDisabled());
+
+  // Finish an older read after a replacement has failed.
+  await page.evaluate(() => {
+    const read = File.prototype.text;
+    File.prototype.text = function () {
+      if (this.name !== 'slow.json') return read.call(this);
+      return new Promise(resolve => { window.finishRead = () => read.call(this).then(resolve); });
+    };
+  });
+  await choose(valid, 'slow.json');
+  await choose('{');
+  await status.getByText('Invalid JSON file').waitFor();
+  await page.evaluate(() => window.finishRead());
+  assert(await sync.isDisabled());
+  assert.equal(await status.innerText(), 'Invalid JSON file');
+  await choose(valid);
+  await page.waitForSelector('#syncBtn:enabled');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.click('.sidebar-footer button:last-child');
+  assert(await sync.isDisabled());
+  assert.equal(await status.textContent(), '');
+  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await page.click('#logout');
   await page.waitForSelector('#figures');
   assert.deepEqual(errors, []);
