@@ -64,3 +64,36 @@ test('reviewed profile controls branded identity and unbranded targeting',()=>{
   assert.ok(!discovery.includes(updated.name));
   assert.throws(()=>questions({...updated,industry:'Example Group'},host));
 });
+
+import {grounded} from '../../api/lib/aeoPlan.js';
+test('service and alternative evidence must match the right page and answer',()=>{
+  const a=analyze(panel[6],'Rival provides coaching for new founders.',[],p.name,host);
+  const match={id:7,example:'Rival provides coaching',fit:'A concrete service',contrast:'Audience differs',
+    placement:'Below the heading',draft:'A new headline'};
+  const g=grounded(e,[a],{services:[{offer:'Coaching',quote:e.excerpt},{offer:'Missing',quote:'Made up example'}],
+    comparisons:[{...match,example:'A fabricated alternative'},{...match,id:9},match]});
+  assert.equal(g.services.length,1);
+  assert.deepEqual(g.comparisons,[match]);
+  const plan=summarize({...e,policy:'HTML instead of robots text'},p,[a],g).plan;
+  assert.equal(plan[0].draft,match.draft);
+  assert.ok(plan.findIndex(s=>s.title.includes('independent coverage')) < plan.findIndex(s=>s.title.includes('robots.txt')));
+  assert.equal(plan.at(-1)?.title,'Measure again with the same questions');
+});
+test('explicit search restrictions take priority while training controls remain separate',()=>{
+  const a=analyze(panel[6],'Rival provides coaching',[],p.name,host);
+  const report=summarize({...e,bots:{'OAI-SearchBot':false},rules:{'OAI-SearchBot':'Disallow: /consulting'}},p,[a]);
+  assert.match(report.plan[0].reason,/OAI-SearchBot matches Disallow: \/consulting/);
+  const training=summarize({...e,bots:{GPTBot:false}},p,[a]);
+  assert.equal(training.plan[0].question,7);
+});
+test('broad focus gets a separate baseline before editing, outreach does not affect score',()=>{
+  const answers=panel.map(q=>analyze(q,'Other source',[],p.name,host));
+  const profile={...p,topic:'AI ecosystem design and responsible business scaling'};
+  const guidance={services:[],comparisons:[],outreach:{answer:'Local workshop',sources:['https://example.org/']}};
+  const report=summarize({...e,policy:'HTML instead of robots text'},profile,answers,guidance);
+  assert.equal(report.plan[0].title,'Test one buyer need at a time');
+  assert.equal(report.score,0);
+  assert.deepEqual(report.domains,[]);
+  assert.equal(report.measured,15);
+  assert.ok(report.plan.some(step=>step.where==='Local workshop'));
+});

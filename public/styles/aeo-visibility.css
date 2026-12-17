@@ -45,3 +45,10 @@
 #review-title { scroll-margin-top: 6rem; }
 #example-question { overflow-wrap: anywhere; }
 @media (max-width: 680px) { #profile-fields { grid-template-columns: 1fr; } }
+
+.plan-step { margin: 1rem 0; padding: 1.25rem; }
+.plan-step a { display: block; margin-bottom: .75rem; }
+.plan-step strong, .plan-step h4 { color: var(--color-text); }
+#report .copy-sample { padding: .85rem 1rem; border-left: 3px solid var(--color-primary); background: var(--color-bg); white-space: pre-line; color: var(--color-text); }
+#report details { scroll-margin-top: 6rem; }
+#report details h4 { margin: 1.25rem 0 .6rem; }

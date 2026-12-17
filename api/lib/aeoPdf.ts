@@ -47,8 +47,24 @@ export async function renderReport(r: Report, e: Evidence) {
   write(`Completed ${r.measured}/15    |    Branded mentions ${r.recognized}/${r.branded}    |    Unbranded recommendations ${r.reviewed ? r.recommendations+'/'+r.reviewed : 'unmeasured'}`);
   write(r.compared ? `${r.conflicts} possible discrepancies across ${r.compared} branded answers compared with the page excerpt. Verify before editing.` : 'Fact comparison unavailable.');
   write(r.methodology,10);
-  write('Priority actions',16,true);
-  r.actions.forEach((a,i) => write((i+1)+'. '+a));
+  write('What the audited page offers',16,true);
+  if (!r.guidance?.services.length) write('No offering matched a page quote. Confirm the service page and profile.');
+  for (const service of r.guidance?.services || []) write(service.offer+' - "'+service.quote+'"');
+  next();
+  write('Priority actions',18,true);
+  write('Based on one audited page and this sample. Verify all draft claims before publishing.',10);
+  r.plan.forEach((a,i) => {
+    write((i+1)+'. '+a.title+(a.question?' (question '+a.question+')':''),14,true);
+    write(a.reason);
+    write('Where - '+a.where);
+    for (const link of a.links || []) write(link,9);
+    write('Action - '+a.instruction);
+    if (a.draft) {
+      write('Suggested draft',11,true);
+      for (const line of a.draft.split('\n')) write(line);
+    }
+    write('How to check - '+a.verify);
+  });
   write('Technical evidence',16,true);
   write(e.url + ' | robots.txt: ' + e.policy);
   write(Object.entries(e.bots).map(([bot,v])=>bot+': '+(v===null?'unknown':v?'allowed':'blocked')).join(' / '));
@@ -61,6 +77,15 @@ export async function renderReport(r: Report, e: Evidence) {
     write(a.id+'. '+a.category+' / '+a.query,12,true);
     if (!a.answer) { write(a.error || 'Unavailable'); continue; }
     write(`Mention: ${a.mentioned?'yes':'no'}    |    Owned citation: ${a.cited?'yes':'no'}    |    Recommended: ${a.recommended ?? 'unmeasured'}`,10);
+    const match = r.guidance?.comparisons.find(c=>c.id===a.id);
+    if (match) {
+      write('Answer evidence - '+match.example);
+      write('Fit - '+match.fit);
+      write('Compared with your offer - '+match.contrast);
+      write('Where to edit - '+match.placement);
+      write('Suggested draft - '+match.draft);
+    } else if (!a.branded) write('No verified comparison available for this answer.');
+    write('Original search answer',11,true);
     write(a.answer.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1'));
     if (a.discrepancy) write('Verify: '+a.discrepancy);
     write('Matched sources: '+(a.sources.join('   ') || 'none'),9);

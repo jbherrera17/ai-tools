@@ -83,7 +83,7 @@ def normalized(path):
     return re.sub(r"%[0-9a-fA-F]{2}", replace, path)
 
 
-def robots_allows(groups, agent, path):
+def robots_match(groups, agent, path):
     agent = agent.lower()
     selected = [rules for names, rules in groups if agent in names]
     if not selected:
@@ -120,8 +120,15 @@ def robots_allows(groups, agent, path):
                         break
                     remaining = remaining[offset + len(part):]
             if matched:
-                matches.append((len(token.replace("*", "").encode()), allow))
-    return max(matches)[1] if matches else True
+                matches.append((len(token.replace("*", "").encode()), allow, raw))
+    if not matches:
+        return True, ""
+    _, allow, rule = max(matches)
+    return allow, ("Allow: " if allow else "Disallow: ") + rule[:180]
+
+
+def robots_allows(groups, agent, path):
+    return robots_match(groups, agent, path)[0]
 
 
 class Page(HTMLParser):
@@ -226,11 +233,13 @@ def audit(site, fetch=request, validate=safe_url, *, allow_html_fallback=False):
                 groups, robots_kind = None, "unverified"
             cache[origin] = (status, groups, error, robots_kind, headers.get("Location", ""), fallback)
         status, groups, robots_error, robots_kind, robots_redirect, fallback = cache[origin]
-        policy = {name: None if groups is None else robots_allows(groups, name, u.path)
-                  for name in (*BOTS, AUDITOR)}
+        decisions = {name: (None, "") if groups is None else robots_match(groups, name, u.path)
+                     for name in (*BOTS, AUDITOR)}
+        policy = {name: decision[0] for name, decision in decisions.items()}
         row = {"page": url, "robots_status": status, "robots_error": robots_error,
                "robots_kind": robots_kind, "robots_redirect": robots_redirect,
-               "robots_allows": policy, "status": None, "notes": []}
+               "robots_allows": policy, "robots_rules": {k: rule for k, (_, rule) in decisions.items() if rule},
+               "status": None, "notes": []}
         findings.append(row)
         if policy[AUDITOR] is False:
             row["notes"].append("Page not fetched. Review the rule blocking AiToolsVisibilityAudit if unintended.")

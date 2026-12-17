@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import postgres from 'postgres';
-import { profileFor, profileSchema, questions, review, search, summarize, type Answer, type Evidence } from './lib/aeoBenchmark.js';
+import { guidanceFor, outreachFor, profileFor, profileSchema, questions, review, search, summarize, type Answer, type Evidence } from './lib/aeoBenchmark.js';
 import { renderReport } from './lib/aeoPdf.js';
 
 const key = () => process.env.AEO_SIGNING_SECRET || process.env.CRON_SECRET;
@@ -96,9 +96,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     await Promise.all(Array.from({length:4},worker));
     if (res.destroyed) return;
     answers.sort((a,b)=>a.id-b.id);
-    emit({status:'Checking endorsements and comparing claims against your website…'});
-    try { await review(e,profile,answers); } catch { console.warn('AEO review unavailable'); }
-    const report = summarize(e,profile,answers);
+    emit({status:'Comparing offers, drafting page edits and researching outreach opportunities…'});
+    const needsOutreach = answers.some(a=>!a.branded && a.answer && (!a.cited || !a.mentioned));
+    const [guidance, outreach] = await Promise.all([
+      guidanceFor(e,profile,answers),
+      needsOutreach ? outreachFor(profile,host) : undefined,
+      review(e,profile,answers).catch(()=>console.warn('AEO review unavailable')),
+    ]);
+    guidance.outreach = outreach;
+    const report = summarize(e,profile,answers,guidance);
     emit({report});
     try { emit({pdf:await renderReport(report,e)}); } catch { console.warn('AEO PDF unavailable'); }
   } catch (error) {
