@@ -13,6 +13,7 @@ async function checkPage(browser, width) {
     const { host, pathname } = new URL(request.url());
     if (host !== 'example.test') return route.abort();
     if (pathname === '/skills') return route.fulfill({ path: 'public/skills.html', contentType: 'text/html' });
+    if (pathname === '/styles/site-nav.css') return route.fulfill({ path: 'public/styles/site-nav.css', contentType: 'text/css' });
     if (pathname === '/styles/base.css') return route.fulfill({ path: 'public/styles/base.css', contentType: 'text/css' });
     if (pathname === '/api/digest-auth') {
       signedIn = request.method() === 'POST';
@@ -43,8 +44,16 @@ async function checkPage(browser, width) {
   assert.equal(await page.isVisible('#mainApp'), false);
   assert.equal(await page.textContent('#skill_entries'), '142');
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  await page.click('#login');
+  const demo = page.getByRole('link', { name: 'Schedule an i360 demo' });
+  assert.equal(await demo.getAttribute('href'), 'https://calendly.com/jb-synergi/30min');
+  assert(await demo.isVisible());
+  const owner = page.getByRole('button', { name: 'Owner sign in with Google' });
+  const bounds = await owner.boundingBox();
+  assert(bounds.y < 56 && bounds.x > width / 2 && bounds.x + bounds.width <= width);
+  await owner.click();
   await page.waitForSelector('#mainApp');
+  assert(await page.locator('#login').isHidden());
+  assert(await page.locator('#demo').isHidden());
   for (const name of ['skills', 'matches', 'suggestions', 'sources', 'dashboard']) {
     await page.click(`[data-section="${name}"]`);
     await page.waitForSelector('#section-' + name);
@@ -106,7 +115,7 @@ async function checkPage(browser, width) {
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
-    for (const width of [1280, 390]) await checkPage(browser, width);
+    for (const width of [1280, 768, 661, 390, 320]) await checkPage(browser, width);
   } finally {
     await browser.close();
   }
