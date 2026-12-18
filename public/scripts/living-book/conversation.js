@@ -71,6 +71,7 @@ export function createConversation(book, root) {
     get(".chat-selection span").textContent = text;
   }
   function highlighted() {
+    if (document.activeElement?.id === "lb-notes") return "";
     const range = window.getSelection();
     if (!range?.rangeCount || !root.contains(range.anchorNode) || !root.contains(range.focusNode)) return "";
     return range.toString().trim().slice(0,1000);

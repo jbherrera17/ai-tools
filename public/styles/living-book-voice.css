@@ -12,12 +12,12 @@
 .page-living-book .lb-voice-share input { margin-top: 4px; accent-color: var(--color-book-ink); }
 .page-living-book .lb-voice-controls, .page-living-book .lb-voice-guides, .page-living-book .lb-voice-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .page-living-book .lb-voice-session .btn { font-size: 12px; min-height: 38px; white-space: normal; }
-.page-living-book .lb-voice-status { background: var(--color-book-soft); color: var(--color-book-ink); border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.7; margin: 16px 0; }
+.page-living-book .lb-voice-status { background: var(--color-book-soft); color: var(--color-text); border-radius: 8px; padding: 12px; font-size: 13px; line-height: 1.7; margin: 16px 0; }
 .page-living-book .lb-voice-guides button[aria-pressed=true] { border: 1px solid var(--color-book-ink); background: var(--color-book-soft); }
 .page-living-book #lb-voice-question { margin: 14px 0; }
 .page-living-book .lb-voice-transcript { border-top: 1px solid var(--color-book-rule); border-bottom: 1px solid var(--color-book-rule); max-height: 300px; overflow: auto; padding: 15px 0; margin: 16px 0; }
 .page-living-book .lb-voice-turn { margin-bottom: 18px; }
-.page-living-book .lb-voice-turn > strong { font-size: 11px; color: var(--color-book-ink); }
+.page-living-book .lb-voice-turn > strong { font-size: 11px; color: var(--color-text); }
 .page-living-book .lb-voice-turn > p { margin: 6px 0; font-size: 14px; line-height: 1.8; white-space: pre-wrap; overflow-wrap: anywhere; }
 .page-living-book .lb-voice-message-form > div { display: flex; align-items: flex-start; gap: 10px; }
 .page-living-book .lb-voice-footer { margin-top: 14px; }
