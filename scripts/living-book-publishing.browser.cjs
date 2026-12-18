@@ -134,7 +134,7 @@ const artifacts='/tmp/living-book-product-artifacts';fs.mkdirSync(artifacts,{rec
  await page.getByLabel('Choose a session').waitFor();
  assert.ok((await page.locator('#lb-session-select').boundingBox()).y < 200);
  await page.setViewportSize({width:1440,height:1000});
- await page.getByRole('link',{name:/← The Example Book/}).waitFor();assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('lb-standalone')),true);assert.equal(await page.locator('.navbar').isVisible(),false);
+ await page.getByRole('link',{name:/← The Example Book/}).waitFor();assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('lb-standalone')),true);assert.equal(await page.locator('.site-nav').isVisible(),false);
  await page.getByRole('button',{name:'Continue',exact:false}).click();await page.locator('#field-goal').fill('First session response');
  await page.getByLabel('Choose a session').selectOption('autosuggestion');await page.getByRole('heading',{name:'The Medium for Influencing the Subconscious Mind'}).waitFor();await page.getByRole('button',{name:'Continue',exact:false}).click();assert.equal(await page.locator('#field-goal').inputValue(),'');
  await page.getByLabel('Choose a session').selectOption('faith');await page.locator('#field-goal').waitFor();assert.equal(await page.locator('#field-goal').inputValue(),'First session response');

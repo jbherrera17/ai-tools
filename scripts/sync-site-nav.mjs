@@ -8,7 +8,13 @@ const linksFile = "shared/site-nav/links.json";
 const stylesheet = "public/styles/site-nav.css";
 const links = JSON.parse(await readFile(linksFile, "utf8"));
 
-for (const [page, current] of [["index", null], ["digest", "digest"]]) {
+const pages = [
+  "index", "digest", "ai-stack", "skills", "ai-readiness", "ai-search-visibility",
+  "growth-pattern-lab", "year-ahead", "living-book", "living-book-studio",
+  "gtm", "admin", "ca-bill-tracker", "_template/page",
+];
+for (const page of pages) {
+  const current = page === "digest" ? "digest" : null;
   const path = `public/${page}.html`;
   const html = await readFile(path, "utf8");
   const linksBlock = /<!-- BEGIN:site-nav-links -->[\s\S]*?<!-- END:site-nav-links -->/;

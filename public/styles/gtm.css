@@ -1,5 +1,5 @@
 .page-gtm { background: var(--color-bg-secondary); }
-.page-gtm .navbar-links { overflow-x:auto; scrollbar-width:none; }
+
 .gtm-hero {display:flex; align-items:center; justify-content:space-between; gap:var(--space-6); padding-top:var(--space-8); padding-bottom:var(--space-6);}
 .gtm-hero > div:first-child {max-width:780px;}
 .gtm-hero h1 {margin:var(--space-3) 0; max-width:720px;}
@@ -58,7 +58,7 @@
 @media(max-width:440px){.gtm-modes,.gtm-zones{grid-template-columns:1fr;}}
 @media print {
  .page-gtm {background:var(--color-bg);color:var(--color-text);}
- .page-gtm .navbar,.gtm-hero,.site-footer,.gtm-no-print {display:none!important;}
+ .page-gtm .site-nav,.gtm-hero,.site-footer,.gtm-no-print {display:none!important;}
  .gtm-main {max-width:none;padding:0;}
  .gtm-card{box-shadow:none;border:0;padding:12px 0;break-inside:auto;}
  .gtm-report h2,.gtm-report h3 {break-after:avoid;}

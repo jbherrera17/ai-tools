@@ -1,8 +1,6 @@
 /* Layout and typography for a quieter, book-like reading space. */
 .page-living-book { background: var(--color-book-paper); }
-.page-living-book .navbar-brand { white-space: nowrap; }
-.page-living-book .navbar-links { overflow-x: auto; }
-.page-living-book .navbar-link { white-space: nowrap; }
+
 .page-living-book .lb-shell { max-width: 1440px; padding: 0 40px; margin: auto; }
 .page-living-book .lb-masthead { display: flex; align-items: center; justify-content: space-between; padding: 30px 0; border-bottom: 1px solid var(--color-book-rule); gap: 16px; }
 .page-living-book .lb-wordmark { display: flex; align-items: center; gap: 12px; color: var(--color-book-ink); font: 24px Georgia, 'Times New Roman', serif; }
@@ -135,7 +133,7 @@
 @media (max-width: 1200px) {
   .page-living-book .lb-workspace { grid-template-columns: 160px minmax(0, 1fr) 210px; gap: 25px; }
   .page-living-book .lb-cover { width: 150px; }
-  .page-living-book .navbar-links .navbar-link:not(.active) { display: none; }
+
 }
 @media (max-width: 1000px) {
   .page-living-book .lb-workspace { grid-template-columns: 155px minmax(0, 1fr); }
@@ -244,7 +242,7 @@
   .page-living-book .lb-preface-section { margin-bottom: 30px; }
 }
 
-.lb-session-picker{display:flex;align-items:center;gap:16px;padding:24px 0;border-top:1px solid #d8ded7}.lb-session-picker select{max-width:100%;padding:12px;border:1px solid #9daea4;border-radius:6px;font:inherit;background:var(--color-book-paper);color:inherit}.lb-principles a{color:inherit;text-decoration:none}.lb-principles a:hover{text-decoration:underline}.lb-preview-banner{padding:16px;background:#fff0d0;color:#5d4210}.lb-standalone>.navbar,.lb-standalone>.site-footer{display:none}@media(max-width:600px){.lb-session-picker{align-items:flex-start;flex-direction:column}.lb-session-picker select{width:100%}}
+.lb-session-picker{display:flex;align-items:center;gap:16px;padding:24px 0;border-top:1px solid #d8ded7}.lb-session-picker select{max-width:100%;padding:12px;border:1px solid #9daea4;border-radius:6px;font:inherit;background:var(--color-book-paper);color:inherit}.lb-principles a{color:inherit;text-decoration:none}.lb-principles a:hover{text-decoration:underline}.lb-preview-banner{padding:16px;background:#fff0d0;color:#5d4210}.lb-standalone>.site-nav,.lb-standalone>.site-footer{display:none}@media(max-width:600px){.lb-session-picker{align-items:flex-start;flex-direction:column}.lb-session-picker select{width:100%}}
 
 .page-living-book .lb-open-voice[hidden] { display: none !important; }
 

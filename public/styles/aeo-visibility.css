@@ -18,7 +18,7 @@
 .aeo-item ul { margin: .45rem 0 .15rem; padding-left: 1.3rem; color: var(--color-text-secondary); }
 .aeo-item .btn { margin-top: .4rem; border: 1px solid var(--color-border); }
 @media (min-width: 769px) and (max-width: 1000px) {
-  .page-aeo .navbar-links .navbar-link { padding-inline: .38rem; font-size: .76rem; }
+
 }
 #audit-form .aeo-grid { margin: 1.25rem 0 .5rem; }
 #audit-form .input { display: block; width: 100%; margin-top: .35rem; }

@@ -121,7 +121,7 @@
    * navbar tweak would silently desync a hardcoded number here.
    */
   function navHeight() {
-    var nav = document.querySelector('.navbar');
+    var nav = document.querySelector('.site-nav');
     return nav ? Math.round(nav.getBoundingClientRect().height) : 56;
   }
 

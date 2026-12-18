@@ -15,6 +15,7 @@
     </script>
 
     <link rel="stylesheet" href="/styles/base.css"/>
+    <link rel="stylesheet" href="/styles/site-nav.css"/>
 
     <style>
         /* Page-specific layout for /skills */
@@ -28,8 +29,8 @@
             background: var(--color-bg);
             color: var(--color-text);
             padding: 1.5rem 1rem;
-            position: fixed; top: var(--nav-height);
-            height: calc(100vh - var(--nav-height));
+            position: fixed; top: var(--site-nav-height);
+            height: calc(100vh - var(--site-nav-height));
             overflow-y: auto;
             display: flex; flex-direction: column;
             border-right: 1px solid var(--color-border-subtle);
@@ -275,8 +276,7 @@
         .modal h3 { font-size: 18px; margin-bottom: 1rem; font-weight: 600; }
 
         [hidden] { display: none !important; }
-        .navbar-links { overflow-x: auto; white-space: nowrap; scrollbar-width: thin; }
-        .navbar-brand { flex-shrink: 0; margin-right: 1rem; }
+
         .overview { max-width: 1120px; margin: auto; padding: 3rem 2rem; }
         .registry-hero {
             display: grid; grid-template-columns: 3fr 2fr; gap: 24px; align-items: center;
@@ -373,8 +373,8 @@
         .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
 
         .skill-drawer {
-            position: fixed; right: 0; top: var(--nav-height);
-            height: calc(100vh - var(--nav-height));
+            position: fixed; right: 0; top: var(--site-nav-height);
+            height: calc(100vh - var(--site-nav-height));
             width: 480px; max-width: 95vw;
             background: var(--color-surface);
             border-left: 1px solid var(--color-border-subtle);
@@ -481,29 +481,21 @@
 <body>
 
 <!-- Nav -->
-<nav class="navbar">
-  <a href="/" class="navbar-brand">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+<nav class="site-nav" aria-label="Primary">
+  <a href="/" class="site-nav-brand">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="10"></circle>
       <path d="M12 16v-4"></path>
       <path d="M12 8h.01"></path>
     </svg>
     AI.JBHerrera
   </a>
-  <div class="navbar-links">
-    <a href="/digest"   class="navbar-link">AI Digest</a>
-    <a href="/ai-stack" class="navbar-link">AI Stack</a>
-    <a href="/skills"   class="navbar-link active">Skills</a>
-    <a href="https://higgins.jbherrera.com" class="navbar-link">Higgins 2.0</a>
-    <a href="/admin"    class="navbar-link">Admin</a>
-    <a href="https://ballotlens.jbherrera.com" class="navbar-link">Ballot Lens</a>
-    <a href="/ai-readiness" class="navbar-link">AI Readiness</a>
-    <a href="/ai-search-visibility" class="navbar-link">Search Visibility</a>
-    <a href="/growth-pattern-lab" class="navbar-link">Growth Lab</a>
-    <a href="/living-book" class="navbar-link">Living Book</a>
-    <a href="/year-ahead" class="navbar-link">Year Ahead</a>
-    <a href="/gtm" class="navbar-link">GTM</a>
-    <a href="https://jbherrera.com" class="navbar-link" target="_blank" rel="noopener">Main Site</a>
+  <div class="site-nav-links">
+    <!-- BEGIN:site-nav-links -->
+    <a href="https://ai.jbherrera.com/#toolkit" class="site-nav-link">Toolkit</a>
+    <a href="https://ai.jbherrera.com/digest" class="site-nav-link">AI Digest</a>
+    <a href="https://higgins.jbherrera.com" class="site-nav-link">Higgins 2.0</a>
+    <!-- END:site-nav-links -->
     <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
       <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
       <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
@@ -519,6 +511,7 @@
             <p class="lead">Capture how your best people work so the whole team can repeat it with AI.</p>
             <p>A skill gives AI a set of steps for a specific task. The registry tracks each skill’s source, version and supporting material. When a process changes, we can see which skills rely on it and review them together.</p>
             <button class="btn btn-primary" id="login">Sign in with Google</button>
+            <a class="text-caption" href="/admin">Digest admin</a>
             <p class="access" id="loginStatus" role="status">Owner access to Skills Browser, Match Review, Suggestions and Sync Registry.</p>
         </div>
         <svg class="registry-hero-art" viewBox="0 0 360 290" fill="none" aria-hidden="true">
