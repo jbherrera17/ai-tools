@@ -6,7 +6,7 @@
     <title>Synergi Year Ahead — AI.JBHerrera</title>
     <meta name="description" content="A role-aware annual review and a shareable annual direction with a 90-day work plan."/>
 
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <script src="/scripts/year-ahead-theme.js"></script>
     <link rel="stylesheet" href="/styles/base.css">
     <link rel="stylesheet" href="/styles/site-nav.css"/>
@@ -50,10 +50,21 @@
       <span class="text-eyebrow">Your annual reset</span>
       <p>Review work and life in private. Set a year-end outcome and share the first 90 days of your work plan.</p>
       <span class="text-caption">About 30 minutes · No sign-in · Browser-only draft</span>
+      <button id="yaTryExample" type="button" class="btn btn-secondary" hidden>Try Maya’s example</button>
     </div>
   </header>
 
   <noscript><p class="card">Enable JavaScript to use the private workbook. This tool does not send your answers to a server.</p></noscript>
+  <section id="yaExample" class="ya-context ya-example" aria-labelledby="yaExampleTitle" hidden>
+    <div>
+      <h2 id="yaExampleTitle" class="text-h3">Maya’s bookkeeping firm</h2>
+      <p class="text-body-sm">A sample workbook for the owner of an eight-person firm. Your draft is saved separately.</p>
+    </div>
+    <div class="ya-example-actions">
+      <button id="yaSamplePlan" type="button" class="btn btn-secondary">View sample plan</button>
+      <button id="yaExitExample" type="button" class="btn btn-ghost">Return to my workbook</button>
+    </div>
+  </section>
   <div id="yearAhead" class="ya-layout" hidden>
     <aside class="ya-sidebar" aria-label="Workbook navigation">
       <div class="card ya-nav">
@@ -63,7 +74,7 @@
         </div>
         <nav id="yaSteps" aria-label="Review and planning steps"></nav>
       </div>
-      <div class="card ya-privacy">
+      <div id="yaPrivacy" class="card ya-privacy">
         <p class="text-eyebrow">On this browser only</p>
         <p class="text-body-sm">Entries save in this browser, with no account or server sync. On a shared device, clear your draft when you finish.</p>
         <p id="yaSave" class="text-caption" role="status"></p>

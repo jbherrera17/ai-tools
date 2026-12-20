@@ -58,7 +58,7 @@ test('export includes only allowed work-plan fields and omits empty items', () =
 
 test('toolkit card and production rewrite point to the workbook', () => {
   const read = path => readFileSync(new URL(path, import.meta.url), 'utf8');
-  assert.match(read('../public/index.html'), /<a href="\/year-ahead" class="app-card">[\s\S]*?<h3>Synergi Year Ahead<\/h3>/);
+  assert.match(read('../public/index.html'), /<a href="\/year-ahead" class="app-card">[\s\S]*?<h4>Synergi Year Ahead<\/h4>/);
   assert.ok(JSON.parse(read('../vercel.json')).rewrites.some(r => r.source === '/year-ahead' && r.destination === '/year-ahead.html'));
   assert.doesNotMatch(read('../public/year-ahead.html'), /<script[^>]+https?:/);
 });

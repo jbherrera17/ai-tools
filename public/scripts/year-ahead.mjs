@@ -1,4 +1,6 @@
 import { STORAGE_KEY, MAX_COMMITMENTS, ROLES, PRIVATE_STEPS, COMMITMENT_FIELDS, blankCommitment, newDraft, readDraft, suggestedReview, workPlanText } from './year-ahead-core.mjs';
+import { mayaExample } from './year-ahead-example.mjs';
+import { workPlanReport } from './year-ahead-report.mjs';
 
 const byId = id => document.getElementById(id);
 const panel = byId('yaPanel');
@@ -12,6 +14,7 @@ const planStep = PRIVATE_STEPS.length + 1;
 const decideStep = planStep - 1;
 const previewStep = planStep + 1;
 let draft = newDraft();
+let personalDraft = null;
 let canSave = true;
 try { draft = readDraft(localStorage.getItem(STORAGE_KEY)); } catch { canSave = false; }
 
@@ -23,6 +26,7 @@ function make(tag, className = '', value = '') {
 }
 
 function save() {
+  if (personalDraft) return;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(draft));
     canSave = true;
@@ -57,6 +61,10 @@ function field(key, label, hint, value, update, type = 'textarea', options = [])
   }
   if (type === 'number') { input.min = '1000'; input.max = '9999'; }
   input.value = value;
+  if (personalDraft) {
+    if (tag === 'select') input.disabled = true;
+    else input.readOnly = true;
+  }
   if (type === 'textarea' || type === 'text') input.maxLength = type === 'textarea' ? 8000 : 240;
   if (hint) {
     const help = make('p', 'text-caption ya-hint', hint);
@@ -78,6 +86,12 @@ function go(step, fieldId) {
 function render(focus = false) {
   const index = draft.step;
   const stage = stages[index];
+  const showingExample = personalDraft !== null;
+  byId('yaTryExample').hidden = showingExample;
+  byId('yaExample').hidden = !showingExample;
+  byId('yaPrivacy').hidden = showingExample;
+  byId('yaReset').disabled = showingExample;
+  byId('yaSamplePlan').disabled = index === previewStep;
   const steps = byId('yaSteps');
   steps.replaceChildren();
   let group;
@@ -104,7 +118,7 @@ function render(focus = false) {
   if (role?.prompts[stage.verb]) {
     const guide = make('aside', 'ya-context');
     guide.append(
-      make('p', 'text-eyebrow', 'For your role · ' + role.label),
+      make('p', 'text-eyebrow', (showingExample ? 'Maya’s role · ' : 'For your role · ') + role.label),
       make('p', 'text-body-sm', role.prompts[stage.verb])
     );
     panel.append(guide);
@@ -134,7 +148,7 @@ function render(focus = false) {
 
   const back = byId('yaBack');
   back.hidden = index === 0;
-  back.textContent = index === previewStep ? 'Edit work plan' : 'Back';
+  back.textContent = index === previewStep ? (showingExample ? 'Back to Maya’s plan' : 'Edit work plan') : 'Back';
   const next = byId('yaNext');
   next.hidden = index === previewStep;
   next.textContent = index === planStep ? 'Preview work plan' : 'Continue';
@@ -171,9 +185,11 @@ function renderPlanFields() {
   const annual = make('section', 'ya-context');
   annual.append(
     make('h3', 'text-eyebrow', 'Year-end work outcome'),
-    make('p', 'text-body-sm', work.annualOutcome.trim() || 'No year-end work outcome added yet.'),
-    button(work.annualOutcome.trim() ? 'Edit year-end outcome' : 'Add year-end outcome', 'ghost', () => go(decideStep, 'yaAnnualOutcome'))
+    make('p', 'text-body-sm', work.annualOutcome.trim() || 'No year-end work outcome added yet.')
   );
+  if (!personalDraft) {
+    annual.append(button(work.annualOutcome.trim() ? 'Edit year-end outcome' : 'Add year-end outcome', 'ghost', () => go(decideStep, 'yaAnnualOutcome')));
+  }
   panel.append(annual);
   const schedule = make('div', 'ya-fields-grid');
   schedule.append(
@@ -197,7 +213,7 @@ function renderPlanFields() {
     for (const [key, label, hint] of COMMITMENT_FIELDS) {
       entry.append(field('priority-' + index + '-' + key, label, hint, item[key], value => { item[key] = value; }, 'text'));
     }
-    if (work.commitments.length > 1) {
+    if (!personalDraft && work.commitments.length > 1) {
       entry.append(button('Remove priority ' + (index + 1), 'ghost', () => {
         if (Object.values(item).some(value => value.trim()) && !window.confirm('Remove this work priority and its entries?')) return;
         work.commitments.splice(index, 1);
@@ -208,7 +224,7 @@ function renderPlanFields() {
     }
     panel.append(entry);
   }
-  if (work.commitments.length < MAX_COMMITMENTS) {
+  if (!personalDraft && work.commitments.length < MAX_COMMITMENTS) {
     panel.append(button('Add a work priority', 'secondary', () => {
       work.commitments.push(blankCommitment());
       save();
@@ -239,22 +255,35 @@ function renderPreview() {
           status.textContent = 'Plan selected. Use your device’s copy command or download the file.';
         }
       }),
-      button('Download work plan', 'secondary', () => {
-        const url = URL.createObjectURL(new Blob([output], { type: 'text/markdown;charset=utf-8' }));
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'synergi-90-day-work-plan.md';
-        document.body.append(link);
-        link.click();
-        link.remove();
-        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-        status.textContent = 'Work plan download started.';
+      button(personalDraft ? 'Download sample plan' : 'Download work plan', 'secondary', async event => {
+        const download = event.currentTarget;
+        const sample = personalDraft !== null;
+        download.disabled = true;
+        status.textContent = 'Preparing the Synergi document…';
+        try {
+          const report = await workPlanReport(draft.work, sample);
+          const url = URL.createObjectURL(new Blob([report], { type: 'text/html;charset=utf-8' }));
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = sample ? 'synergi-maya-90-day-work-plan.html' : 'synergi-90-day-work-plan.html';
+          document.body.append(link);
+          link.click();
+          link.remove();
+          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          status.textContent = 'Synergi work plan download started.';
+        } catch {
+          status.textContent = 'The branded download could not be prepared. Try again or copy the work plan.';
+        } finally {
+          download.disabled = false;
+        }
       })
     );
-    panel.append(preview, tools, status);
+    panel.append(preview, tools, status,
+      make('p', 'text-caption', 'The branded HTML download opens offline and can be printed or saved as a PDF.'));
   } else {
     panel.append(make('p', 'ya-preview', 'Add a work priority to create a shareable plan.'));
   }
+  if (personalDraft) return;
   const checkIn = make('section', 'ya-checkin');
   checkIn.append(
     make('h3', 'text-h3', 'At your 90-day review'),
@@ -264,10 +293,28 @@ function renderPreview() {
   panel.append(checkIn);
 }
 
+byId('yaTryExample').addEventListener('click', () => {
+  if (personalDraft) return;
+  personalDraft = draft;
+  draft = mayaExample();
+  render(true);
+});
+
+byId('yaSamplePlan').addEventListener('click', () => go(previewStep));
+byId('yaExitExample').addEventListener('click', () => {
+  if (!personalDraft) return;
+  draft = personalDraft;
+  personalDraft = null;
+  if (canSave) {
+    try { draft = readDraft(localStorage.getItem(STORAGE_KEY)); } catch { /* Keep the in-memory draft. */ }
+  }
+  render(true);
+});
+
 byId('yaBack').addEventListener('click', () => go(draft.step - 1));
 byId('yaNext').addEventListener('click', () => go(draft.step + 1));
 byId('yaReset').addEventListener('click', () => {
-  if (!window.confirm('Permanently clear your private notes and work plan from this browser?')) return;
+  if (personalDraft || !window.confirm('Permanently clear your private notes and work plan from this browser?')) return;
   draft = newDraft();
   try {
     localStorage.removeItem(STORAGE_KEY);

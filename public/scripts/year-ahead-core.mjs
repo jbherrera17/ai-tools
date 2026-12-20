@@ -157,20 +157,30 @@ export function suggestedReview(start) {
   return date.toISOString().slice(0, 10);
 }
 
+export function workPlanSections(work) {
+  // Select only the fields approved for sharing. Private draft fields never enter this model.
+  return {
+    annualOutcome: work.annualOutcome.trim(),
+    schedule: [
+      ['Start', dateLabel(work.start)],
+      ['90-day review', dateLabel(work.review)],
+      ['Check-in cadence', work.cadence.trim()],
+    ].filter(([, value]) => value),
+    priorities: work.commitments.map(item =>
+      COMMITMENT_FIELDS.map(([key, label]) => [label, item[key].trim()]).filter(([, value]) => value)
+    ).filter(fields => fields.length),
+  };
+}
+
 export function workPlanText(work) {
-  // An explicit work-only allowlist. Never serialize the full draft into a share action.
-  const list = work.commitments.filter(item => COMMITMENT_FIELDS.some(([key]) => item[key].trim()));
-  if (!list.length) return '';
+  const { annualOutcome, schedule, priorities } = workPlanSections(work);
+  if (!priorities.length) return '';
   const lines = ['# 90-day work plan', '', 'Synergi Year Ahead'];
-  if (work.annualOutcome.trim()) lines.push('Year-end work outcome: ' + work.annualOutcome.trim());
-  for (const [label, value] of [['Start', dateLabel(work.start)], ['90-day review', dateLabel(work.review)], ['Check-in cadence', work.cadence.trim()]]) {
-    if (value) lines.push(label + ': ' + value);
-  }
-  for (const [index, item] of list.entries()) {
+  if (annualOutcome) lines.push('Year-end work outcome: ' + annualOutcome);
+  for (const [label, value] of schedule) lines.push(label + ': ' + value);
+  for (const [index, fields] of priorities.entries()) {
     lines.push('', '## Priority ' + (index + 1));
-    for (const [key, label] of COMMITMENT_FIELDS) {
-      if (item[key].trim()) lines.push(label + ': ' + item[key].trim());
-    }
+    for (const [label, value] of fields) lines.push(label + ': ' + value);
   }
   return lines.join('\n') + '\n';
 }

@@ -97,3 +97,9 @@
 .ya-scope { margin-bottom: var(--space-5); }
 .ya-scope summary { cursor: pointer; width: fit-content; }
 .ya-scope p { margin-top: var(--space-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+
+#yaTryExample { display: flex; margin-top: var(--space-4); }
+.ya-example { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.ya-example p { margin-top: var(--space-1); }
+.ya-example-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.ya-example-actions .btn { min-height: 40px; margin: 0; text-decoration: none; }

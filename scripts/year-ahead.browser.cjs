@@ -22,7 +22,7 @@ const { chromium } = require('playwright');
     await page.getByRole('link', { name: /Synergi Year Ahead/ }).click();
     await page.waitForURL('**/year-ahead');
     const network = [];
-    page.on('request', req => network.push(req.url()));
+    page.on('request', req => network.push({ url: req.url(), method: req.method(), body: req.postData() }));
     await page.getByRole('heading', { name: 'What role are you planning from?' }).waitFor();
     assert.ok(await page.locator('.ya-kicker img').evaluate(img => img.complete && img.naturalWidth > 0));
     const steps = page.getByRole('navigation', { name: 'Review and planning steps' });
@@ -56,7 +56,7 @@ const { chromium } = require('playwright');
     assert.equal(await page.getByLabel('Work outcome', { exact: true }).inputValue(), '');
     await page.getByLabel('Plan start date').fill('2027-01-01');
     assert.equal(await page.getByLabel('90-day review date').inputValue(), '2027-04-01');
-    await page.getByLabel('Work outcome', { exact: true }).fill('Reduce onboarding time');
+    await page.getByLabel('Work outcome', { exact: true }).fill('Reduce onboarding time <fast> & steadily');
     await page.getByLabel('Sign of progress').fill('Under two days');
     await page.getByLabel('First action').fill('Map handoffs');
     await page.getByLabel('Owner', { exact: true }).fill('Ops lead');
@@ -73,13 +73,72 @@ const { chromium } = require('playwright');
     await page.getByRole('button', { name: 'Copy work plan' }).click();
     await page.getByText('Work plan copied.', { exact: true }).waitFor();
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), preview);
+    assert.deepEqual(network, [], 'editing and copying make no requests');
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       page.getByRole('button', { name: 'Download work plan' }).click(),
     ]);
-    assert.equal(await fs.readFile(await download.path(), 'utf8'), preview);
-    assert.deepEqual(network, [], 'editing, copying and downloading should make no requests');
+    assert.equal(download.suggestedFilename(), 'synergi-90-day-work-plan.html');
+    const personalReport = await fs.readFile(await download.path(), 'utf8');
+    assert.match(personalReport, /Year-end work outcome[\s\S]*Seven-business-day onboarding[\s\S]*Reduce onboarding time/);
+    assert.match(personalReport, /&lt;fast&gt; &amp; steadily/);
+    assert.doesNotMatch(personalReport, /Private family evidence|Private follow-up|Private authority|Sample · Maya/);
+    assert.ok(network.every(({ url, method, body }) => {
+      const requested = new URL(url);
+      return requested.origin === new URL(origin).origin && !requested.search && method === 'GET' && body === null &&
+        (requested.pathname.startsWith('/living-book-assets/') || requested.pathname === '/styles/living-book-brand.css');
+    }), 'the report only fetches public brand assets');
+    const savedDraft = await page.evaluate(() => localStorage.getItem('synergi-year-ahead:v1'));
+    await page.getByRole('button', { name: 'Try Maya’s example' }).click();
+    assert.ok(await page.getByRole('button', { name: 'Clear this draft' }).isHidden());
+    assert.equal(await page.getByLabel('Leadership role').inputValue(), 'executive');
+    await continueButton.click();
+    await page.getByText(/Maya’s role · Executive or owner/).waitFor();
+    assert.match(await page.getByLabel('At work', { exact: true }).inputValue(), /Revenue grew 14%/);
+    assert.ok(await page.getByLabel('At work', { exact: true }).evaluate(input => input.readOnly));
+    for (const [name, inputId, expected] of [
+      ['Understand', 'patterns', /sign-off/],
+      ['Judge', 'evidence', /Twelve of the 20/],
+      ['Evaluate', 'options', /without adding fixed cost/],
+      ['Decide', 'yaAnnualOutcome', /seven business days/],
+      ['Act', 'priority-0-owner', /Operations lead/],
+    ]) {
+      await continueButton.click();
+      assert.match(await page.locator('.ya-step-tag').textContent(), new RegExp(name + '$'));
+      assert.match(await page.locator('#' + inputId).inputValue(), expected);
+    }
+    await page.getByRole('button', { name: 'View sample plan' }).click();
+    const [sample] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download sample plan' }).click(),
+    ]);
+    assert.equal(sample.suggestedFilename(), 'synergi-maya-90-day-work-plan.html');
+    const sampleReport = await fs.readFile(await sample.path(), 'utf8');
+    assert.match(sampleReport, /Sample · Maya’s bookkeeping firm/);
+    assert.match(sampleReport, /Year-end work outcome[\s\S]*seven business days[\s\S]*Pilot delegated approvals/);
+    assert.doesNotMatch(sampleReport, /Tuesday and Thursday|buy-in|Private family evidence/);
+    assert.equal(await page.evaluate(() => localStorage.getItem('synergi-year-ahead:v1')), savedDraft);
+    await page.getByRole('button', { name: 'Return to my workbook' }).click();
+    assert.equal(await page.locator('pre.ya-preview').textContent(), preview);
+    assert.equal(await page.evaluate(() => localStorage.getItem('synergi-year-ahead:v1')), savedDraft);
 
+    const reportPage = await context.newPage();
+    try {
+      await context.setOffline(true);
+      const reportRequests = [];
+      reportPage.on('request', request => reportRequests.push(request.url()));
+      await reportPage.setContent(sampleReport);
+      await reportPage.getByRole('heading', { name: '90-day work plan', exact: true }).waitFor();
+      assert.ok(await reportPage.getByRole('img', { name: 'Synergi AI' }).evaluate(img => img.complete && img.naturalWidth > 0));
+      assert.equal(await reportPage.evaluate(async () => (await document.fonts.load('700 30pt Prompt')).length), 1);
+      assert.deepEqual(reportRequests, [], 'the downloaded report loads all assets offline');
+      if (process.env.YEAR_AHEAD_SAMPLE_PATH) await sample.saveAs(process.env.YEAR_AHEAD_SAMPLE_PATH);
+    } finally {
+      await reportPage.close();
+      await context.setOffline(false);
+    }
+
+    await page.getByRole('button', { name: 'Try Maya’s example' }).click();
     await page.reload();
     assert.equal(await page.getByLabel('Private check-in notes').inputValue(), 'Private follow-up');
     assert.equal(await page.locator('pre.ya-preview').textContent(), preview);
