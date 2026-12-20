@@ -273,6 +273,7 @@ function render() {
       <div class="cover-edit">
         <img id="cover-preview" alt="Book cover preview" ${draft.coverImage ? `src="${e(draft.coverImage)}"` : "hidden"}>
         <label>Cover image<input id="book-cover" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <button type="button" class="btn btn-secondary" id="edit-cover" ${draft.coverImage ? "" : "hidden"}>Edit cover</button>
         <button class="btn btn-secondary" id="remove-cover" ${draft.coverImage ? "" : "hidden"}>Remove cover</button>
       </div>
       <p>JPEG, PNG or WebP up to 10 MB. A portrait image works best. Save the draft to keep changes.</p>
@@ -381,7 +382,7 @@ function render() {
       const preview = $("cover-preview");
       if (image) preview.src = image;
       else preview.removeAttribute("src");
-      preview.hidden = $("remove-cover").hidden = !image;
+      preview.hidden = $("edit-cover").hidden = $("remove-cover").hidden = !image;
       $("book-cover").value = "";
       draftDirty = true;
       status("Cover updated. Save the draft to keep your changes.");
@@ -393,6 +394,13 @@ function render() {
       activity("Preparing your cover image…");
       try { changeCover(await prepareCover(file)); }
       finally { $("book-cover").value = ""; }
+    });
+    $("edit-cover").onclick = () => guard(async () => {
+      const { editCover } = await import("./cover-editor.js");
+      await editCover(coverImage, async blob => {
+        changeCover(await prepareCover(blob));
+        $("book-cover").dispatchEvent(new Event("input", { bubbles: true }));
+      });
     });
     $("remove-cover").onclick = () => {
       changeCover(undefined);
