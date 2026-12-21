@@ -109,6 +109,7 @@
 .page-living-book .lb-announcement { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 101; max-width: calc(100% - 40px); background: var(--color-book-ink); color: var(--color-book-paper); border-radius: 8px; font-size: 13px; box-shadow: var(--shadow-md); }
 .page-living-book .lb-announcement:not(:empty) { padding: 12px 20px; }
 .page-living-book .lb-library-intro { text-align: center; padding: 65px 0 45px; }
+.page-living-book .lb-walkthrough { display: block; width: min(100%, 760px); height: auto; margin: 28px auto 0; border-radius: 12px; background: #000; }
 .page-living-book .lb-library-intro h1 { color: var(--color-book-ink); font-family: Georgia, 'Times New Roman', serif; font-weight: 400; margin: 20px auto; max-width: 900px; }
 .page-living-book .lb-library-intro h1 em { font-weight: 400; }
 .page-living-book .lb-library-intro > p:not(.text-eyebrow) { font-size: 16px; line-height: 1.8; color: var(--color-text-secondary); margin: 20px 0; }
