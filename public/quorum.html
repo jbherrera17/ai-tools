@@ -34,7 +34,12 @@
         h3 span { background:var(--color-primary-soft); border-radius:50%; width:32px; line-height:32px; text-align:center; font-size:15px; }
         .access p { line-height:1.65; font-size:16px; }
         .access a { text-decoration:underline; text-underline-offset:3px; color:inherit; }
-        .help { padding:20px 24px; border-radius:var(--radius-md); background:var(--color-bg-secondary); }
+        .actions, .help { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+        .intro .sign-in { color:inherit; font-size:15px; font-weight:600; padding:10px 0; text-decoration:underline; text-underline-offset:4px; }
+        .help { padding:24px; gap:20px; border-radius:var(--radius-md); background:var(--color-bg-secondary); }
+        .help div { flex:1 1 480px; min-width:0; overflow-wrap:anywhere; }
+        .help h3 { margin-bottom:6px; }
+        .help .btn { background:var(--color-text); color:var(--color-bg); text-decoration:none; font-weight:600; }
         @media(max-width:850px) {
           main { max-width:680px; }
           .intro, ol { grid-template-columns:1fr; }
@@ -80,8 +85,11 @@
             <div class="kicker">Star Trek Mastermind · 2 min</div>
             <h1 id="title">Quorum</h1>
             <p>Can Kirk cut client kickoff calls in half? Watch his mastermind group turn that question into a one-week test and check the results in Quorum.</p>
-            <a class="btn" href="https://quorum.jbherrera.com/login" target="_blank" rel="noopener">Sign in to Quorum <span aria-hidden="true">↗</span></a>
-            <small>Watch freely. Joining the demo room requires an invitation.</small>
+            <div class="actions">
+                <a class="btn" href="mailto:assist@synergiai.io?subject=Quorum%20Invite%20Request%20%E2%80%94%20Star%20Trek%20Demo&amp;body=Hello%2C%0D%0A%0D%0APlease%20send%20me%20an%20invitation%20to%20the%20Quorum%20Star%20Trek%20demo.%0D%0A%0D%0AName%3A%20%0D%0AEmail%20to%20invite%3A%20%0D%0ACompany%20(optional)%3A%20%0D%0A%0D%0AThank%20you!">Request an invitation</a>
+                <a class="sign-in" href="https://quorum.jbherrera.com/login" target="_blank" rel="noopener">Sign in to Quorum <span aria-hidden="true">↗</span></a>
+            </div>
+            <small>Watch without signing in. To join the room, send the email that opens when you request an invitation.</small>
         </div>
     </section>
     <section class="access" aria-labelledby="join">
@@ -94,7 +102,14 @@
             <li><h3><span aria-hidden="true">3</span>Open the demo room</h3>
                 <p>If prompted, review the room name and select <strong>Accept invitation</strong>. Under <strong>Mastermind room</strong>, choose the room named in your invitation. The Star Trek group may appear as <strong>Insight 360</strong>. Open <strong>People</strong> to find Kirk and the crew.</p></li>
         </ol>
-        <p class="help"><strong>Need access?</strong> Ask the host for a Star Trek demo invitation if you don’t have one, your code expired or the room is missing. You can also read the <a href="https://quorum.jbherrera.com/guide" target="_blank" rel="noopener">Quorum user guide</a>.</p>
+        <aside class="help" aria-label="Invitation help">
+            <div>
+                <h3>Need access?</h3>
+                <p>Email <a href="mailto:assist@synergiai.io?subject=Quorum%20Invite%20Request%20%E2%80%94%20Star%20Trek%20Demo&amp;body=Hello%2C%0D%0A%0D%0APlease%20send%20me%20an%20invitation%20to%20the%20Quorum%20Star%20Trek%20demo.%0D%0A%0D%0AName%3A%20%0D%0AEmail%20to%20invite%3A%20%0D%0ACompany%20(optional)%3A%20%0D%0A%0D%0AThank%20you!">assist@synergiai.io</a> with your name and the email address you’ll use for Quorum. Mention if your code expired or the room is missing.</p>
+                <p><a href="https://quorum.jbherrera.com/guide" target="_blank" rel="noopener">Read the Quorum user guide</a></p>
+            </div>
+            <a class="btn" href="mailto:assist@synergiai.io?subject=Quorum%20Invite%20Request%20%E2%80%94%20Star%20Trek%20Demo&amp;body=Hello%2C%0D%0A%0D%0APlease%20send%20me%20an%20invitation%20to%20the%20Quorum%20Star%20Trek%20demo.%0D%0A%0D%0AName%3A%20%0D%0AEmail%20to%20invite%3A%20%0D%0ACompany%20(optional)%3A%20%0D%0A%0D%0AThank%20you!">Request an invitation</a>
+        </aside>
     </section>
 </main>
 
