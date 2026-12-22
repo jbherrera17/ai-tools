@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quorum | Star Trek Mastermind Demo — AI.JBHerrera</title>
+    <meta name="description" content="Watch the two-minute Quorum walkthrough, sign in and join the Star Trek mastermind demo with your invitation."/>
+
+    <!-- Theme: set before paint to avoid light-flash for dark users -->
+    <script>
+      (function(){
+        var s = localStorage.getItem('theme');
+        var d = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', s || d);
+      })();
+    </script>
+
+    <link rel="stylesheet" href="/styles/base.css"/>
+    <link rel="stylesheet" href="/styles/site-nav.css"/>
+
+    <style>
+        main { width:min(1160px,92%); margin:clamp(28px,5vw,72px) auto; }
+        .intro { display:grid; grid-template-columns: 1.8fr 1fr; gap:clamp(24px,4vw,60px); align-items:center; }
+        video { width:100%; display:block; aspect-ratio:16/9; border-radius:var(--radius-lg); box-shadow:var(--shadow-lg); border:1px solid var(--color-border-subtle); }
+        .kicker { font-size:13px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; color:var(--color-text-secondary); }
+        h1 { font-size:clamp(42px,5vw,68px); letter-spacing:-.05em; line-height:1.08; margin:10px 0 16px; }
+        .intro p { font-size:18px; line-height:1.55; margin-bottom:22px; }
+        .intro .btn { background:var(--color-text); color:var(--color-bg); font-weight:600; padding:14px 22px; }
+        .intro small { display:block; margin-top:12px; font-size:14px; }
+        .access { margin-top:clamp(36px,5vw,72px); border-top:1px solid var(--color-border); padding-top:32px; }
+        h2 { font-size:clamp(25px,3vw,34px); letter-spacing:-.03em; line-height:1.2; }
+        ol { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(22px,4vw,52px); list-style:none; margin:28px 0; padding:0; }
+        h3 { display:flex; align-items:center; gap:11px; font-size:19px; margin-bottom:12px; }
+        h3 span { background:var(--color-primary-soft); border-radius:50%; width:32px; line-height:32px; text-align:center; font-size:15px; }
+        .access p { line-height:1.65; font-size:16px; }
+        .access a { text-decoration:underline; text-underline-offset:3px; color:inherit; }
+        .help { padding:20px 24px; border-radius:var(--radius-md); background:var(--color-bg-secondary); }
+        @media(max-width:850px) {
+          main { max-width:680px; }
+          .intro, ol { grid-template-columns:1fr; }
+          .intro p { font-size:17px; margin-bottom:16px; }
+          h1 { margin:6px 0 10px; }
+        }
+    </style>
+</head>
+<body class="page-quorum">
+
+<!-- Shared site navigation; sync with scripts/sync-site-nav.mjs -->
+<nav class="site-nav" aria-label="Primary">
+  <a href="/" class="site-nav-brand">
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 16v-4"></path>
+      <path d="M12 8h.01"></path>
+    </svg>
+    AI.JBHerrera
+  </a>
+  <div class="site-nav-links">
+    <!-- BEGIN:site-nav-links -->
+    <a href="https://ai.jbherrera.com/#toolkit" class="site-nav-link">Toolkit</a>
+    <a href="https://ai.jbherrera.com/digest" class="site-nav-link">AI Digest</a>
+    <a href="https://higgins.jbherrera.com" class="site-nav-link">Higgins 2.0</a>
+    <a href="https://ai.jbherrera.com/quorum" class="site-nav-link" aria-current="page">Quorum</a>
+    <!-- END:site-nav-links -->
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+    <section class="intro" aria-labelledby="title">
+        <video controls playsinline preload="metadata" poster="/quorum-assets/poster.jpg" aria-label="Quorum Star Trek Mastermind walkthrough">
+            <source src="/quorum-assets/demo.mp4" type="video/mp4">
+            <track kind="captions" src="/quorum-assets/demo.vtt" srclang="en" label="English">
+            <a href="/quorum-assets/demo.mp4">Watch the Quorum demo</a>
+        </video>
+        <div>
+            <div class="kicker">Star Trek Mastermind · 2 min</div>
+            <h1 id="title">Quorum</h1>
+            <p>Can Kirk cut client kickoff calls in half? Watch his mastermind group turn that question into a one-week test and check the results in Quorum.</p>
+            <a class="btn" href="https://quorum.jbherrera.com/login" target="_blank" rel="noopener">Sign in to Quorum <span aria-hidden="true">↗</span></a>
+            <small>Watch freely. Joining the demo room requires an invitation.</small>
+        </div>
+    </section>
+    <section class="access" aria-labelledby="join">
+        <h2 id="join">How to join the Star Trek demo</h2>
+        <ol>
+            <li><h3><span aria-hidden="true">1</span>Use your invitation</h3>
+                <p>Open your invitation link, or paste the link or code into <strong>Invitation link or code</strong> on the <a href="https://quorum.jbherrera.com/login" target="_blank" rel="noopener">Quorum sign-in page</a>. Select <strong>Use invitation</strong>. Already a room member? Go to step 2.</p></li>
+            <li><h3><span aria-hidden="true">2</span>Sign in</h3>
+                <p>Enter the email address that received the invitation and select <strong>Email me a sign-in link</strong>. Open the link in the same browser within 15 minutes. It works once. Returning members should use their usual sign-in method.</p></li>
+            <li><h3><span aria-hidden="true">3</span>Open the demo room</h3>
+                <p>If prompted, review the room name and select <strong>Accept invitation</strong>. Under <strong>Mastermind room</strong>, choose the room named in your invitation. The Star Trek group may appear as <strong>Insight 360</strong>. Open <strong>People</strong> to find Kirk and the crew.</p></li>
+        </ol>
+        <p class="help"><strong>Need access?</strong> Ask the host for a Star Trek demo invitation if you don’t have one, your code expired or the room is missing. You can also read the <a href="https://quorum.jbherrera.com/guide" target="_blank" rel="noopener">Quorum user guide</a>.</p>
+    </section>
+</main>
+
+<!-- Footer -->
+<footer class="site-footer">
+    &copy; 2026 <a href="https://jbherrera.com" target="_blank" rel="noopener">jbherrera.com</a> &nbsp;·&nbsp; AI tools for the independent professional
+</footer>
+
+<script>
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('theme', next);
+  });
+</script>
+
+<!-- Insight 360 chatbot widget (site-wide; keep on every page) -->
+<script>
+  window.Insight360Chatbot = {
+    publicKey: "pk_3bedc79b642ce7bcc7b814ad48eefded",
+    apiBase: "https://www.test.i360system.app"
+  };
+</script>
+<script async src="https://www.test.i360system.app/chatbot-widget/v1.js"></script>
+
+</body>
+</html>

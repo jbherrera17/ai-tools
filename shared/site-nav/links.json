@@ -13,5 +13,10 @@
     "id": "higgins",
     "label": "Higgins 2.0",
     "href": "https://higgins.jbherrera.com"
+  },
+  {
+    "id": "quorum",
+    "label": "Quorum",
+    "href": "https://ai.jbherrera.com/quorum"
   }
 ]

@@ -69,7 +69,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 540px) {
+@media (max-width: 640px) {
   :root {
     --site-nav-height: 92px;
   }
@@ -88,4 +88,12 @@
   .site-nav .site-nav-link {
     padding: 0 10px;
   }
+}
+
+@media (max-width: 440px) {
+  .site-nav .site-nav-link { font-size: 13px; padding: 0 5px; }
+  .site-nav-links { justify-content: space-between; }
+}
+@media (max-width: 355px) {
+  .site-nav .site-nav-link { font-size: 12px; padding: 0 2px; }
 }

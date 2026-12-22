@@ -11,10 +11,10 @@ const links = JSON.parse(await readFile(linksFile, "utf8"));
 const pages = [
   "index", "digest", "ai-stack", "skills", "ai-readiness", "ai-search-visibility",
   "growth-pattern-lab", "year-ahead", "living-book", "living-book-studio",
-  "gtm", "admin", "ca-bill-tracker", "_template/page",
+  "quorum", "gtm", "admin", "ca-bill-tracker", "_template/page",
 ];
 for (const page of pages) {
-  const current = page === "digest" ? "digest" : null;
+  const current = ["digest", "quorum"].includes(page) ? page : null;
   const path = `public/${page}.html`;
   const html = await readFile(path, "utf8");
   const linksBlock = /<!-- BEGIN:site-nav-links -->[\s\S]*?<!-- END:site-nav-links -->/;
