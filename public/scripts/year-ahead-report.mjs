@@ -1,11 +1,11 @@
 import { workPlanSections } from './year-ahead-core.mjs';
 
-const brandPath = '/living-book-assets/';
+export const brandPath = '/living-book-assets/';
 const escape = value => String(value).replace(/[&<>"']/g, character => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[character]);
 
-async function asset(path) {
+export async function asset(path) {
   const response = await fetch(path);
   if (!response.ok) throw new Error('Could not load document brand assets.');
   return response;

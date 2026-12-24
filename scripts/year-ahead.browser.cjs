@@ -1,6 +1,24 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const { chromium } = require('playwright');
+const { PDFParse } = require('living-book-pdf');
+const { getData } = require('living-book-pdf/worker');
+
+PDFParse.setWorker(getData());
+
+async function pdfText(download, filename) {
+  assert.equal(download.suggestedFilename(), filename);
+  const bytes = await fs.readFile(await download.path());
+  assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
+  const parser = new PDFParse({ data: new Uint8Array(bytes) });
+  try {
+    const output = await parser.getText();
+    return { pages: output.total, content: output.text.replace(/\s+/g, ' ') };
+  } finally {
+    await parser.destroy();
+  }
+}
+
 
 (async () => {
   const origin = process.env.YEAR_AHEAD_ORIGIN || 'http://localhost:3000';
@@ -76,7 +94,7 @@ const { chromium } = require('playwright');
     assert.deepEqual(network, [], 'editing and copying make no requests');
     const [download] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download work plan' }).click(),
+      page.getByRole('button', { name: 'Download HTML' }).click(),
     ]);
     assert.equal(download.suggestedFilename(), 'synergi-90-day-work-plan.html');
     const personalReport = await fs.readFile(await download.path(), 'utf8');
@@ -88,6 +106,14 @@ const { chromium } = require('playwright');
       return requested.origin === new URL(origin).origin && !requested.search && method === 'GET' && body === null &&
         (requested.pathname.startsWith('/living-book-assets/') || requested.pathname === '/styles/living-book-brand.css');
     }), 'the report only fetches public brand assets');
+    const [personalPdf] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download PDF' }).click(),
+    ]);
+    const personalPdfText = await pdfText(personalPdf, 'synergi-90-day-work-plan.pdf');
+    assert.match(personalPdfText.content, /Seven-business-day onboarding.*Reduce onboarding time <fast> & steadily/);
+    assert.doesNotMatch(personalPdfText.content, /Private family evidence|Private follow-up|Private authority|SAMPLE/);
+    assert.ok(network.every(({ method, body }) => method === 'GET' && body === null));
     const savedDraft = await page.evaluate(() => localStorage.getItem('synergi-year-ahead:v1'));
     await page.getByRole('button', { name: 'Try Maya’s example' }).click();
     assert.ok(await page.getByRole('button', { name: 'Clear this draft' }).isHidden());
@@ -108,9 +134,25 @@ const { chromium } = require('playwright');
       assert.match(await page.locator('#' + inputId).inputValue(), expected);
     }
     await page.getByRole('button', { name: 'View sample plan' }).click();
+    const [samplePdf] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: 'Download PDF' }).click(),
+    ]);
+    const samplePdfText = await pdfText(samplePdf, 'synergi-maya-90-day-work-plan.pdf');
+    assert.equal(samplePdfText.pages, 1);
+    assert.match(samplePdfText.content, /SAMPLE.*YEAR-END WORK OUTCOME.*seven business days.*Pilot delegated approvals/);
+    assert.doesNotMatch(samplePdfText.content, /Tuesday and Thursday|buy-in|Private family evidence/);
+    if (process.env.YEAR_AHEAD_SAMPLE_PDF_PATH) await samplePdf.saveAs(process.env.YEAR_AHEAD_SAMPLE_PDF_PATH);
+    const [pdfTab] = await Promise.all([
+      page.waitForEvent('popup'),
+      page.getByRole('button', { name: 'Open PDF in browser' }).click(),
+    ]);
+    await page.getByText('PDF opened in a new tab.', { exact: true }).waitFor();
+    await pdfTab.waitForURL(url => url.protocol === 'blob:');
+    await pdfTab.close();
     const [sample] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Download sample plan' }).click(),
+      page.getByRole('button', { name: 'Download HTML' }).click(),
     ]);
     assert.equal(sample.suggestedFilename(), 'synergi-maya-90-day-work-plan.html');
     const sampleReport = await fs.readFile(await sample.path(), 'utf8');

@@ -50,3 +50,6 @@ recovered-artifacts/
 # Temp file from 'vercel env pull' — contains secrets, never commit
 .env.vercel*
 .env*.local
+
+# Generated browser PDF dependencies
+/public/scripts/year-ahead-pdf-deps.mjs

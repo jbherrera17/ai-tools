@@ -28,11 +28,14 @@
     "build:living-book:voice-source": "node scripts/build-living-book-voice-source.mjs",
     "build:living-book:sessions": "tsx scripts/build-living-book-sessions.ts",
     "test:living-book:publishing": "node --import tsx --test scripts/living-book-publishing.test.ts",
-    "test:living-book:publishing:browser": "node scripts/living-book-publishing.browser.cjs"
+    "test:living-book:publishing:browser": "node scripts/living-book-publishing.browser.cjs",
+    "build:year-ahead-pdf": "esbuild scripts/year-ahead/pdf-dependencies.mjs --bundle --minify --platform=browser --format=esm --outfile=public/scripts/year-ahead-pdf-deps.mjs",
+    "predev:start": "npm run build:year-ahead-pdf"
   },
   "dependencies": {
     "@ai-sdk/gateway": "^4.0.163",
     "@modelcontextprotocol/sdk": "^1.30.0",
+    "@pdf-lib/fontkit": "1.1.1",
     "@supabase/supabase-js": "^2.45.0",
     "@vercel/blob": "^0.27.0",
     "@vercel/node": "^3.2.0",
@@ -48,6 +51,7 @@
   },
   "devDependencies": {
     "@types/pdf-parse": "^1.1.5",
+    "esbuild": "0.28.0",
     "playwright": "^1.65.2",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0"

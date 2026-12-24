@@ -234,6 +234,17 @@ function renderPlanFields() {
   }
 }
 
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+}
+
 function renderPreview() {
   const output = workPlanText(draft.work);
   if (output) {
@@ -243,8 +254,56 @@ function renderPreview() {
     const status = make('p', 'text-caption ya-share-status');
     status.setAttribute('role', 'status');
     const tools = make('div', 'ya-export');
+    const sample = personalDraft !== null;
+    const work = structuredClone(draft.work);
+    const filename = sample ? 'synergi-maya-90-day-work-plan' : 'synergi-90-day-work-plan';
+    let pdf;
+    function getPdf() {
+      pdf ??= import('./year-ahead-pdf.mjs')
+        .then(module => module.workPlanPdf(work, sample))
+        .catch(error => { pdf = undefined; throw error; });
+      return pdf;
+    }
     tools.append(
-      button('Copy work plan', 'primary', async () => {
+      button('Download PDF', 'primary', async event => {
+        const control = event.currentTarget;
+        control.disabled = true;
+        status.textContent = 'Preparing the Synergi PDF…';
+        try {
+          downloadBlob(await getPdf(), filename + '.pdf');
+          status.textContent = 'PDF download started.';
+        } catch {
+          status.textContent = 'The PDF could not be prepared. Try again or download the HTML plan.';
+        } finally {
+          control.disabled = false;
+        }
+      }),
+      button('Open PDF in browser', 'secondary', async event => {
+        const control = event.currentTarget;
+        const tab = window.open('about:blank', '_blank');
+        if (!tab) {
+          status.textContent = 'Your browser blocked the new tab. Download the PDF or allow pop-ups to open it in a new tab.';
+          return;
+        }
+        tab.opener = null;
+        control.disabled = true;
+        status.textContent = 'Preparing the Synergi PDF…';
+        try {
+          const blob = await getPdf();
+          if (tab.closed) {
+            status.textContent = 'The PDF tab was closed.';
+          } else {
+            tab.location.replace(URL.createObjectURL(blob));
+            status.textContent = 'PDF opened in a new tab.';
+          }
+        } catch {
+          tab.close();
+          status.textContent = 'The PDF could not be opened. Try again or download the HTML plan.';
+        } finally {
+          control.disabled = false;
+        }
+      }),
+      button('Copy work plan', 'ghost', async () => {
         try { await navigator.clipboard.writeText(output); status.textContent = 'Work plan copied.'; }
         catch {
           const selection = window.getSelection();
@@ -255,21 +314,13 @@ function renderPreview() {
           status.textContent = 'Plan selected. Use your device’s copy command or download the file.';
         }
       }),
-      button(personalDraft ? 'Download sample plan' : 'Download work plan', 'secondary', async event => {
+      button('Download HTML', 'ghost', async event => {
         const download = event.currentTarget;
-        const sample = personalDraft !== null;
         download.disabled = true;
         status.textContent = 'Preparing the Synergi document…';
         try {
-          const report = await workPlanReport(draft.work, sample);
-          const url = URL.createObjectURL(new Blob([report], { type: 'text/html;charset=utf-8' }));
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = sample ? 'synergi-maya-90-day-work-plan.html' : 'synergi-90-day-work-plan.html';
-          document.body.append(link);
-          link.click();
-          link.remove();
-          window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          const report = await workPlanReport(work, sample);
+          downloadBlob(new Blob([report], { type: 'text/html;charset=utf-8' }), filename + '.html');
           status.textContent = 'Synergi work plan download started.';
         } catch {
           status.textContent = 'The branded download could not be prepared. Try again or copy the work plan.';
@@ -278,8 +329,7 @@ function renderPreview() {
         }
       })
     );
-    panel.append(preview, tools, status,
-      make('p', 'text-caption', 'The branded HTML download opens offline and can be printed or saved as a PDF.'));
+    panel.append(preview, tools, status);
   } else {
     panel.append(make('p', 'ya-preview', 'Add a work priority to create a shareable plan.'));
   }
