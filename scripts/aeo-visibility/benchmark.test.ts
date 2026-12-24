@@ -118,3 +118,17 @@ test('changing the business base never changes discovery or outreach targeting',
     assert.doesNotMatch(q,/Sacramento/);
   }
 });
+
+test('reviewed service and example guide edits without counting as search citations',()=>{
+  const offer={url:e.url+'coaching',heading:'Business coaching',title:'Coaching',excerpt:'Book a coaching session',role:'offer',directives:[]};
+  const proof={...offer,url:offer.url+'/example',role:'example',heading:'Worked example',excerpt:'A fictional scenario'};
+  const evidence={...e,coverage:{status:'Sitemap reviewed',count:2,pages:[offer,proof]}};
+  const guidance=grounded(evidence,[],{services:[{offer:'Coaching',quote:offer.excerpt}]});
+  assert.equal(guidance.services[0].url,offer.url);
+  const report=summarize(evidence,p,panel.map(q=>analyze(q,'Another provider',[],p.name,host)),guidance);
+  assert.equal(report.score,0);
+  assert.equal(report.citations,0);
+  assert.ok(report.plan[0].where.includes(offer.url));
+  assert.ok(report.plan[1].where.includes(proof.url));
+  assert.ok(!JSON.stringify(report.coverage).includes(proof.excerpt));
+});

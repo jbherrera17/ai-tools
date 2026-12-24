@@ -138,6 +138,7 @@ class Page(HTMLParser):
         self.hidden = []
         self.in_title = self.in_h1 = self.in_body = False
         self.canonicals = []
+        self.links = []
         self.directives = {}
         self.description = False
 
@@ -147,6 +148,8 @@ class Page(HTMLParser):
             self.hidden.append(tag)
         if self.hidden:
             return
+        if tag == "a" and a.get("href") and len(self.links) < 250:
+            self.links.append(a["href"])
         if tag == "title":
             self.in_title = True
         if tag == "h1":
@@ -273,6 +276,7 @@ def audit(site, fetch=request, validate=safe_url, *, allow_html_fallback=False):
         metadata.feed(decoded)
         metadata.close()
         if allow_html_fallback:
+            row["_links"] = metadata.links
             row["_excerpt"] = " ".join(metadata.content["text"])[:5500]
         canonicals = [urljoin(url, value) for value in metadata.canonicals]
         values = headers.get_all("X-Robots-Tag", []) if hasattr(headers, "get_all") else (

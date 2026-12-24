@@ -7,6 +7,9 @@ export const model = process.env.AEO_MODEL || 'anthropic/claude-haiku-4.5';
 export type Evidence = {
   url: string; title: string; excerpt: string; words: number | null; notes: string[];
   policy: string; rules?: Record<string,string>; bots: Record<string, boolean | null>; canonical: string; heading: string;
+  coverage?: {status:string; sitemap?:string; count:number; pages:{
+    url:string; title:string; heading:string; role:string; excerpt:string; directives:string[];
+  }[]} | null;
   description: boolean | null; directives: string[];
 };
 const field = z.string().trim().min(1).max(120).regex(/^[^<>\r\n]+$/);
@@ -142,7 +145,7 @@ export function applyReview(e: Evidence, a: Answer, check: z.infer<typeof checkS
   const claim = quote(check.answerQuote), page = quote(check.websiteQuote);
   if (a.branded && a.mentioned && check.contradiction && claim.length >= 8 &&
       page.length >= 8 && normalized(claim) !== normalized(page) &&
-      answer.includes(claim) && quote(e.excerpt).includes(page)) {
+      answer.includes(claim) && [e,...(e.coverage?.pages || [])].some(source=>quote(source.excerpt).includes(page))) {
     a.discrepancy = 'Answer: "' + claim + '" / Website: "' + page + '"';
   }
 }
@@ -159,7 +162,7 @@ export async function review(e: Evidence, p: Profile, answers: Answer[]) {
     'Consider contradiction only for branded answers. Require mutually exclusive statements about the same fact, e.g. two different founding years. ' +
     'Missing information, unsupported details, synonyms, omissions and naming other providers are NEVER contradictions. ' +
     'If and only if contradictory, supply short exact contiguous quotes from the answer and the website excerpt. Otherwise return empty strings and false.',
-    { name: p.name, site: e.url, excerpt: e.excerpt,
+    { name: p.name, site: e.url, excerpt: e.excerpt, internalPages:e.coverage?.pages,
       answers: relevant.map(({ id, branded, answer }) => ({ id, branded, answer })) }, 2400);
   const checks = z.array(checkSchema).parse(result.checks);
   for (const a of relevant) {
@@ -175,7 +178,7 @@ export async function guidanceFor(e: Evidence, p: Profile, answers: Answer[]): P
   const batches = await Promise.all(groups.map(async category => {
     const rows = open.filter(a=>a.category===category);
     if (!rows.length || !e.excerpt) return;
-    const input = {profile:p, url:e.url, excerpt:e.excerpt,
+    const input = {profile:p, url:e.url, excerpt:e.excerpt, internalPages:e.coverage?.pages,
       answers:rows.map(({id,query,answer})=>({id,query,answer}))};
     try {
       return grounded(e,rows,await structured(analysisInstructions,input,2800));
@@ -226,6 +229,7 @@ export function summarize(e: Evidence, p: Profile, answers: Answer[], guidance?:
     if (domain !== hostOf(e.url) && !domain.endsWith('.' + hostOf(e.url))) domains.set(domain, (domains.get(domain) || 0) + 1);
   }
   return { profile:p, model, provider:'Vercel AI Gateway · Perplexity Search', created:new Date().toISOString(),
+    coverage:e.coverage && {...e.coverage, pages:e.coverage.pages.map(({excerpt,...info})=>info)},
     score, summary, methodology, measured:measured.length, open:open.length, mentions, citations,
     recommendations, reviewed:reviewed.length, branded:branded.length, recognized:branded.filter(a=>a.mentioned).length,
     compared:e.excerpt ? branded.filter(a=>a.mentioned && a.recommended !== undefined).length : 0, conflicts:conflicts.length,

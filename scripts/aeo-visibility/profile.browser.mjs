@@ -11,7 +11,10 @@ try {
     await page.route('**/*', async route => {
         const {origin,pathname} = new URL(route.request().url());
         if (origin !== 'https://test.local') return route.abort();
-        if (pathname === '/api/aeo-visibility') return route.fulfill({json:{ticket:{signature:'test'},sites:[site]}});
+        if (pathname === '/api/aeo-visibility') {
+            assert.equal(route.request().postDataJSON().topic, actions.length ? 'bookkeeping' : undefined);
+            return route.fulfill({json:{ticket:{signature:'test'},sites:[site]}});
+        }
         if (pathname === '/api/aeo-benchmark') {
             const data = route.request().postDataJSON();
             actions.push(data.action);

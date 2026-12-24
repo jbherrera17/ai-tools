@@ -47,14 +47,21 @@ export async function renderReport(r: Report, e: Evidence) {
   write('Visibility   ' + (r.score === null ? 'Unscored' : r.score + ' / 100'),20,true);
   write(r.summary,13);
   write(`Completed ${r.measured}/15    |    Branded mentions ${r.recognized}/${r.branded}    |    Unbranded recommendations ${r.reviewed ? r.recommendations+'/'+r.reviewed : 'unmeasured'}`);
-  write(r.compared ? `${r.conflicts} possible discrepancies across ${r.compared} branded answers compared with the page excerpt. Verify before editing.` : 'Fact comparison unavailable.');
+  write(r.compared ? `${r.conflicts} possible discrepancies across ${r.compared} branded answers compared with reviewed content. Verify before editing.` : 'Fact comparison unavailable.');
   write(r.methodology,10);
-  write('What the audited page offers',16,true);
+  if (r.coverage) {
+    const c = r.coverage;
+    write('Website pages reviewed',16,true);
+    write(c.status + (c.sitemap ? ' - '+c.sitemap+' - '+c.count+' eligible URLs' : ''));
+    write('Submitted URL - '+e.url);
+    for (const page of c.pages) write((page.title || page.heading || 'Internal page')+' - '+page.url);
+  }
+  write('What the website offers',16,true);
   if (!r.guidance?.services.length) write('No offering matched a page quote. Confirm the service page and profile.');
-  for (const service of r.guidance?.services || []) write(service.offer+' - "'+service.quote+'"');
+  for (const service of r.guidance?.services || []) write(service.offer+' - "'+service.quote+'"'+(service.url?' - '+service.url:''));
   next();
   write('Priority actions',18,true);
-  write('Based on one audited page and this sample. Verify all draft claims before publishing.',10);
+  write('Based on sampled pages and answers. Verify all draft claims before publishing.',10);
   r.plan.forEach((a,i) => {
     write((i+1)+'. '+a.title+(a.question?' (question '+a.question+')':''),14,true);
     write(a.reason);

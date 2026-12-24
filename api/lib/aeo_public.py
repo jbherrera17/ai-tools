@@ -1,10 +1,11 @@
-"""Single-page HTTPS audits with a validated, pinned destination."""
+"""Public HTTPS audits with a validated, pinned destination."""
 from http.client import HTTPSConnection, HTTPException
 from ipaddress import ip_address, ip_network
 import re
 import socket
 from urllib.parse import quote, urljoin, urlsplit
 
+from api.lib.aeo_discovery import discover
 from api.lib.aeo_core import AUDITOR, LIMIT, audit
 
 INVALID = "Enter a public website such as example.com or https://example.com/about."
@@ -58,7 +59,7 @@ class PublicConnection(HTTPSConnection):
             self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
 
 
-def audit_page(url):
+def audit_page(url, topic=None):
     host = urlsplit(url).hostname
     destination = resolve(host)
 
@@ -84,17 +85,26 @@ def audit_page(url):
         finally:
             conn.close()
 
-    return audit({"pages": [url]}, fetch, validate, allow_html_fallback=True)[0]
+    policy = fetch("https://" + host + "/robots.txt")
+
+    def cached(target):
+        return policy if validate(target).path == "/robots.txt" else fetch(target)
+
+    page = audit({"pages": [url]}, cached, validate, allow_html_fallback=True)[0]
+    links = page.pop("_links", [])
+    if topic:
+        page["_coverage"] = discover(page, topic, links, policy[2], cached, validate)
+    return page
 
 
-def public_site(value, *, include_excerpt=False):
+def public_site(value, *, include_excerpt=False, topic=None):
     url = website(value)
     # Allow common www and trailing slash redirects. Recheck policy at each destination.
     visited = set()
     earlier_issues = []
     for attempt in range(3):
         visited.add(url)
-        page = audit_page(url)
+        page = audit_page(url, topic) if topic else audit_page(url)
         host = urlsplit(url).hostname
         location = page.get("redirect_location") or page.get("robots_redirect")
         if not location or attempt == 2:

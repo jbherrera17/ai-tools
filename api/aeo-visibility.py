@@ -39,13 +39,16 @@ class handler(BaseHTTPRequestHandler):
         except (ValueError, RecursionError):
             return self._send(400, {"error": "Send a website URL as JSON."}, "")
         try:
-            site = public_site(data.get("url"), include_excerpt=True)
+            topic = data.get("topic")
+            site = public_site(data.get("url"), include_excerpt=True,
+                               topic=topic[:120] if isinstance(topic, str) and data.get("benchmark") is True else None)
         except ValueError:
             return self._send(400, {"error": "Enter a public domain or page URL without credentials or a port."}, "")
         except Exception:
             return self._send(502, {"error": "Could not check this website. Verify the address and try again."}, "")
         page = site["pages"][0]
         excerpt = page.pop("_excerpt", "")
+        coverage = page.pop("_coverage", None)
         result = {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                   "sites": [site]}
         key = os.getenv("AEO_SIGNING_SECRET") or os.getenv("CRON_SECRET")
@@ -53,12 +56,12 @@ class handler(BaseHTTPRequestHandler):
             # Only allow paid searches based on a recent server-verified public audit.
             evidence = json.dumps({"time": int(time.time()), "url": page["page"],
                                    "title": page.get("title", ""), "excerpt": excerpt,
-                                   "words": page.get("visible_words"), "notes": page["notes"],
+                                   "coverage": coverage, "words": page.get("visible_words"), "notes": page["notes"],
                                    "rules": page["robots_rules"], "policy": page["robots_kind"], "bots": page["robots_allows"],
                                    "canonical": page.get("canonicals", [""])[0][:300] if page.get("canonicals") else "",
                                    "heading": next(iter(page.get("h1", [])), ""),
                                    "description": page.get("meta_description"),
-                                   "directives": page.get("directive_signals", [])})
+                                   "directives": page.get("directive_signals", [])}, ensure_ascii=False)
             signature = hmac.digest(key.encode(), ("aeo-v2:" + evidence).encode(), "sha256").hex()
             result["ticket"] = {"evidence": evidence, "signature": signature}
         self._send(200, result, "")

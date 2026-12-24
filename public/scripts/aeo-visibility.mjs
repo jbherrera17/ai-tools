@@ -79,12 +79,19 @@ function detail(parent, label, value, className) {
 }
 
 function showPlan(target, r) {
-    target.append(node("h3", "What the audited page offers"));
+    if (r.coverage) {
+        const c = r.coverage;
+        target.append(node("h3", "Website pages reviewed"), node("p", c.status +
+            (c.sitemap ? " · " + c.sitemap + " · " + c.count + " eligible URLs" : "")));
+        for (const page of c.pages) detail(target, page.title || page.heading || "Internal page", page.url);
+        target.append(node("p", c.pages.length + " internal pages reviewed in addition to the submitted URL. This sample may miss other content."));
+    }
+    target.append(node("h3", "What the website offers"));
     const services = r.guidance?.services || [];
-    for (const s of services) detail(target, s.offer, "“" + s.quote + "”");
+    for (const s of services) detail(target, s.offer, "“" + s.quote + "”" + (s.url ? " · " + s.url : ""));
     if (!services.length) target.append(node("p", "No offering could be matched to an exact page excerpt. Verify the profile and audit the relevant product or service page."));
     target.append(node("h3", "Priority actions"),
-        node("p", "Start at the top. These suggestions use one page and this sample of answers. Verify the drafts and replace bracketed text before publishing."));
+        node("p", "Start at the top. These suggestions use the reviewed content and this sample of answers. Verify the drafts and replace bracketed text before publishing."));
     for (const [index, step] of r.plan.entries()) {
         const card = node("article", null, "aeo-item plan-step");
         card.append(node("h4", (index + 1) + ". " + step.title), node("p", step.reason));
@@ -134,7 +141,7 @@ function showReport(r) {
         grid.append(item);
     }
     target.append(node("p", r.summary), grid, node("p", r.methodology, "aeo-status"),
-        node("p", r.compared ? `${r.conflicts} possible factual discrepancies in ${r.compared} branded answers compared with the page excerpt. Verify flagged claims before editing.`
+        node("p", r.compared ? `${r.conflicts} possible factual discrepancies in ${r.compared} branded answers compared with reviewed content. Verify flagged claims before editing.`
             : "Fact comparison unavailable. Review the source links before acting."));
     showPlan(target,r);
     if (r.domains.length) {
@@ -172,7 +179,7 @@ function showReport(r) {
 
 const website = $("website"), form = $("profile-form"), searchStatus = $("search-status");
 const fields = $("profile-fields"), searchButton = $("run-search");
-let ticket, original, checkedAt;
+let ticket, original;
 
 function preview() {
     const topic = form.elements.namedItem("topic").value.trim();
@@ -253,10 +260,10 @@ function resetWebsite() {
 }
 website.addEventListener("input", resetWebsite);
 
-async function checkWebsite() {
+async function checkWebsite(topic) {
     const response = await fetch("/api/aeo-visibility", {
         method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({url:website.value.trim().split(/[?#]/)[0], benchmark:true}),
+        body:JSON.stringify({url:website.value.trim().split(/[?#]/)[0], benchmark:true, topic}),
         signal:AbortSignal.timeout(65000)
     });
     const {ticket: next, ...report} = await response.json();
@@ -267,7 +274,7 @@ async function checkWebsite() {
     $("technical").open = false;
     if (!next) throw new Error("AI search is unavailable. Technical results are ready.");
     ticket = next;
-    checkedAt = Date.now();
+
 }
 
 $("audit-form").addEventListener("submit", async event => {
@@ -313,10 +320,10 @@ form.addEventListener("submit", async event => {
     run.disabled = website.disabled = save.disabled = fields.disabled = searchButton.disabled = $("restore").disabled = true;
     $("progress").hidden = false;
     $("progress").removeAttribute("value");
-    searchStatus.textContent = "Preparing your searches. Keep this tab open for a few minutes.";
+    searchStatus.textContent = "Checking the sitemap and relevant pages before searching. Keep this tab open for a few minutes.";
     auditStatus.textContent = "Website checked.";
     try {
-        if (Date.now() - checkedAt > 8 * 60 * 1000) await checkWebsite();
+        await checkWebsite(profile.topic);
         await assess(ticket,profile);
     } catch (error) {
         searchStatus.textContent = error.constructor === Error ? error.message : "Search was interrupted. Please retry.";
